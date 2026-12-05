@@ -193,6 +193,11 @@ already mount the first two. The workflow, catalog and test-model mounts are lin
 you add. How the entrypoint treats a read-only or root-squashed mount is in
 [Started as Root](runtime-contract.md#started-as-root).
 
+Before the first start, create the nested mountpoint as the host user that matches
+`PUID:PGID` (`mkdir -p data/user/default/workflows`). Otherwise Docker creates
+`data/user/default` as root to hold the workflow mount, startup's non-recursive
+chown leaves it root-owned, and ComfyUI can't save its settings there.
+
 A desktop install that isn't in a container sets the same split with ComfyUI's own
 flags. Each one overrides `--base-directory` for its folder:
 
@@ -208,6 +213,11 @@ python main.py \
 flag moves only the workflow library, so link or mount the shared folder at
 `<user directory>/default/workflows`. In the container, don't pass these flags
 through `CLI_ARGS`: mount at the `/app` paths instead.
+
+The `extra_model_paths.yaml` under [Model Search Order](#model-search-order) uses
+container paths. On a desktop install, set `local.base_path` to the ComfyUI
+directory that holds `models/`, and the `catalog` and `testing` `base_path` values
+to where the share is mounted on that machine.
 
 ### Output Filename Prefixes
 
