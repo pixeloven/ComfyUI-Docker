@@ -136,7 +136,8 @@ COMFY_CUSTOM_NODE_PATH=./my-nodes
 
 ### Advanced: Extra Model Paths
 
-For additional model paths, create `data/extra_model_paths.yaml`:
+For additional model paths, edit the `extra_model_paths.yaml` next to your compose
+file, which the examples mount at `/app/extra_model_paths.yaml`:
 
 ```yaml
 my_models:
