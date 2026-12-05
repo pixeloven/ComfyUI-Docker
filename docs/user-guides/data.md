@@ -136,7 +136,8 @@ COMFY_CUSTOM_NODE_PATH=./my-nodes
 
 ### Advanced: Extra Model Paths
 
-For additional model paths, create `data/extra_model_paths.yaml`:
+For additional model paths, edit the `extra_model_paths.yaml` next to your compose
+file, which the examples mount at `/app/extra_model_paths.yaml`:
 
 ```yaml
 my_models:
@@ -150,6 +151,144 @@ Then mount the path in docker-compose.yml:
 volumes:
   - /mnt/external/models:/mnt/external/models:ro
 ```
+
+## Sharing Storage Between Installs
+
+Several ComfyUI installs, containers or desktop installs, can share one network
+share (NFS or SMB). Share only the folders that tolerate concurrent use, and keep
+the rest local to each install:
+
+| Folder | Where it lives | Why |
+|--------|----------------|-----|
+| User directory (`comfyui.db`, settings, Manager state) | **Local**, one per install | SQLite's locking is unreliable over NFS, so the database must never sit on a network share |
+| Custom nodes, temp | Local, one per install | Each install's nodes and their dependencies belong to that install |
+| Input | Shared | Every install sees the same source images |
+| Output | Shared, **one folder for all installs** | See [Output filename prefixes](#output-filename-prefixes) |
+| Workflow library (`user/default/workflows`) | Shared | A shared subfolder of the local user directory |
+| Models | Local primary, then shared folders (see [Model search order](#model-search-order)) | Downloads stay local; the catalog is read from the share |
+
+### Mounting the Shared Folders
+
+The image starts ComfyUI with `--base-directory /app`, so every folder is a fixed
+path under `/app` (see [Volumes](runtime-contract.md#volumes)). Mount the share at
+those paths, and nest the workflow library inside the local user volume:
+
+```yaml
+services:
+  comfyui:
+    volumes:
+      - ./data/user:/app/user                                   # local
+      - ./data/custom_nodes:/app/custom_nodes                   # local
+      - ./data/temp:/app/temp                                   # local
+      - ./data/models:/app/models                               # local primary
+      - /mnt/share/comfyui/input:/app/input                     # shared
+      - /mnt/share/comfyui/output:/app/output                   # shared
+      - /mnt/share/comfyui/workflows:/app/user/default/workflows # shared
+      - /mnt/share/models/catalog:/mnt/catalog:ro               # managed, read-only
+      - /mnt/share/models/testing:/mnt/testing                  # shared, writable
+      - ./extra_model_paths.yaml:/app/extra_model_paths.yaml:ro
+```
+
+With `COMFY_INPUT_PATH` and `COMFY_OUTPUT_PATH` in `.env`, the example Compose files
+already mount the first two. The workflow, catalog and test-model mounts are lines
+you add. How the entrypoint treats a read-only or root-squashed mount is in
+[Started as Root](runtime-contract.md#started-as-root).
+
+Run every install that shares these folders with the same `PUID:PGID`, and desktop
+installs as the matching user. Startup chowns each mounted volume root to its own
+`PUID:PGID` ([Started as Root](runtime-contract.md#started-as-root)), so installs
+with different IDs take the shared input and output folders from each other, and
+can't overwrite each other's files.
+
+Before the first start, create the nested mountpoint as the host user that matches
+`PUID:PGID` (`mkdir -p data/user/default/workflows`). Otherwise Docker creates
+`data/user/default` as root to hold the workflow mount, startup's non-recursive
+chown leaves it root-owned, and ComfyUI can't save its settings there.
+
+A desktop install that isn't in a container sets the same split with ComfyUI's own
+flags. Each one overrides `--base-directory` for its folder:
+
+```bash
+python main.py \
+  --user-directory /home/me/comfyui/user \
+  --input-directory /mnt/share/comfyui/input \
+  --output-directory /mnt/share/comfyui/output \
+  --extra-model-paths-config /home/me/comfyui/extra_model_paths.yaml
+```
+
+`--user-directory` must be an absolute path to a directory that already exists. No
+flag moves only the workflow library, so link or mount the shared folder at
+`<user directory>/default/workflows`. In the container, don't pass these flags
+through `CLI_ARGS`: mount at the `/app` paths instead.
+
+The `extra_model_paths.yaml` under [Model Search Order](#model-search-order) uses
+container paths. On a desktop install, set `local.base_path` to the ComfyUI
+directory that holds `models/`, and the `catalog` and `testing` `base_path` values
+to where the share is mounted on that machine.
+
+### Output Filename Prefixes
+
+ComfyUI picks the next file number by listing the target folder and adding one to
+the highest counter it finds for that prefix. Two installs that save the same
+prefix to the same folder at the same moment can pick the same number, and one
+overwrites the other. Give every install its own prefix, in the form
+`<who>/<topic>/<name>`, in each save node's `filename_prefix`:
+
+```text
+alice/portraits/ComfyUI   → output/alice/portraits/ComfyUI_00001_.png
+bob/portraits/ComfyUI     → output/bob/portraits/ComfyUI_00001_.png
+```
+
+The folders in the prefix are created under the output folder as needed, so all
+installs share one output folder without sharing a counter.
+
+### Model Search Order
+
+ComfyUI searches each model type's paths in order and loads the first file with a
+matching name. Use this order:
+
+1. **Local primary**: the install's own `/app/models`, marked `is_default: true`.
+   `is_default` moves a path to the front of the list, which also makes it where
+   models are downloaded to.
+2. **Managed catalog**: the curated models on the share, mounted read-only.
+3. **Shared test models**: a writable folder for models under evaluation. It is
+   never a download target. When a test model has the same name as a catalog
+   model, the catalog copy wins, because it comes first.
+
+Sections without `is_default` are appended in the order the file lists them:
+
+```yaml
+# extra_model_paths.yaml
+local:
+  is_default: true
+  base_path: /app
+  checkpoints: models/checkpoints/
+  loras: models/loras/
+  vae: models/vae/
+
+catalog:
+  base_path: /mnt/catalog/
+  checkpoints: checkpoints/
+  loras: loras/
+  vae: vae/
+
+testing:
+  base_path: /mnt/testing/
+  checkpoints: checkpoints/
+  loras: loras/
+```
+
+Every key other than `base_path` and `is_default` is a model type (a folder name
+from [Model Directory Structure](#model-directory-structure)) and a path relative
+to `base_path`. List each type that each section provides.
+
+### Custom Nodes and Read-Only Model Folders
+
+Some custom nodes write sidecar files next to the models they read. Examples are
+LoRA-Manager's `*.metadata.json` and rgthree's `*.rgthree-info.json`. On a read-only
+catalog those writes fail, and the node may re-hash every model on each start.
+Either configure the node to keep its cache somewhere writable and local, or check
+how it behaves on each install before you rely on it.
 
 ## File Permissions
 

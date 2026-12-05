@@ -119,6 +119,17 @@ Manager's `/v2/manager/version` answers.
   node-pack override, `examples/core-cpu/docker-compose.dev-pack.yml`, sets
   `stop_signal: SIGINT`, so a `docker restart` while developing a pack takes
   about 2 s rather than the grace period.
+- **Sharing storage between several ComfyUI installs.** The data guide has a
+  new *Sharing Storage Between Installs* section. Each install keeps its user
+  directory (`comfyui.db`, settings, Manager state) local, never on NFS. Input,
+  output and the workflow library live on the network share, and every install
+  writes to one output folder under its own `<who>/<topic>/` filename prefix,
+  because ComfyUI picks the next file number from a directory listing. Models
+  are searched local first (`is_default`, the download target), then a
+  read-only managed catalog, then a shared writable test-models folder. The
+  section has an `extra_model_paths.yaml` example, the matching ComfyUI flags
+  for desktop installs, and a warning about custom nodes that write sidecar
+  files next to read-only models.
 
 ## 6.2.0 — 2026-10-20
 
