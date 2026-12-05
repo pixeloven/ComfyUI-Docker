@@ -193,6 +193,12 @@ already mount the first two. The workflow, catalog and test-model mounts are lin
 you add. How the entrypoint treats a read-only or root-squashed mount is in
 [Started as Root](runtime-contract.md#started-as-root).
 
+Run every install that shares these folders with the same `PUID:PGID`, and desktop
+installs as the matching user. Startup chowns each mounted volume root to its own
+`PUID:PGID` ([Started as Root](runtime-contract.md#started-as-root)), so installs
+with different IDs take the shared input and output folders from each other, and
+can't overwrite each other's files.
+
 Before the first start, create the nested mountpoint as the host user that matches
 `PUID:PGID` (`mkdir -p data/user/default/workflows`). Otherwise Docker creates
 `data/user/default` as root to hold the workflow mount, startup's non-recursive
