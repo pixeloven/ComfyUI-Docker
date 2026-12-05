@@ -479,10 +479,16 @@ jobs:
       with:
         persist-credentials: false
 
+    # The Python both shipped images run (mcp: python:3.13-slim, comfyctl:
+    # python:3.13-alpine), not whatever ubuntu-latest's system python3 is. The
+    # move to ubuntu-26.04 brought CPython 3.14.4, whose asyncio.shield reported
+    # a shielded task's exception even after the relay had retrieved it
+    # (python/cpython gh-156321), and failed two cancel tests.
     - name: Install uv
       uses: astral-sh/setup-uv@v10.3.0
       with:
         enable-cache: true
+        python-version: "3.13"
 
     # 29 cases, replacing 11 shell ones. Network-marked cases hit real hosts on
     # purpose: neither the missing-auth bug nor the unencoded-URL bug they guard
