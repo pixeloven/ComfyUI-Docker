@@ -30,7 +30,12 @@ dependency by hash, in a venv of its own:
 equivalent: it ignores the hashes.
 In a container, run the `ghcr.io/pixeloven/comfyui/comfyctl` image, whose
 entrypoint is `comfyctl`: `<image> fetch fetch /lock.yaml /app --apply`. It
-replaced the `fetch` image in 6.0.0.
+replaced the `fetch` image in 6.0.0. The image carries this repository's model
+catalog at `/catalog/` (`comfy.yaml`, `comfy-lock.yaml`, and
+`locks/<profile>.yaml` for `preview`, `image`, `image-fast` and `everything`),
+so fetching one of those profiles needs no clone and no mounted lock:
+`<image> fetch fetch /catalog/locks/preview.yaml /app --apply`. The image
+version pins the catalog; your own manifest still goes in by a mount.
 
 - **`fetch` is a dry run by default.** `comfyctl fetch fetch <lock> <ComfyUI root>`
   only reports; add `--apply` to download. The root is the ComfyUI root, not
@@ -166,6 +171,10 @@ it drops a `custom_nodes` section: carry that section over by hand. A derived
 
 Resolving each independently is the mistake: locks made minutes apart can
 legitimately pin different commits.
+
+Keep **one lock per profile**, named for it (`locks/<profile>.yaml`): a fetch
+selects a profile only by which lock it is given, and `check --profile` with
+`--parent` validates each one against the full lock.
 
 ## Credentials
 

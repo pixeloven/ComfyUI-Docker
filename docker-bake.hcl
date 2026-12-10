@@ -457,9 +457,14 @@ target "mcp-convert" {
 // replaced the `fetch` image in 6.0.0 (#197). Independent of RUNTIME: it moves
 // bytes and checks hashes, so there is no CUDA/CPU/ROCm variant to build. The
 // context is the uv workspace root, so the image installs services/uv.lock (#177).
+// `catalog` is the repo root, for the model catalog the image carries at
+// /catalog/: the Dockerfile copies comfy.yaml, comfy-lock.yaml and locks/ only.
 target "comfyctl" {
     inherits = ["_labels"]
     context = "services"
+    contexts = {
+        catalog = "."
+    }
     dockerfile = "comfyctl/dockerfile.comfy.ctl"
     platforms = PLATFORMS
     tags = [

@@ -160,6 +160,11 @@ If the parent does not hold a file the profile selects, it is stale: the command
 says so and writes nothing, rather than emitting a lock that is quietly short.
 It refuses a parent that lists a selected path twice, too.
 
+Keep **one lock per profile**, named for it: `locks/<profile>.yaml`. A fetch
+has no `--profile`; it selects a profile only by which lock it is given. CI and
+the comfyctl image's build check each one against the full lock with
+`check <manifest> locks/<profile>.yaml --profile <profile> --parent comfy-lock.yaml`.
+
 A lock has **one entry per install path**. A file that two groups declare
 identically (`x-` keys aside), such as a VAE shared by a base and an add-on, is
 resolved once and locked once. Two groups that declare *different* files at one
@@ -231,6 +236,19 @@ Materialises the `preview` lock — 9.5 MB of TAESD decoders, ComfyUI's live
 preview autoencoders — into `data/models/vae_approx/`, verifying each file, then
 starts ComfyUI. A plain `docker compose up` skips it entirely. Point
 `COMFY_LOCK` at `../../comfy-lock.yaml` for the full set.
+
+Without a clone, fetch a profile from the image's catalog into the directory
+an example mounts at `/app/models`, then start ComfyUI as usual:
+
+```sh
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD/data/models:/app/models" \
+  ghcr.io/pixeloven/comfyui/comfyctl:latest fetch fetch /catalog/locks/preview.yaml /app --apply
+```
+
+In an example directory, `docker compose --profile models run --rm fetch fetch fetch
+/catalog/locks/image.yaml /app --apply` does the same through the `fetch`
+service, with its user, tokens and mounts, for one run, leaving `COMFY_LOCK` as
+it is.
 
 `data/models/.gitkeep` is shipped deliberately: **Docker creates a missing
 bind-mount source directory as root**, and this image runs non-root by design,
@@ -359,6 +377,22 @@ Docker:
 docker run --rm -v comfyui:/workspace -v "$PWD/comfy-lock.yaml:/lock.yaml:ro" \
   ghcr.io/pixeloven/comfyui/comfyctl:latest fetch fetch /lock.yaml /workspace --apply
 ```
+
+The image carries this repository's catalog at `/catalog/`: `comfy.yaml`,
+`comfy-lock.yaml` and `locks/<profile>.yaml` for each profile (`preview`,
+`image`, `image-fast`, `everything`). Fetching one of those needs no clone and
+no mounted lock:
+
+```sh
+docker run --rm -v comfyui:/workspace \
+  ghcr.io/pixeloven/comfyui/comfyctl:latest fetch fetch /catalog/locks/preview.yaml /workspace --apply
+```
+
+The catalog is versioned with the image ([`VERSIONING.md` → *The model
+catalog*](../../VERSIONING.md#the-model-catalog)), so pinning the image's
+digest pins the catalog too. The build fails unless `check` passes on the
+manifest, the full lock and every profile lock. Your own manifest still goes in
+by a mount, as above.
 
 The entrypoint is `comfyctl`, so appended arguments name the group and the verb,
 and any verb runs without replacing it:
