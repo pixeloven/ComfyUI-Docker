@@ -1,0 +1,4 @@
+# The model fetch from a catalog profile, with no lock and no token Secret.
+models:
+  enabled: true
+  profile: image

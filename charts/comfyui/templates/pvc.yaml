@@ -1,0 +1,26 @@
+{{- $fullname := include "comfyui.fullname" . }}
+{{- range $key, $root := include "comfyui.volumeRoots" . | fromYaml }}
+{{- $p := index $.Values.persistence $key }}
+{{- if and $p.enabled (not $p.existingClaim) }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "comfyui.claimName" (dict "persistence" $p "fullname" $fullname "suffix" $root.suffix) }}
+  labels:
+    {{- include "comfyui.labels" $ | nindent 4 }}
+  {{- with $p.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  accessModes:
+    {{- toYaml $p.accessModes | nindent 4 }}
+  {{- with $p.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ $p.size }}
+{{- end }}
+{{- end }}

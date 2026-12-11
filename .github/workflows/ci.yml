@@ -226,11 +226,16 @@ jobs:
         # whenever the lock disagrees with a member's pyproject.toml, and those
         # are rows, so the lock is covered transitively.
         versions="$(python3 - <<'PY'
-        import json, tomllib
+        import json, re, tomllib
 
         def toml(path):
             with open(path, "rb") as f:
                 return tomllib.load(f)
+
+        # A top-level key of Chart.yaml, read without a YAML library.
+        def chart(key):
+            m = re.search(rf'^{key}:\s*"?([^"\s]+)"?\s*$', open("charts/comfyui/Chart.yaml").read(), re.M)
+            return m.group(1) if m else f"<no {key} key>"
 
         rows = {
             "services/comfyctl/pyproject.toml": lambda: toml("services/comfyctl/pyproject.toml")["project"]["version"],
@@ -238,6 +243,10 @@ jobs:
             "services/comfyrelay/pyproject.toml": lambda: toml("services/comfyrelay/pyproject.toml")["project"]["version"],
             ".claude-plugin/plugin.json": lambda: json.load(open(".claude-plugin/plugin.json"))["version"],
             "package.json": lambda: json.load(open("package.json")).get("version", "<no version key>"),
+            # The Helm chart is versioned with everything else, and the images
+            # it defaults to are its appVersion's.
+            "charts/comfyui/Chart.yaml version": lambda: chart("version"),
+            "charts/comfyui/Chart.yaml appVersion": lambda: chart("appVersion"),
         }
         for source, read in rows.items():
             print(f"{source}\t{read()}")
@@ -405,6 +414,20 @@ jobs:
         kubectl patch --local -f examples/kubernetes/deployment.yaml --type strategic \
           --patch-file examples/kubernetes/with-models/models-init.patch.yaml -o yaml \
           | docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e -strict -summary -kubernetes-version 1.36.4 -
+
+    # The Helm chart: lint it, and validate what it renders with its defaults
+    # and with each values file under ci/. The same helm and kubeconform images
+    # (tag AND digest) as `make validate`; Dependabot cannot see an image inside
+    # a `run:` line, so bump them by hand.
+    - name: Validate the Helm chart
+      run: |
+        set -euo pipefail
+        helm=(docker run --rm -v "$PWD":/repo:ro -w /repo mirror.gcr.io/alpine/helm:4.3.2@sha256:a3b9d617c0c30a6c488cebb429c4ba83995a26dc2184599af5fd408a361b2e67)
+        for values in values.yaml ci/all-on-values.yaml ci/profile-values.yaml; do
+          "${helm[@]}" lint --strict charts/comfyui -f "charts/comfyui/${values}"
+          "${helm[@]}" template comfyui charts/comfyui -f "charts/comfyui/${values}" \
+            | docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e -strict -summary -kubernetes-version 1.36.4 -
+        done
 
   test-bake-targets:
     runs-on: ubuntu-latest
@@ -1667,6 +1690,8 @@ jobs:
       contents: write
       id-token: write
       attestations: write
+      # The Helm chart, pushed to GHCR as an OCI artifact.
+      packages: write
     env:
       GH_TOKEN: ${{ github.token }}
       IMAGE_VERSION: ${{ needs.context.outputs.image_version }}
@@ -1854,6 +1879,8 @@ jobs:
           echo '```'
           cat IMAGE-DIGESTS.txt
           echo '```'
+          echo ""
+          echo "Helm chart: \`helm install comfyui oci://ghcr.io/pixeloven/charts/comfyui --version ${IMAGE_VERSION}\`"
         } >> notes.md
 
     - name: Create the release
@@ -1865,3 +1892,23 @@ jobs:
         # shellcheck disable=SC2086
         gh release create "${tag}" ${assets} --title "${title}" --notes-file notes.md --verify-tag
         gh release view "${tag}" --json assets --jq '.assets[].name' | sed 's/^/published asset: /'
+
+    # -- the Helm chart: oci://ghcr.io/pixeloven/charts/comfyui, versioned with
+    # everything else (the context job checked Chart.yaml against VERSION). The
+    # helm image `make validate` and validate-examples use. Releases only: a
+    # main push publishes no chart. It runs after the release is created, so a
+    # failed push can't leave an empty Release page; the notes already name it.
+    - name: Package and push the Helm chart
+      env:
+        HELM_IMAGE: mirror.gcr.io/alpine/helm:4.3.2@sha256:a3b9d617c0c30a6c488cebb429c4ba83995a26dc2184599af5fd408a361b2e67
+        GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        set -euo pipefail
+        mkdir -p chart
+        docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e GHCR_TOKEN -e GITHUB_ACTOR -e IMAGE_VERSION \
+          -v "$PWD":/repo -w /repo --entrypoint sh "${HELM_IMAGE}" -euc '
+            helm package charts/comfyui --destination chart
+            # Exactly this one: the chart version is the release version.
+            test -f "chart/comfyui-${IMAGE_VERSION}.tgz"
+            printf "%s" "${GHCR_TOKEN}" | helm registry login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin
+            helm push "chart/comfyui-${IMAGE_VERSION}.tgz" oci://ghcr.io/pixeloven/charts'

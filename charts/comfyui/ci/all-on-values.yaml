@@ -1,0 +1,38 @@
+# Every optional part on, so CI validates what each one renders.
+image:
+  digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: comfyui.example.com
+  tls:
+    - secretName: comfyui-tls
+      hosts: [comfyui.example.com]
+persistence:
+  models:
+    existingClaim: my-models
+  temp:
+    enabled: false
+extraModelPaths:
+  local:
+    is_default: true
+    base_path: /app
+    checkpoints: models/checkpoints/
+  shared:
+    base_path: /mnt/shared-models/
+    checkpoints: checkpoints/
+extraVolumes:
+  - name: shared-models
+    persistentVolumeClaim:
+      claimName: shared-models
+      readOnly: true
+extraVolumeMounts:
+  - name: shared-models
+    mountPath: /mnt/shared-models
+    readOnly: true
+models:
+  enabled: true
+  tokensSecret: comfyui-model-tokens
+  lock: |
+    models: []

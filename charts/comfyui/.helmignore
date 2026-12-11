@@ -1,0 +1,6 @@
+# Values files for CI's validation, not part of the chart.
+ci/
+.DS_Store
+*.swp
+*.bak
+*.tmp

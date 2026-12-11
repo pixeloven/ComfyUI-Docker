@@ -1,0 +1,13 @@
+ComfyUI is starting as {{ include "comfyui.fullname" . }}. It is ready when the pod is:
+
+  kubectl --namespace {{ .Release.Namespace }} rollout status deployment/{{ include "comfyui.fullname" . }}
+  kubectl --namespace {{ .Release.Namespace }} port-forward service/{{ include "comfyui.fullname" . }} {{ .Values.port }}:{{ .Values.port }}
+
+Then open http://localhost:{{ .Values.port }}.
+{{- if .Values.models.enabled }}
+
+The models init container fetches {{ if .Values.models.lock }}your lock{{ else }}the {{ .Values.models.profile }} profile{{ end }} before ComfyUI starts, and
+re-hashes every file of it on each pod start:
+
+  kubectl --namespace {{ .Release.Namespace }} logs deployment/{{ include "comfyui.fullname" . }} -c models
+{{- end }}

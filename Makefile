@@ -63,8 +63,10 @@ clean: ## Clean build cache and rebuild from scratch
 # is the schema version the example is checked against.
 KUBECONFORM ?= docker run --rm -i -v "$(CURDIR)":/repo:ro -w /repo ghcr.io/yannh/kubeconform:v0.8.0@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e
 KUBERNETES_VERSION ?= 1.36.4
+# Helm for the chart, pinned by tag and digest like CI's chart steps.
+HELM ?= docker run --rm -v "$(CURDIR)":/repo:ro -w /repo mirror.gcr.io/alpine/helm:4.3.2@sha256:a3b9d617c0c30a6c488cebb429c4ba83995a26dc2184599af5fd408a361b2e67
 
-validate: ## Validate Bake, example Compose configurations and the Kubernetes example
+validate: ## Validate Bake, example Compose configurations, the Kubernetes example and the Helm chart
 	docker buildx bake --print all > /dev/null
 	cd examples/core-gpu && docker compose --profile models config --quiet
 	cd examples/complete-gpu && docker compose --profile models config --quiet
@@ -85,6 +87,13 @@ validate: ## Validate Bake, example Compose configurations and the Kubernetes ex
 	    --patch-file examples/kubernetes/with-models/models-init.patch.yaml -o yaml \
 	  | $(KUBECONFORM) -strict -summary -kubernetes-version $(KUBERNETES_VERSION) -; \
 	else echo "kubectl not found: skipped validating the with-models init patch"; fi
+	# The Helm chart: lint it, and validate what it renders with its defaults and
+	# with each values file under ci/.
+	@set -e; for values in values.yaml ci/all-on-values.yaml ci/profile-values.yaml; do \
+	  $(HELM) lint --strict charts/comfyui -f charts/comfyui/$$values; \
+	  rendered="$$($(HELM) template comfyui charts/comfyui -f charts/comfyui/$$values)"; \
+	  printf '%s\n' "$$rendered" | $(KUBECONFORM) -strict -summary -kubernetes-version $(KUBERNETES_VERSION) -; \
+	done
 
 # Boot smoke test, the same script CI's smoke-cpu job runs, on core-cpu built
 # from this tree under the never-published `smoke` label, as CI builds it.

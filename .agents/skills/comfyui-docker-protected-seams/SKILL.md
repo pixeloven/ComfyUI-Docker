@@ -15,14 +15,15 @@ registry is what they check against.
 
 - **Pattern:** `VERSION`; the version in `services/comfyctl/pyproject.toml`,
   `services/comfyrelay/pyproject.toml`, `.claude-plugin/plugin.json`,
-  `package.json`, and the `comfyctl` and `comfyrelay` entries in
+  `package.json`, `version` and `appVersion` in `charts/comfyui/Chart.yaml`, and the `comfyctl` and `comfyrelay` entries in
   `services/uv.lock`; the `context` and `release` jobs in `ci.yml` (including
   which workspace packages the release builds wheels for); `IMAGE_LABEL`,
   `PUBLISH_LATEST`, `PUBLISH_CACHE`, `IMAGE_VERSION`, `COMFYCTL_VERSION`,
   `PACKAGE_VERSION` and every `tags = [...]` in
   `docker-bake.hcl`, and which targets `group "all"` holds; comfyctl's
   dependencies; anything in `nightly.yml` that sets tags; `smoke-gate` and
-  the `needs`/`if` that hold every pushing job in `ci.yml` behind it on a tag.
+  the `needs`/`if` that hold every pushing job in `ci.yml` behind it on a tag;
+  the release job's Helm chart push to `oci://ghcr.io/pixeloven/charts`.
 - **Risk:** a tag starts meaning two things. The nightly moving `*-latest` hands every
   consumer an unreviewed upstream commit. A hand-made Release makes the release job
   fail after images publish. The `context` job fails any push where the
@@ -75,7 +76,10 @@ registry is what they check against.
   `io.github.pixeloven.comfyui-docker.version` and
   `org.opencontainers.image.revision` labels every image carries (bake's
   `_labels`; consumers gate digest pins on them), the permission steps in `dockerfile.comfy.core`, the volume mounts in
-  `examples/*/docker-compose.yml`, and removing a bake target, image, or example.
+  `examples/*/docker-compose.yml`, the Helm chart's values and what their defaults
+  render (`charts/comfyui/`: a value removed or renamed, or a default that changes the
+  workload an existing release gets, such as the claim names), and removing a bake
+  target, image, or example.
 - **Risk:** a deployment that worked breaks on `docker compose pull`, or only under
   a UID nobody tested. That includes Kubernetes `runAsUser` deployments, which
   this repo cannot see.
