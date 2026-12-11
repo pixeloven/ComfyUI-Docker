@@ -1,5 +1,5 @@
 # Defaults run the core CPU image on any cluster with a default StorageClass:
-# no GPU, no ingress, no model fetch and no MCP sidecar. README.md here has the
+# no GPU, no ingress and no model fetch. README.md here has the
 # details; docs/user-guides/runtime-contract.md has what the images promise.
 
 nameOverride: ""
@@ -207,32 +207,6 @@ models:
   resources:
     requests:
       cpu: 100m
-      memory: 128Mi
-    limits:
-      memory: 256Mi
-
-# Opt-in: the mcp image (comfyrelay) as a sidecar, serving agents on port 9000
-# at /mcp. It reaches ComfyUI over the pod's loopback.
-mcp:
-  enabled: false
-  image:
-    repository: ghcr.io/pixeloven/comfyui/mcp
-    # Empty means <appVersion>.
-    tag: ""
-    digest: ""
-    pullPolicy: IfNotPresent
-  # Required when enabled: an existing Secret holding the token, at least 32
-  # characters, under tokenKey.
-  existingSecret: ""
-  tokenKey: COMFYUI_MCP_HTTP_TOKEN
-  port: 9000
-  # More env entries, such as COMFYUI_MCP_PROFILES or COMFYUI_PUBLIC_URL.
-  extraEnv: []
-  # 256Mi fits the default COMFYUI_MCP_MAX_LARGE_REQUESTS (2) with up to three
-  # clients that upload large files.
-  resources:
-    requests:
-      cpu: 50m
       memory: 128Mi
     limits:
       memory: 256Mi

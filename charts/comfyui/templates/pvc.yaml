@@ -6,7 +6,7 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ printf "%s-%s" $fullname $root.suffix }}
+  name: {{ include "comfyui.claimName" (dict "persistence" $p "fullname" $fullname "suffix" $root.suffix) }}
   labels:
     {{- include "comfyui.labels" $ | nindent 4 }}
   {{- with $p.annotations }}

@@ -36,6 +36,3 @@ models:
   tokensSecret: comfyui-model-tokens
   lock: |
     models: []
-mcp:
-  enabled: true
-  existingSecret: comfyui-mcp

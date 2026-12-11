@@ -1,9 +1,8 @@
 # ComfyUI Helm Chart
 
 ComfyUI on Kubernetes or k3s, from this repository's images: a Deployment, one
-PersistentVolumeClaim per data volume, and a Service, plus an optional Ingress,
-an optional model fetch before ComfyUI starts, and an optional
-[MCP sidecar](../../services/comfyrelay/README.md) for agents.
+PersistentVolumeClaim per data volume, and a Service, plus an optional Ingress
+and an optional model fetch before ComfyUI starts.
 
 The defaults run the `core` CPU image, so `helm install` works on any cluster with a
 default StorageClass and no GPU. It is the same deployment as
@@ -21,10 +20,12 @@ kubectl port-forward service/comfyui 8188:8188
 ```
 
 Then open **http://localhost:8188**. From a clone, install `charts/comfyui`
-instead of the OCI reference.
+instead of the OCI reference. Until the next release, a clone's chart defaults
+to a `comfyctl` image that predates the catalog, so the model fetch below also
+needs `models.image.tag` set to a build that carries `/catalog/`, such as `latest`.
 
 **The chart version is the repository's version.** Chart `X.Y.Z` defaults to the
-`X.Y.Z` images, `core:cpu-X.Y.Z`, `comfyctl:X.Y.Z` and `mcp:X.Y.Z`, and
+`X.Y.Z` images, `core:cpu-X.Y.Z` and `comfyctl:X.Y.Z`, and
 `VERSIONING.md` says what changes between versions. Pin the images by digest as
 well: each release lists them in `IMAGE-DIGESTS.txt`.
 
@@ -40,7 +41,7 @@ image:
 |----------|------------|
 | Deployment | One ComfyUI pod with the `Recreate` strategy, since the `ReadWriteOnce` claims and the SQLite database can't be shared by two pods. It runs as UID/GID `1000`, with a readiness probe on `/system_stats` |
 | PersistentVolumeClaims | Seven, one per volume root under `/app`: `models`, `custom-nodes`, `datasets`, `input`, `output`, `temp` and `user` |
-| Service | ClusterIP on port 8188, plus 9000 when the MCP sidecar is on |
+| Service | ClusterIP on port 8188 |
 | Ingress | Off by default |
 | ConfigMaps | Only for `extraModelPaths` and a `models.lock` you supply |
 
@@ -67,7 +68,6 @@ container starts under a UID.
 | `extraModelPaths` | `{}` | The contents of `/app/extra_model_paths.yaml` |
 | `extraVolumes`, `extraVolumeMounts` | `[]` | More volumes, such as a model share |
 | `models.*` | off | The model fetch (below) |
-| `mcp.*` | off | The MCP sidecar (below) |
 
 `<root>` is `models`, `customNodes`, `datasets`, `input`, `output`, `temp` or
 `user`.
@@ -149,7 +149,9 @@ kubectl logs deployment/comfyui -c models
 | `everything` | Every model in the catalog: today the same as `image-fast` | about 32 GB |
 
 The catalog is the one in the `comfyctl` image you pin, so pin it by digest
-(`models.image.digest`). A new version can change a profile; `VERSIONING.md` →
+(`models.image.digest`). A chart installed from a clone before the next release
+defaults to a `comfyctl` image without `/catalog/`, and its init container fails:
+set `models.image.tag` to a build that carries it, such as `latest`. A new version can change a profile; `VERSIONING.md` →
 *The model catalog* says when that is a major change.
 
 **Your own lock.** Set `models.lock` to a lock's YAML, and it is fetched instead of
@@ -182,28 +184,6 @@ turn the fetch off again, or run the fetch as a Job when the catalog changes.
 
 The init container runs under the pod's UID with a read-only root filesystem, and
 `fsGroup` is what lets it write the models volume.
-
-## The MCP Sidecar (Opt-In)
-
-With `mcp.enabled`, the [`mcp` image](../../services/comfyrelay/README.md) runs
-beside ComfyUI in the same pod. It reaches ComfyUI over the pod's loopback, and
-serves agents on port 9000 at `/mcp`, behind a token of at least 32 characters. It
-installs and restarts nothing. Create the token's Secret first, since the chart
-won't render without it:
-
-```bash
-kubectl create secret generic comfyui-mcp \
-  --from-literal=COMFYUI_MCP_HTTP_TOKEN="$(openssl rand -hex 32)"
-helm upgrade --install comfyui oci://ghcr.io/pixeloven/charts/comfyui --version X.Y.Z \
-  --set mcp.enabled=true --set mcp.existingSecret=comfyui-mcp
-```
-
-The Service then also exposes port 9000, so agents inside the cluster reach it at
-`http://comfyui:9000/mcp`. From your machine, port-forward it as
-[`examples/kubernetes/`](../../examples/kubernetes/README.md#adding-the-mcp-sidecar-opt-in)
-describes. Set its other options, such as `COMFYUI_MCP_PROFILES` or
-`COMFYUI_PUBLIC_URL`, in `mcp.extraEnv`. The
-[runtime contract](../../docs/user-guides/runtime-contract.md#the-mcp-image) lists them.
 
 ## How the Container Starts
 

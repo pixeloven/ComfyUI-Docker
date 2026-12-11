@@ -1879,12 +1879,25 @@ jobs:
           echo '```'
           cat IMAGE-DIGESTS.txt
           echo '```'
+          echo ""
+          echo "Helm chart: \`helm install comfyui oci://ghcr.io/pixeloven/charts/comfyui --version ${IMAGE_VERSION}\`"
         } >> notes.md
+
+    - name: Create the release
+      run: |
+        set -euo pipefail
+        assets=""
+        if [ -d dist ]; then assets="dist/comfyctl-${COMFYCTL_VERSION}-py3-none-any.whl dist/comfyctl-${COMFYCTL_VERSION}-requirements.txt dist/SHA256SUMS"; fi
+        if [ -f IMAGE-DIGESTS.txt ]; then assets="${assets} IMAGE-DIGESTS.txt"; fi
+        # shellcheck disable=SC2086
+        gh release create "${tag}" ${assets} --title "${title}" --notes-file notes.md --verify-tag
+        gh release view "${tag}" --json assets --jq '.assets[].name' | sed 's/^/published asset: /'
 
     # -- the Helm chart: oci://ghcr.io/pixeloven/charts/comfyui, versioned with
     # everything else (the context job checked Chart.yaml against VERSION). The
     # helm image `make validate` and validate-examples use. Releases only: a
-    # main push publishes no chart.
+    # main push publishes no chart. It runs after the release is created, so a
+    # failed push can't leave an empty Release page; the notes already name it.
     - name: Package and push the Helm chart
       env:
         HELM_IMAGE: mirror.gcr.io/alpine/helm:4.3.2@sha256:a3b9d617c0c30a6c488cebb429c4ba83995a26dc2184599af5fd408a361b2e67
@@ -1899,17 +1912,3 @@ jobs:
             test -f "chart/comfyui-${IMAGE_VERSION}.tgz"
             printf "%s" "${GHCR_TOKEN}" | helm registry login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin
             helm push "chart/comfyui-${IMAGE_VERSION}.tgz" oci://ghcr.io/pixeloven/charts'
-        {
-          echo ""
-          echo "Helm chart: \`helm install comfyui oci://ghcr.io/pixeloven/charts/comfyui --version ${IMAGE_VERSION}\`"
-        } >> notes.md
-
-    - name: Create the release
-      run: |
-        set -euo pipefail
-        assets=""
-        if [ -d dist ]; then assets="dist/comfyctl-${COMFYCTL_VERSION}-py3-none-any.whl dist/comfyctl-${COMFYCTL_VERSION}-requirements.txt dist/SHA256SUMS"; fi
-        if [ -f IMAGE-DIGESTS.txt ]; then assets="${assets} IMAGE-DIGESTS.txt"; fi
-        # shellcheck disable=SC2086
-        gh release create "${tag}" ${assets} --title "${title}" --notes-file notes.md --verify-tag
-        gh release view "${tag}" --json assets --jq '.assets[].name' | sed 's/^/published asset: /'

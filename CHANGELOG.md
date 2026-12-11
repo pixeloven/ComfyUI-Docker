@@ -21,13 +21,12 @@ see `VERSIONING.md`.
   `emptyDir` when disabled), a Service, and an optional Ingress. Values cover the
   image, `env`, resources, placement (`nodeSelector`, `tolerations`, `affinity`,
   `runtimeClassName`), the grace period, `extraModelPaths` (written to
-  `/app/extra_model_paths.yaml`) and extra volumes. Two parts are opt-in:
+  `/app/extra_model_paths.yaml`) and extra volumes. The model fetch is opt-in:
   `models.enabled` adds an init container that fetches a catalog profile
   (`models.profile`, default `preview`) from the `comfyctl` image, or a lock you
   supply in `models.lock`, with `HF_TOKEN` and `CIVITAI_TOKEN` from an optional
   Secret. It is off by default because every pod start re-hashes the whole
-  lock, about 30 GB for the `image` profiles. `mcp.enabled` adds the `mcp`
-  sidecar, with its token from an existing Secret. The chart's `version` and
+  lock, about 30 GB for the `image` profiles. The chart's `version` and
   `appVersion` are this repository's version, checked with the other version
   files on every push, and its images default to that version's tags. A release
   pushes it to GHCR; `make validate` and CI lint it and check what it renders

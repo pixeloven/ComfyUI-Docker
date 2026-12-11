@@ -149,39 +149,6 @@ spec:
             {{- with .Values.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
-        {{- if .Values.mcp.enabled }}
-        - name: mcp
-          image: {{ include "comfyui.image" (dict "image" .Values.mcp.image "defaultTag" .Chart.AppVersion) | quote }}
-          imagePullPolicy: {{ .Values.mcp.image.pullPolicy }}
-          env:
-            - name: COMFYUI_URL
-              value: {{ printf "http://127.0.0.1:%v" .Values.port | quote }}
-            - name: MCP_PORT
-              value: {{ .Values.mcp.port | quote }}
-            # At least 32 characters, or the server refuses to start.
-            - name: COMFYUI_MCP_HTTP_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: {{ required "mcp.existingSecret is required when mcp.enabled is true" .Values.mcp.existingSecret }}
-                  key: {{ .Values.mcp.tokenKey }}
-            {{- with .Values.mcp.extraEnv }}
-            {{- toYaml . | nindent 12 }}
-            {{- end }}
-          ports:
-            - name: mcp
-              containerPort: {{ .Values.mcp.port }}
-          {{- with .Values.mcp.resources }}
-          resources:
-            {{- toYaml . | nindent 12 }}
-          {{- end }}
-          # It writes nothing, so the root filesystem can be read-only.
-          securityContext:
-            runAsNonRoot: true
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop: [ALL]
-            readOnlyRootFilesystem: true
-        {{- end }}
       volumes:
         {{- range $key, $root := $roots }}
         {{- $p := index $.Values.persistence $key }}

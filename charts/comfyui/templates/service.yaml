@@ -16,8 +16,3 @@ spec:
     - name: http
       port: {{ .Values.port }}
       targetPort: http
-    {{- if .Values.mcp.enabled }}
-    - name: mcp
-      port: {{ .Values.mcp.port }}
-      targetPort: mcp
-    {{- end }}

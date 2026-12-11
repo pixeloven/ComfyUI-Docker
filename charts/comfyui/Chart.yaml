@@ -2,8 +2,7 @@ apiVersion: v2
 name: comfyui
 description: >-
   ComfyUI on Kubernetes from the pixeloven/ComfyUI-Docker images, with an
-  opt-in model fetch from the comfyctl image's catalog and an opt-in MCP
-  sidecar for agents.
+  opt-in model fetch from the comfyctl image's catalog.
 type: application
 # One release line: version and appVersion are this repository's VERSION, and
 # CI fails any push where they disagree with it (VERSIONING.md).

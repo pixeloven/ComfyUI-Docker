@@ -11,8 +11,3 @@ re-hashes every file of it on each pod start:
 
   kubectl --namespace {{ .Release.Namespace }} logs deployment/{{ include "comfyui.fullname" . }} -c models
 {{- end }}
-{{- if .Values.mcp.enabled }}
-
-The MCP sidecar serves agents at http://{{ include "comfyui.fullname" . }}:{{ .Values.mcp.port }}/mcp inside the cluster,
-with the token in the {{ .Values.mcp.existingSecret }} Secret.
-{{- end }}
