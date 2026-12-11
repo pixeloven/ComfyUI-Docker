@@ -20,9 +20,10 @@ kubectl port-forward service/comfyui 8188:8188
 ```
 
 Then open **http://localhost:8188**. From a clone, install `charts/comfyui`
-instead of the OCI reference. Until the next release, a clone's chart defaults
-to a `comfyctl` image that predates the catalog, so the model fetch below also
-needs `models.image.tag` set to a build that carries `/catalog/`, such as `latest`.
+instead of the OCI reference. Chart 6.2.0 (appVersion 6.2.0 or earlier) installed
+from a clone defaults to a `comfyctl` image that predates the catalog, so the model
+fetch below also needs `models.image.tag` set to a build that carries `/catalog/`,
+such as `latest`.
 
 **The chart version is the repository's version.** Chart `X.Y.Z` defaults to the
 `X.Y.Z` images, `core:cpu-X.Y.Z` and `comfyctl:X.Y.Z`, and
@@ -149,9 +150,9 @@ kubectl logs deployment/comfyui -c models
 | `everything` | Every model in the catalog: today the same as `image-fast` | about 32 GB |
 
 The catalog is the one in the `comfyctl` image you pin, so pin it by digest
-(`models.image.digest`). A chart installed from a clone before the next release
-defaults to a `comfyctl` image without `/catalog/`, and its init container fails:
-set `models.image.tag` to a build that carries it, such as `latest`. A new version can change a profile; `VERSIONING.md` →
+(`models.image.digest`). Chart 6.2.0 (appVersion 6.2.0 or earlier) installed from
+a clone defaults to a `comfyctl` image without `/catalog/`, and its init container
+fails: set `models.image.tag` to a build that carries it, such as `latest`. A new version can change a profile; `VERSIONING.md` →
 *The model catalog* says when that is a major change.
 
 **Your own lock.** Set `models.lock` to a lock's YAML, and it is fetched instead of

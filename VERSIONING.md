@@ -243,3 +243,15 @@ The assets cannot be backfilled faithfully. The wheel carries a build
 provenance attestation tied to the workflow run (`attest-build-provenance`,
 verified in the same job), and a hand-uploaded wheel would look official while
 carrying none. A missing asset is honest; an unattested one is not.
+
+**If the chart push fails, push it by hand.** The release job pushes the Helm
+chart after it creates the Release, so a failed push leaves the Release in
+place, and a re-run stops at *"releases are immutable"*. Push the chart from the
+tag's commit, logged in with a token that has `write:packages`:
+
+```sh
+git checkout v1.2.3
+helm package charts/comfyui --destination chart
+helm registry login ghcr.io --username <github user>
+helm push chart/comfyui-1.2.3.tgz oci://ghcr.io/pixeloven/charts
+```
