@@ -79,6 +79,12 @@ validate: ## Validate Bake, example Compose configurations and the Kubernetes ex
 	    --patch-file examples/kubernetes/with-mcp/mcp-sidecar.patch.yaml -o yaml \
 	  | $(KUBECONFORM) -strict -summary -kubernetes-version $(KUBERNETES_VERSION) -; \
 	else echo "kubectl not found: skipped validating the with-mcp sidecar patch"; fi
+	# The opt-in model fetch is a patch too: validate the Deployment it makes.
+	@if command -v kubectl >/dev/null; then \
+	  kubectl patch --local -f examples/kubernetes/deployment.yaml --type strategic \
+	    --patch-file examples/kubernetes/with-models/models-init.patch.yaml -o yaml \
+	  | $(KUBECONFORM) -strict -summary -kubernetes-version $(KUBERNETES_VERSION) -; \
+	else echo "kubectl not found: skipped validating the with-models init patch"; fi
 
 # Boot smoke test, the same script CI's smoke-cpu job runs, on core-cpu built
 # from this tree under the never-published `smoke` label, as CI builds it.

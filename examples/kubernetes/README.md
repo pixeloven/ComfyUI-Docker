@@ -2,7 +2,7 @@
 
 A minimal, generic example: one Deployment, one PersistentVolumeClaim per data
 volume, and a ClusterIP Service, plus an opt-in MCP sidecar for agents in
-`with-mcp/`. It uses the `core:cpu` image so it runs on any cluster. There is no ingress, no namespace, and no storage class. Those depend on
+`with-mcp/` and an opt-in model fetch in `with-models/`. It uses the `core:cpu` image so it runs on any cluster. There is no ingress, no namespace, and no storage class. Those depend on
 your cluster, so you add them.
 
 | File | What it is |
@@ -11,6 +11,7 @@ your cluster, so you add them.
 | `pvc.yaml` | Seven `ReadWriteOnce` claims, one per volume root under `/app` |
 | `service.yaml` | `comfyui:8188` inside the cluster |
 | `with-mcp/` | **Opt-in.** The MCP sidecar: a patch that adds it to the Deployment, and a placeholder Secret for its token. `kubectl apply -f examples/kubernetes/` doesn't apply it |
+| `with-models/` | **Opt-in.** A patch that adds an init container fetching a model profile into the models volume before ComfyUI starts. `kubectl apply -f examples/kubernetes/` doesn't apply it |
 
 ## Deploy
 
@@ -74,6 +75,53 @@ three clients that upload large files. Pin its image the same way as ComfyUI's
 (the patch has the placeholder). See the
 [runtime contract](../../docs/user-guides/runtime-contract.md#the-mcp-image) for
 what it promises.
+
+## Fetching Models (Opt-In)
+
+The deploy above starts with an empty models volume. To fill it before ComfyUI
+starts, add an init container that runs the
+[`comfyctl` image](../../docs/user-guides/runtime-contract.md#the-comfyctl-image).
+The image carries this repository's model catalog at `/catalog/`, one lock per
+profile, so there is nothing to clone and no ConfigMap to make: the init
+container mounts only the models volume.
+
+1. **Optionally, create the tokens** for gated or private sources, as the
+   `comfyui-model-tokens` Secret. Skip it for public files: the Secret and each
+   key in it are optional.
+
+   ```bash
+   kubectl create secret generic comfyui-model-tokens \
+     --from-literal=HF_TOKEN="<your token>"
+   ```
+
+2. **Add the init container**, and wait for the pod to restart:
+
+   ```bash
+   kubectl patch deployment comfyui \
+     --patch-file examples/kubernetes/with-models/models-init.patch.yaml
+   kubectl rollout status deployment/comfyui
+   kubectl logs deployment/comfyui -c models
+   ```
+
+The patch fetches the `preview` profile, 9.5 MB of preview decoders. To fetch
+another profile, change `/catalog/locks/preview.yaml` in its `args` to
+`/catalog/locks/<profile>.yaml` (`image`, `image-fast` or `everything`), or to
+`/catalog/comfy-lock.yaml` for every model. The catalog is the one in the
+`comfyctl` image you pin, so pin it by digest (the patch has the placeholder).
+A new image version can change a profile; `VERSIONING.md` → *The model catalog*
+says when that is a major change.
+
+**Every pod start re-hashes the whole profile.** The fetch reads each file that
+is already present in full and checks its sha256, and downloads only what is
+missing or wrong. For `preview` that is nothing, but the `image` profiles run to
+many gigabytes, so a restart waits while they are read back from the volume,
+on every start. If that matters, run the fetch as a Job when the catalog
+changes rather than on every start.
+
+The init container runs under the pod's UID with a read-only root filesystem;
+`fsGroup` is what lets it write the models volume, as for ComfyUI. To remove
+it, delete the `models` init container with `kubectl edit deployment comfyui`,
+or delete and re-apply the Deployment.
 
 ## How the Container Starts Here
 
@@ -153,6 +201,6 @@ startup paths, every environment variable, and the volume paths.
 
 `make validate` checks these manifests against the Kubernetes 1.36.4 schemas with
 [kubeconform](https://github.com/yannh/kubeconform), run through Docker and pinned
-by digest. The sidecar patch isn't a resource on its own, so it is validated as
-the Deployment it makes, merged offline with `kubectl patch --local` (skipped
-when `kubectl` isn't installed). CI runs the same checks.
+by digest. The sidecar and model-fetch patches aren't resources on their own,
+so each is validated as the Deployment it makes, merged offline with
+`kubectl patch --local` (skipped when `kubectl` isn't installed). CI runs the same checks.

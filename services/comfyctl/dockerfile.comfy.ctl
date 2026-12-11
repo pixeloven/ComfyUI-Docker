@@ -71,6 +71,22 @@ RUN comfyctl --version > /dev/null \
       comfyctl fetch "$verb" --help > /dev/null || exit 1; \
     done
 
+# The model catalog, so a consumer can fetch a profile without a clone of this
+# repo: `<image> fetch fetch /catalog/locks/<profile>.yaml /app --apply`. It
+# comes from the bake's `catalog` context (the repo root), and only these files
+# are copied. One lock per profile; comfy-lock.yaml resolves every model.
+COPY --from=catalog comfy.yaml comfy-lock.yaml /catalog/
+COPY --from=catalog locks/ /catalog/locks/
+# Prove the baked catalog is consistent at BUILD time, offline, as CI's
+# validate-models job does for the tree: the manifest and its full lock agree,
+# and each profile lock is exactly what its profile selects from that lock.
+RUN comfyctl fetch check /catalog/comfy.yaml /catalog/comfy-lock.yaml \
+ && for lock in /catalog/locks/*.yaml; do \
+      profile="$(basename "$lock" .yaml)"; \
+      comfyctl fetch check /catalog/comfy.yaml "$lock" \
+        --profile "$profile" --parent /catalog/comfy-lock.yaml || exit 1; \
+    done
+
 # The keys the other images use. Not org.opencontainers.image.version: on the
 # ComfyUI and mcp images it states the ComfyUI inside, and there is none here.
 LABEL org.opencontainers.image.source="https://github.com/pixeloven/ComfyUI-Docker" \

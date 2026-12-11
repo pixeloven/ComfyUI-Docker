@@ -14,6 +14,22 @@ see `VERSIONING.md`.
 
 ### Added
 
+- **The `comfyctl` image carries the model catalog at `/catalog/`.**
+  `comfy.yaml`, `comfy-lock.yaml` and one lock per profile under `locks/`
+  (`preview`, and now `image`, `image-fast` and `everything`, each derived
+  offline from `comfy-lock.yaml`), so a profile fetches from plain Docker or
+  Kubernetes with no clone: `<image> fetch fetch /catalog/locks/<profile>.yaml
+  /app --apply`. The image build fails unless `fetch check` passes on the
+  manifest, the full lock and every profile lock. The catalog rides this one
+  release line: a re-pin is a patch, an added model or profile a minor, and a
+  profile removed or renamed, or a model removed from one, is major
+  (`VERSIONING.md` → *The model catalog*). `examples/kubernetes/with-models/` is
+  an opt-in patch that adds an init container fetching the `preview` profile
+  into the models volume on every pod start, with `HF_TOKEN` and
+  `CIVITAI_TOKEN` from an optional Secret; `make validate` and CI validate the
+  Deployment it makes. The root catalog files and the Compose examples'
+  `COMFY_LOCK` default are unchanged. Additive, so a minor change.
+
 - **The image as a runtime for developing a node pack (#180).** The runtime
   contract has a new section, *Developing a Node Pack*: mounting a pack's
   source at `/app/custom_nodes/<pack>` (the entrypoint's `chown` stops at the

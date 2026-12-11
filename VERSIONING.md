@@ -167,6 +167,19 @@ Anything that breaks a consumer who changes nothing but the version they pull:
 Adding something optional is never major: a new env var, volume, profile,
 image, tool, or optional tool argument is a minor.
 
+## The model catalog
+
+The `comfyctl` image carries the model catalog at `/catalog/`: `comfy.yaml`,
+`comfy-lock.yaml`, and one lock per profile under `locks/`. It has no version of
+its own. It rides this one release line, so the image version a consumer pins
+also pins the catalog, and `CHANGELOG.md` says what changed in it.
+
+- **Patch:** a re-pin, the same files at a new commit or hash.
+- **Minor:** a model added, to the catalog or to a profile, or a new profile.
+- **Major:** a profile removed or renamed, or a model removed from a profile. A
+  deployment that fetches `/catalog/locks/<profile>.yaml` either loses its lock
+  or silently stops getting a file it relied on.
+
 ## Releasing
 
 Before tagging, the lead session runs agent tasks T1–T6 against comfyrelay and posts the scores on the release PR: see [`tests/agent-tasks/README.md`](tests/agent-tasks/README.md) → *Before each release*.

@@ -398,6 +398,14 @@ jobs:
           --patch-file examples/kubernetes/with-mcp/mcp-sidecar.patch.yaml -o yaml \
           | docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e -strict -summary -kubernetes-version 1.36.4 -
 
+    # The opt-in model fetch (examples/kubernetes/with-models/), the same way.
+    - name: Validate the Kubernetes example with the model fetch
+      run: |
+        set -euo pipefail
+        kubectl patch --local -f examples/kubernetes/deployment.yaml --type strategic \
+          --patch-file examples/kubernetes/with-models/models-init.patch.yaml -o yaml \
+          | docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e -strict -summary -kubernetes-version 1.36.4 -
+
   test-bake-targets:
     runs-on: ubuntu-latest
     steps:

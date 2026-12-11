@@ -1,9 +1,8 @@
-# Docker files
-.dockerignore
-dockerfile.*
-
-# Temporary files
-*.tmp
-*.temp
-.DS_Store
-Thumbs.db 
+# The repo root is a build context only as comfyctl's `catalog` named context
+# (docker-bake.hcl), and BuildKit sends every file it does not ignore. Send only
+# the catalog the image copies, not .git, venvs or downloaded example models.
+*
+!comfy.yaml
+!comfy-lock.yaml
+!locks/
+!locks/*.yaml

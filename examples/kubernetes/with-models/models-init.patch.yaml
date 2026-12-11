@@ -1,0 +1,58 @@
+# Models for ComfyUI, fetched before it starts: a strategic merge patch that
+# adds an init container to the `comfyui` Deployment. It runs the comfyctl
+# image, which carries the model catalog at /catalog/, so there is nothing to
+# clone or mount but the models volume. Opt in after the base deploy (README.md
+# here):
+#
+#   kubectl patch deployment comfyui --patch-file examples/kubernetes/with-models/models-init.patch.yaml
+#
+# It runs on every pod start. A file already present is read in full and its
+# sha256 checked, so a start costs a re-hash of the whole profile; only missing
+# or wrong files are downloaded.
+spec:
+  template:
+    spec:
+      initContainers:
+        - name: models
+          # A placeholder that moves. Pin a release and a digest instead:
+          #   ghcr.io/pixeloven/comfyui/comfyctl:X.Y.Z@sha256:<digest>
+          # The catalog is the one baked into the image you pin.
+          image: ghcr.io/pixeloven/comfyui/comfyctl:latest
+          # The entrypoint is `comfyctl`. One lock per profile: change
+          # `preview` (9.5 MB) to `image`, `image-fast` or `everything`, or use
+          # /catalog/comfy-lock.yaml for every model.
+          args: ["fetch", "fetch", "/catalog/locks/preview.yaml", "/app", "--apply"]
+          env:
+            # Optional: only gated or private sources need a token. Without the
+            # `comfyui-model-tokens` Secret, or without a key in it, the
+            # variable is unset and public files still fetch.
+            - name: HF_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: comfyui-model-tokens
+                  key: HF_TOKEN
+                  optional: true
+            - name: CIVITAI_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: comfyui-model-tokens
+                  key: CIVITAI_TOKEN
+                  optional: true
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          # It writes only to the models volume (each download goes to a
+          # temporary file beside its target), so the root filesystem can be
+          # read-only. The pod's runAsUser and fsGroup make the volume writable.
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: models
+              mountPath: /app/models
