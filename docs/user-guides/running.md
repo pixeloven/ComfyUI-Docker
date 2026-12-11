@@ -187,6 +187,8 @@ spec:
 
 No PUID/PGID environment variables are needed in this mode — the UID/GID comes from the Kubernetes security context. The `fsGroup` setting ensures volume mounts are group-accessible.
 
+To deploy on Kubernetes or k3s, install the [Helm chart](../../charts/comfyui/README.md) (`oci://ghcr.io/pixeloven/charts/comfyui`), or start from the plain manifests in [`examples/kubernetes/`](../../examples/kubernetes/README.md). Both run this non-root path and can fetch a model profile before ComfyUI starts.
+
 ### Arbitrary UID Support
 
 The image supports running as any UID without prior configuration:

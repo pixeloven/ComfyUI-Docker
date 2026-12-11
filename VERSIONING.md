@@ -18,11 +18,13 @@ GitHub Release:
 | `comfyctl` **wheel** | a release asset | URL + the published `SHA256SUMS` |
 | `comfyctl-X.Y.Z-requirements.txt` (the wheel and every dependency, hash-locked from `services/uv.lock`) | a release asset | `pip install --require-hashes -r`, attested like the wheel |
 | skills plugin | the git tag | `@v1.2.3` |
+| Helm chart (`charts/comfyui`) | `oci://ghcr.io/pixeloven/charts/comfyui` on GHCR | `--version 1.2.3`, which defaults to the `1.2.3` images |
 
 The version lives in `VERSION`. `services/comfyctl/pyproject.toml`,
 `services/comfyrelay/pyproject.toml`, `.claude-plugin/plugin.json`,
-`package.json`, and the `comfyctl` and `comfyrelay` entries in
-`services/uv.lock` must state the same number — checked on **every push**, not
+`package.json`, `version` and `appVersion` in `charts/comfyui/Chart.yaml`, and
+the `comfyctl` and `comfyrelay` entries in `services/uv.lock` must state the
+same number — checked on **every push**, not
 at release time, because drift found on the tag is drift found too late.
 comfyrelay ships as the `mcp` and `mcp-convert` images, not as a wheel, and they report
 its version, so it moves with the others.
@@ -133,6 +135,9 @@ Anything that breaks a consumer who changes nothing but the version they pull:
   how the entrypoint handles the UID. A compose file or Kubernetes manifest that
   worked on `1.4` must still work on `1.5`, and this repo cannot see most of
   them.
+- **A Helm chart value removed or renamed**, or a default changed so that an
+  existing release renders a different workload (a claim's name, say). A
+  `values.yaml` that worked with chart `1.4` must still work with `1.5`.
 - **A removed image, profile, or example.** Someone's `image:` line points at it.
 - **A removed or renamed command, verb or flag.** `comfyfetch` becoming
   `comfyctl fetch` in 4.0.0 is the example: every script that typed the old
@@ -191,11 +196,12 @@ pushed by hand, and only after that PR merges:
 git switch -c chore/release-1.2.3 origin/main
 echo 1.2.3 > VERSION
 # match it in services/comfyctl/pyproject.toml, services/comfyrelay/pyproject.toml,
-# .claude-plugin/plugin.json and package.json
+# .claude-plugin/plugin.json, package.json, and version and appVersion in
+# charts/comfyui/Chart.yaml
 (cd services && uv lock)   # after the pyproject.toml edits: uv.lock copies the versions
 # turn CHANGELOG.md's `## Unreleased` into a dated `## 1.2.3 — YYYY-MM-DD` section
 git add VERSION CHANGELOG.md services/comfyctl/pyproject.toml services/comfyrelay/pyproject.toml \
-  services/uv.lock .claude-plugin/plugin.json package.json
+  services/uv.lock .claude-plugin/plugin.json package.json charts/comfyui/Chart.yaml
 git commit -m "chore(release): prepare 1.2.3"
 git push -u origin chore/release-1.2.3
 gh pr create --fill        # review, CI green, merge
@@ -210,7 +216,9 @@ git push origin v1.2.3     # never --tags: that pushes every local tag, and each
 on CI's first push can start private. After the first `main` push that
 publishes a new image (`mcp-convert` is the latest), check its package's
 visibility on GitHub, and make it public before the release that announces it;
-otherwise every consumer's pull fails with `unauthorized`.
+otherwise every consumer's pull fails with `unauthorized`. The Helm chart's
+package, `charts/comfyui`, is created by the first release that pushes it,
+so check it after that release.
 
 A release rebuilds every image rather than reusing digests. It is ~60 minutes
 and it happens rarely; the alternative is a release whose images came from a

@@ -1,0 +1,15 @@
+apiVersion: v2
+name: comfyui
+description: >-
+  ComfyUI on Kubernetes from the pixeloven/ComfyUI-Docker images, with an
+  opt-in model fetch from the comfyctl image's catalog and an opt-in MCP
+  sidecar for agents.
+type: application
+# One release line: version and appVersion are this repository's VERSION, and
+# CI fails any push where they disagree with it (VERSIONING.md).
+version: 6.2.0
+appVersion: "6.2.0"
+home: https://github.com/pixeloven/ComfyUI-Docker
+sources:
+  - https://github.com/pixeloven/ComfyUI-Docker
+keywords: [comfyui, stable-diffusion, gpu]

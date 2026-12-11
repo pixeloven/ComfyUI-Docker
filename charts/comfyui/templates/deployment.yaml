@@ -1,0 +1,217 @@
+{{- $fullname := include "comfyui.fullname" . }}
+{{- $roots := include "comfyui.volumeRoots" . | fromYaml }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullname }}
+  labels:
+    {{- include "comfyui.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  # Recreate, not RollingUpdate: the ReadWriteOnce volumes and the SQLite
+  # database on /app/user cannot be shared by an old and a new pod at once.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "comfyui.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "comfyui.selectorLabels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      annotations:
+        # A changed extra_model_paths.yaml or lock restarts the pod.
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      {{- with .Values.runtimeClassName }}
+      runtimeClassName: {{ . }}
+      {{- end }}
+      {{- with .Values.priorityClassName }}
+      priorityClassName: {{ . }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if .Values.models.enabled }}
+      initContainers:
+        # Fetches a lock into the models volume. A file already present is read
+        # in full and its sha256 checked, so every start re-hashes the whole
+        # lock; only missing or wrong files are downloaded.
+        - name: models
+          image: {{ include "comfyui.image" (dict "image" .Values.models.image "defaultTag" .Chart.AppVersion) | quote }}
+          imagePullPolicy: {{ .Values.models.image.pullPolicy }}
+          # The entrypoint is comfyctl.
+          {{- if .Values.models.lock }}
+          args: ["fetch", "fetch", "/lock/lock.yaml", "/app", "--apply"]
+          {{- else }}
+          args: ["fetch", "fetch", {{ printf "/catalog/locks/%s.yaml" .Values.models.profile | quote }}, "/app", "--apply"]
+          {{- end }}
+          {{- with .Values.models.tokensSecret }}
+          env:
+            {{- range list "HF_TOKEN" "CIVITAI_TOKEN" }}
+            - name: {{ . }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.models.tokensSecret }}
+                  key: {{ . }}
+                  optional: true
+            {{- end }}
+          {{- end }}
+          {{- with .Values.models.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          # It writes only to the models volume, so the root filesystem can be
+          # read-only.
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: models
+              mountPath: /app/models
+            {{- if .Values.models.lock }}
+            - name: models-lock
+              mountPath: /lock
+              readOnly: true
+            {{- end }}
+      {{- end }}
+      containers:
+        - name: comfyui
+          image: {{ include "comfyui.image" (dict "image" .Values.image "defaultTag" (printf "cpu-%s" .Chart.AppVersion)) | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: COMFY_PORT
+              value: {{ .Values.port | quote }}
+            {{- range $name, $value := .Values.env }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.port }}
+          {{- with .Values.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            {{- range $key, $root := $roots }}
+            - name: {{ $root.name }}
+              mountPath: {{ $root.mountPath }}
+            {{- end }}
+            {{- if .Values.cache.enabled }}
+            - name: cache
+              mountPath: /app/.cache
+            {{- end }}
+            {{- if .Values.extraModelPaths }}
+            - name: extra-model-paths
+              mountPath: /app/extra_model_paths.yaml
+              subPath: extra_model_paths.yaml
+              readOnly: true
+            {{- end }}
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+        {{- if .Values.mcp.enabled }}
+        - name: mcp
+          image: {{ include "comfyui.image" (dict "image" .Values.mcp.image "defaultTag" .Chart.AppVersion) | quote }}
+          imagePullPolicy: {{ .Values.mcp.image.pullPolicy }}
+          env:
+            - name: COMFYUI_URL
+              value: {{ printf "http://127.0.0.1:%v" .Values.port | quote }}
+            - name: MCP_PORT
+              value: {{ .Values.mcp.port | quote }}
+            # At least 32 characters, or the server refuses to start.
+            - name: COMFYUI_MCP_HTTP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "mcp.existingSecret is required when mcp.enabled is true" .Values.mcp.existingSecret }}
+                  key: {{ .Values.mcp.tokenKey }}
+            {{- with .Values.mcp.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          ports:
+            - name: mcp
+              containerPort: {{ .Values.mcp.port }}
+          {{- with .Values.mcp.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          # It writes nothing, so the root filesystem can be read-only.
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            readOnlyRootFilesystem: true
+        {{- end }}
+      volumes:
+        {{- range $key, $root := $roots }}
+        {{- $p := index $.Values.persistence $key }}
+        - name: {{ $root.name }}
+          {{- if $p.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "comfyui.claimName" (dict "persistence" $p "fullname" $fullname "suffix" $root.suffix) }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        {{- end }}
+        {{- if .Values.cache.enabled }}
+        - name: cache
+          {{- if .Values.cache.sizeLimit }}
+          emptyDir:
+            sizeLimit: {{ .Values.cache.sizeLimit }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        {{- end }}
+        {{- if .Values.extraModelPaths }}
+        - name: extra-model-paths
+          configMap:
+            name: {{ $fullname }}-extra-model-paths
+        {{- end }}
+        {{- if and .Values.models.enabled .Values.models.lock }}
+        - name: models-lock
+          configMap:
+            name: {{ $fullname }}-models-lock
+        {{- end }}
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}

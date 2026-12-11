@@ -22,6 +22,7 @@ this skill disagree, the file is right, so fix the skill in the same change.
 | `comfy.yaml`, `comfy-lock.yaml`, `locks/` | The model manifest (intent), the generated lock (resolution), and the derived profile locks, one per profile (`locks/<profile>.yaml`: `preview`, `image`, `image-fast`, `everything`), all baked into the `comfyctl` image at `/catalog/` |
 | `examples/{core-gpu,complete-gpu,core-cpu,core-amd,core-intel}/` | One standalone Compose deployment per profile, each with `.env.example` and `extra_model_paths.yaml` |
 | `examples/kubernetes/` | A generic Kubernetes deployment of `core:cpu-latest` (Deployment running as 1000:1000, seven PVCs, a ClusterIP Service), plus `with-mcp/`: an opt-in strategic-merge patch that adds the `mcp` sidecar, and a placeholder Secret for its token, and `with-models/`: an opt-in patch that adds an init container fetching a profile from the `comfyctl` image's `/catalog/`. `kubectl apply -f examples/kubernetes/` doesn't apply either |
+| `charts/comfyui/` | The Helm chart: the same deployment as `examples/kubernetes/`, with values (seven claims with `existingClaim`, optional Ingress, `extraModelPaths`), an opt-in models init container (`models.enabled`, off by default because every start re-hashes the lock: a catalog profile, or a `models.lock` you supply, from a ConfigMap) and an opt-in `mcp` sidecar. `version` and `appVersion` are `VERSION`, and the images default to `appVersion`'s tags. A release pushes it to `oci://ghcr.io/pixeloven/charts/comfyui`; `ci/` holds the values files `make validate` renders it with |
 | `skills/`, `.claude-plugin/`, `package.json` | The **published** consumer skills plugin. See `skills/README.md`. |
 | `.agents/skills/` (and `.claude/skills/` symlinks) | Local skills for agents working on this repo. Not published. |
 | `VERSION`, `VERSIONING.md`, `CHANGELOG.md` | The single release line |
@@ -238,7 +239,8 @@ cd services && uv run --locked pytest -q         # every member; add -m "not net
 cd services && uv run --locked comfyctl fetch check ../comfy.yaml ../comfy-lock.yaml
 uvx --from ./services/comfyctl comfyctl fetch check comfy.yaml locks/preview.yaml --profile preview --parent comfy-lock.yaml
 make validate                                    # bake --print all, every example's compose config,
-                                                 # kubeconform over examples/kubernetes, and the Deployments the with-mcp and with-models patches make (needs kubectl)
+                                                 # kubeconform over examples/kubernetes, and the Deployments the with-mcp and with-models patches make (needs kubectl),
+                                                 # and helm lint plus kubeconform over charts/comfyui rendered with each values file
 docker buildx bake <target|group> --load         # or make cuda / cpu / rocm / xpu
 make smoke                                       # builds core-cpu, boots it; SMOKE_NETWORK=host without a docker0 bridge
 IMAGE_LABEL=local docker buildx bake mcp --load  # the mcp image; its build probes the server. Without a docker0 bridge, bake's

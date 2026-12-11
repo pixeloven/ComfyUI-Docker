@@ -1,0 +1,23 @@
+{{- if .Values.extraModelPaths }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "comfyui.fullname" . }}-extra-model-paths
+  labels:
+    {{- include "comfyui.labels" . | nindent 4 }}
+data:
+  extra_model_paths.yaml: |
+    {{- toYaml .Values.extraModelPaths | nindent 4 }}
+{{- end }}
+{{- if and .Values.models.enabled .Values.models.lock }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "comfyui.fullname" . }}-models-lock
+  labels:
+    {{- include "comfyui.labels" . | nindent 4 }}
+data:
+  lock.yaml: |
+    {{- .Values.models.lock | nindent 4 }}
+{{- end }}

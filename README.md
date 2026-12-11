@@ -209,6 +209,14 @@ securityContext:
   fsGroup: 3000
 ```
 
+To deploy it, install the [Helm chart](charts/comfyui/README.md):
+
+```bash
+helm install comfyui oci://ghcr.io/pixeloven/charts/comfyui --version X.Y.Z
+```
+
+It runs the CPU image by default; a GPU, an Ingress, a model fetch and the MCP sidecar are each a value. [`examples/kubernetes/`](examples/kubernetes/README.md) has the same deployment as plain manifests.
+
 Custom-node Python dependencies go into a venv on the `user` volume, which startup makes as the runtime UID, so they survive a recreate and the image's own venv is never changed. See [The Node Venv](docs/user-guides/runtime-contract.md#the-node-venv), and [Manager Security](docs/user-guides/runtime-contract.md#manager-security) before exposing port 8188.
 
 ### MCP Server for Agents

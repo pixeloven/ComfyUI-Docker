@@ -1,0 +1,238 @@
+# Defaults run the core CPU image on any cluster with a default StorageClass:
+# no GPU, no ingress, no model fetch and no MCP sidecar. README.md here has the
+# details; docs/user-guides/runtime-contract.md has what the images promise.
+
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  repository: ghcr.io/pixeloven/comfyui/core
+  # Empty means cpu-<appVersion>: the core CPU image of the release this chart
+  # belongs to. For NVIDIA, use a cuda tag (cuda-X.Y.Z, or the complete image)
+  # and add nvidia.com/gpu to resources.limits.
+  tag: ""
+  # Pin a digest (sha256:...) as well; each release lists them in
+  # IMAGE-DIGESTS.txt. Set, it is appended to the tag as @<digest>.
+  digest: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# The port ComfyUI listens on (COMFY_PORT), the container port and the
+# Service port.
+port: 8188
+
+# The runtime contract's settings. Values are strings.
+env:
+  COMFY_ENABLE_MANAGER: "true"
+  COMFY_ENABLE_ASSETS: "true"
+  CLI_ARGS: ""
+
+# More container env entries, in Kubernetes form (name/value or valueFrom).
+extraEnv: []
+
+podAnnotations: {}
+podLabels: {}
+
+# A non-root runAsUser makes the entrypoint skip PUID/PGID, useradd, chown and
+# gosu, and exec ComfyUI directly as this UID. Nothing chowns the volumes on
+# that path, so fsGroup is what makes each claim writable. Change runAsUser,
+# runAsGroup and fsGroup together.
+podSecurityContext:
+  runAsUser: 1000
+  runAsGroup: 1000
+  runAsNonRoot: true
+  fsGroup: 1000
+  # Skip the ownership walk when the volume root already matches. On a mismatch
+  # (the first mount, say) the kubelet still walks the whole volume, which is
+  # slow on a large model store.
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+
+# The root filesystem stays writable: startup relies on it for a UID the image
+# doesn't know, and the Manager installs custom-node dependencies.
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
+  readOnlyRootFilesystem: false
+
+# ephemeral-storage covers the writable layer, where pip installs land.
+resources:
+  requests:
+    cpu: "1"
+    memory: 4Gi
+    ephemeral-storage: 5Gi
+  limits:
+    cpu: "4"
+    memory: 16Gi
+    ephemeral-storage: 20Gi
+
+# The port opens only after custom nodes have loaded, so a 200 means ready.
+# There is no liveness probe: /system_stats cannot tell a wedged ComfyUI from a
+# busy one.
+readinessProbe:
+  httpGet:
+    path: /system_stats
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+# ComfyUI ignores SIGTERM, so a pod deletion waits this long and then kills
+# it; a running prompt keeps going meanwhile. Raise it for long prompts.
+terminationGracePeriodSeconds: 30
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+runtimeClassName: ""
+priorityClassName: ""
+
+service:
+  type: ClusterIP
+  annotations: {}
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  # Each host routes every path to the ComfyUI port.
+  hosts: []
+  #  - host: comfyui.example.com
+  tls: []
+  #  - secretName: comfyui-tls
+  #    hosts: [comfyui.example.com]
+
+# One claim per volume root under /app. existingClaim uses a claim you made and
+# creates none. enabled: false gives that root an emptyDir instead, which is
+# lost with the pod. An empty storageClass uses the cluster's default. Add
+# `helm.sh/resource-policy: keep` to annotations to keep a claim on uninstall.
+persistence:
+  models:
+    enabled: true
+    existingClaim: ""
+    storageClass: ""
+    accessModes: [ReadWriteOnce]
+    size: 100Gi
+    annotations: {}
+  customNodes:
+    enabled: true
+    existingClaim: ""
+    storageClass: ""
+    accessModes: [ReadWriteOnce]
+    size: 10Gi
+    annotations: {}
+  datasets:
+    enabled: true
+    existingClaim: ""
+    storageClass: ""
+    accessModes: [ReadWriteOnce]
+    size: 10Gi
+    annotations: {}
+  input:
+    enabled: true
+    existingClaim: ""
+    storageClass: ""
+    accessModes: [ReadWriteOnce]
+    size: 10Gi
+    annotations: {}
+  output:
+    enabled: true
+    existingClaim: ""
+    storageClass: ""
+    accessModes: [ReadWriteOnce]
+    size: 50Gi
+    annotations: {}
+  temp:
+    enabled: true
+    existingClaim: ""
+    storageClass: ""
+    accessModes: [ReadWriteOnce]
+    size: 10Gi
+    annotations: {}
+  # Holds comfyui.db and the node venv, where custom nodes' Python packages go.
+  user:
+    enabled: true
+    existingClaim: ""
+    storageClass: ""
+    accessModes: [ReadWriteOnce]
+    size: 5Gi
+    annotations: {}
+
+# Rebuildable caches at /app/.cache: an emptyDir, which survives a container
+# restart but not a reschedule. enabled: false leaves them in the writable layer.
+cache:
+  enabled: true
+  sizeLimit: 10Gi
+
+# The contents of /app/extra_model_paths.yaml, as a map of sections. Empty
+# mounts no file. Mount what the sections point at with extraVolumes and
+# extraVolumeMounts. For example, a read-only model share searched after the
+# local models:
+#   extraModelPaths:
+#     local:
+#       is_default: true
+#       base_path: /app
+#       checkpoints: models/checkpoints/
+#     shared:
+#       base_path: /mnt/shared-models/
+#       checkpoints: checkpoints/
+extraModelPaths: {}
+
+extraVolumes: []
+extraVolumeMounts: []
+
+# Opt-in: fill the models volume before ComfyUI starts, from the comfyctl
+# image's catalog. Every pod start re-hashes the whole profile (README.md here).
+models:
+  enabled: false
+  # A lock in the image's catalog: preview (9.5 MB), image (about 30 GB),
+  # image-fast or everything (about 32 GB each).
+  profile: preview
+  # A lock of your own, as YAML text. Non-empty, it is fetched instead of the
+  # profile, from a ConfigMap. It may install only under models/.
+  lock: ""
+  image:
+    repository: ghcr.io/pixeloven/comfyui/comfyctl
+    # Empty means <appVersion>. The catalog is the one in the image you pin.
+    tag: ""
+    digest: ""
+    pullPolicy: IfNotPresent
+  # An existing Secret with HF_TOKEN and/or CIVITAI_TOKEN keys, for gated or
+  # private sources. Both keys are optional; public files fetch without it.
+  tokensSecret: ""
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
+# Opt-in: the mcp image (comfyrelay) as a sidecar, serving agents on port 9000
+# at /mcp. It reaches ComfyUI over the pod's loopback.
+mcp:
+  enabled: false
+  image:
+    repository: ghcr.io/pixeloven/comfyui/mcp
+    # Empty means <appVersion>.
+    tag: ""
+    digest: ""
+    pullPolicy: IfNotPresent
+  # Required when enabled: an existing Secret holding the token, at least 32
+  # characters, under tokenKey.
+  existingSecret: ""
+  tokenKey: COMFYUI_MCP_HTTP_TOKEN
+  port: 9000
+  # More env entries, such as COMFYUI_MCP_PROFILES or COMFYUI_PUBLIC_URL.
+  extraEnv: []
+  # 256Mi fits the default COMFYUI_MCP_MAX_LARGE_REQUESTS (2) with up to three
+  # clients that upload large files.
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi

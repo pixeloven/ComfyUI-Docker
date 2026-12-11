@@ -14,6 +14,26 @@ see `VERSIONING.md`.
 
 ### Added
 
+- **A Helm chart, `charts/comfyui` (#52).** `helm install comfyui
+  oci://ghcr.io/pixeloven/charts/comfyui --version X.Y.Z` deploys the same
+  ComfyUI as `examples/kubernetes/`: a `Recreate` Deployment running as UID/GID
+  1000 with `fsGroup`, seven claims (each can use an `existingClaim`, or an
+  `emptyDir` when disabled), a Service, and an optional Ingress. Values cover the
+  image, `env`, resources, placement (`nodeSelector`, `tolerations`, `affinity`,
+  `runtimeClassName`), the grace period, `extraModelPaths` (written to
+  `/app/extra_model_paths.yaml`) and extra volumes. Two parts are opt-in:
+  `models.enabled` adds an init container that fetches a catalog profile
+  (`models.profile`, default `preview`) from the `comfyctl` image, or a lock you
+  supply in `models.lock`, with `HF_TOKEN` and `CIVITAI_TOKEN` from an optional
+  Secret. It is off by default because every pod start re-hashes the whole
+  lock, about 30 GB for the `image` profiles. `mcp.enabled` adds the `mcp`
+  sidecar, with its token from an existing Secret. The chart's `version` and
+  `appVersion` are this repository's version, checked with the other version
+  files on every push, and its images default to that version's tags. A release
+  pushes it to GHCR; `make validate` and CI lint it and check what it renders
+  with kubeconform. A chart value removed or renamed is a major change
+  (`VERSIONING.md`).
+
 - **The `comfyctl` image carries the model catalog at `/catalog/`.**
   `comfy.yaml`, `comfy-lock.yaml` and one lock per profile under `locks/`
   (`preview`, and now `image`, `image-fast` and `everything`, each derived

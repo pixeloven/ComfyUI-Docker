@@ -5,6 +5,9 @@ volume, and a ClusterIP Service, plus an opt-in MCP sidecar for agents in
 `with-mcp/` and an opt-in model fetch in `with-models/`. It uses the `core:cpu` image so it runs on any cluster. There is no ingress, no namespace, and no storage class. Those depend on
 your cluster, so you add them.
 
+To install the same deployment with Helm, with values in place of hand edits,
+use the [Helm chart](../../charts/comfyui/README.md).
+
 | File | What it is |
 |------|------------|
 | `deployment.yaml` | ComfyUI, running as UID/GID `1000`, with a readiness probe on `/system_stats` |
