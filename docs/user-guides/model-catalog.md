@@ -90,10 +90,10 @@ whose media or task is not listed, and a listed word nothing uses.
 | `i23d` | Image to 3D | 3d |
 | `upscale` | Image Upscale, Video Upscale | utility |
 | `interpolate` | Frame Interpolation | utility |
-| `inpaint` | Inpainting | utility |
-| `prompt` | LLM | utility |
+| `inpaint` | Inpainting, Outpainting | utility |
+| `prompt` | LLM, Text Generation | utility |
 | `depth` | Depth | utility |
-| `segment` | Segmentation | utility |
+| `segment` | Segmentation, Element Segmentation, Remove Background | utility |
 | `pose` | Pose Map | utility |
 | `normal` | Normal Estimation | utility |
 | `albedo` | Albedo Estimation | utility |
@@ -134,7 +134,7 @@ does not add the rest, so the workflow needs them from you:
 | Workflow | Files it loads that are not in the catalog |
 |---|---|
 | `image-edit-qwen` (template `image_qwen_image_edit`) | `Qwen-Image-Edit-Lightning-4steps-V1.0-bf16.safetensors` |
-| `image-control-flux1` (template `flux_depth_lora_example`) | `lotus-depth-d-v1-1.safetensors`, `vae-ft-mse-840000-ema-pruned.safetensors` |
+| `image-control-flux1` (template `flux_depth_lora_example`) | `lotus-depth-d-v1-1.safetensors`, `vae-ft-mse-840000-ema-pruned.safetensors`; and `flux1-dev-fp8.safetensors` is installed under `models/checkpoints/`, but this template loads it from `models/diffusion_models/`, so put it there too |
 | `image-control-qwen` (template `image_qwen_image_instantx_controlnet`) | `lotus-depth-d-v1-1.safetensors`, `vae-ft-mse-840000-ema-pruned.safetensors` (both InstantX control weights are installed) |
 | the three templates that load `RealESRGAN_x4plus.safetensors` | the default set installs that upscaler as `RealESRGAN_x4plus.pth`, a different file name |
 
@@ -164,13 +164,19 @@ here can be a subset of the same-named profile elsewhere.
         `name`, `auth` and those entries of `models:`, with empty `profiles:` and
         `capabilities:`) and resolve it:
         `comfyctl fetch resolve scratch.yaml -O scratch-lock.yaml`.
-     2. In `comfy-lock.yaml`, keep every entry whose source and `revision:` did not
-        change, replace the entries of the files whose pin moved with the scratch
-        lock's, and add the new ones, in the manifest's order. The header
-        (`models/lock-header.txt`) stays.
-     3. `comfyctl fetch check comfy.yaml comfy-lock.yaml` must pass: it fails when the
-        lock and the manifest disagree on a file, so a missed or stale entry shows up
-        here. The diff of `comfy-lock.yaml` should show only your files.
+     2. In `comfy-lock.yaml`, keep an entry only if its file's source and exact
+        `revision:` are unchanged, replace the entries of files whose pin moved with
+        the scratch lock's, and add the new ones. `resolve` writes entries ordered
+        by install path, so keep that order. A trusted entry from an older lock
+        may stand in for one you cannot resolve only for the same source and the
+        same commit; say so in the change. The header (`models/lock-header.txt`)
+        stays.
+     3. Compare the pins before anything else is derived: `comfyctl fetch check
+        comfy.yaml comfy-lock.yaml` checks install paths and that each entry has a
+        hash, but not that an entry's URL is at the manifest's commit, so it passes a
+        stale entry for the same path. `pytest tests/catalog` fails a lock whose URL
+        is not at the commit the manifest pins. Both must pass, and the diff of
+        `comfy-lock.yaml` should show only your files.
      What `resolve` reads: for a Hugging Face file the host serves through its
      large-file store, one `HEAD` request that returns the sha256 and the commit;
      for any other file one streamed download of the whole body to hash it. For a
@@ -205,8 +211,13 @@ scope into `models/`, `comfy.yaml`, `comfy-lock.yaml` or `locks/`:
   group without an `x-license`; a lock without a profile or the reverse.
 
 It checks the file text and the decoded YAML, so a source, a link or a word
-written with a YAML escape or in a quoted form is found too. Its messages name the
-file and the rule with a line or a position (`group #2`, `<key #5>`), never the
+written with a YAML escape or in a quoted form is found too, and only a documentation
+link itself is exempt, not the words around it. Valid YAML of the wrong shape (a
+`groups` that is not a list, a file entry that is not a mapping) is reported by
+position, not left to fail. A message names a file by its path only where the format
+fixes the name (`comfy.yaml`, `models/profiles.yaml`) and otherwise by position
+(`models/ file #5`; `python tests/catalog/gate.py --files` lists them, for a local
+run). It gives the rule with a line or a position (`group #2`, `<key #5>`), never the
 rejected value, a profile name or a parser message, so a public log does not repeat
 what the gate exists to keep out. The catalog tests run the gate first and stop
 with its messages if it fails, so a test that prints the values it compares cannot

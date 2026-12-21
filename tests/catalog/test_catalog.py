@@ -178,53 +178,76 @@ def test_named_workflows_resolve_to_their_own_capability():
     assert wf["image_flux2_klein_image_edit_4b_base"] == "image-edit-flux2-klein"
 
 
-# HARM-21: capability names are workflow-first. A template id says what the
-# workflow does, so the task word of the capability that installs it must fit.
-# Each row: a pattern in the template id, and the task words a capability named
-# for that workflow may carry.
-TEMPLATE_TASKS = [
-    (r"^llm_", {"prompt"}),
-    (r"segment", {"segment"}),
-    (r"moge", {"geometry"}),
-    (r"sam3d|sdpose", {"pose"}),
-    (r"depth_estimation", {"depth", "geometry"}),
-    (r"marigold_v2_albedo", {"albedo"}),
-    (r"marigold_v2_surface_normal", {"normal"}),
-    (r"upscale", {"upscale"}),
-    (r"frame_interpolation", {"interpolate"}),
-    (r"remove_background", {"segment", "edit"}),
-    (r"flf2v", {"flf2v", "generate", "control"}),
-    (r"image_edit|_edit_", {"edit"}),
-    (r"inpaint", {"inpaint", "flf2v", "control"}),
-    (r"controlnet", {"control"}),
-    (r"fill_", {"inpaint"}),
-    (r"i23d|image_to_model|to_gaussian_splat|multi_views", {"i23d"}),
-]
+# HARM-21: capability names are workflow-first, and the plan takes their task
+# words from Comfy's own template tags. tests/catalog/pinned_templates.yaml holds each
+# in-scope workflow's tags from the pinned template package; the table in the doc
+# maps a tag to a task word. A mapping the tags do not support is a reviewed
+# exception with its reason, never silently accepted.
+TAGS = yml("tests/catalog/pinned_templates.yaml")
 
 
-def task_misfits(workflows):
-    out = []
-    for template, cap in workflows.items():
-        task = cap.split("-")[1]
-        for pattern, allowed in TEMPLATE_TASKS:
-            if re.search(pattern, template, re.IGNORECASE) and task not in allowed:
-                out.append((template, cap))
+def tag_tasks():
+    section = DOC.split("## Capability names")[-1].split("Modes the same")[0]
+    out = {}
+    for m in re.finditer(r"^\| `([a-z0-9]+)` \| ([^|]+) \| [^|]+ \|$", section, re.M):
+        if m.group(1) != "generate":
+            for tag in m.group(2).split(","):
+                out.setdefault(tag.strip(), set()).add(m.group(1))
     return out
 
 
-def test_every_workflow_is_installed_by_a_capability_named_for_what_it_does():
-    assert task_misfits(WORKFLOWS["workflows"]) == []
+# `generate` is one entry serving several video modes (doc, "Modes the same files
+# serve"): it fits a template tagged with any of those modes.
+GENERATE_TAGS = {"Text to Video", "Image to Video", "FLF2V", "Audio to Video", "Reference to Video",
+                 "Video to Video", "Motion Control", "ControlNet"}
 
 
-def test_the_task_guard_rejects_the_mappings_the_review_found():
-    # Adverse case: the earlier fixture, where MoGe, LLM and SAM templates were
-    # served by a SAM 3D Body, an image-generation and a VOID capability.
-    earlier = {
+def task_misfits(workflows, tags, exceptions):
+    table = tag_tasks()
+    out = []
+    for template, cap in workflows.items():
+        task = cap.split("-")[1]
+        have = tags.get(template)
+        if have is None:
+            out.append((template, cap))
+            continue
+        fits = task in {t for tag in have for t in table.get(tag, ())} or (task == "generate" and bool(GENERATE_TAGS & set(have)))
+        if not fits and exceptions.get(template, {}).get("task") != task:
+            out.append((template, cap))
+    return out
+
+
+def test_every_workflow_is_installed_by_a_capability_whose_task_its_tags_support():
+    assert task_misfits(WORKFLOWS["workflows"], TAGS["tags"], TAGS["exceptions"]) == []
+
+
+def test_every_task_exception_is_still_needed_and_has_a_reason():
+    table = tag_tasks()
+    for template, exc in TAGS["exceptions"].items():
+        cap = WORKFLOWS["workflows"][template]
+        assert exc["task"] == cap.split("-")[1] and exc["reason"].strip(), template
+        have = set(TAGS["tags"][template])
+        task = exc["task"]
+        assert task not in {t for tag in have for t in table.get(tag, ())}, f"{template}: the tags now support it"
+        assert not (task == "generate" and GENERATE_TAGS & have), template
+
+
+def test_the_task_guard_rejects_a_wrong_mapping_for_any_workflow():
+    # Adverse cases: templates the earlier ID-substring rule never matched, and the
+    # review's own examples, each mapped to a capability of another task; and a
+    # template with no recorded tags.
+    wf = dict(WORKFLOWS["workflows"])
+    wrong = {
+        "image_flux2_fp8": "utility-upscale-seedvr2",
+        "video_humo": "image-t2i-qwen",
+        "text_to_video_wan": "video-flf2v-wan21-720p-14b-fp16",
         "utility_moge_depth_estimation": "utility-pose-sam3d-body",
         "llm_qwen3_text_gen": "image-t2i-flux2-klein",
         "utility_image_segment_sam3": "utility-inpaint-void",
     }
-    assert set(task_misfits(earlier)) == set(earlier.items())
+    got = task_misfits({**wf, **wrong}, TAGS["tags"], TAGS["exceptions"])
+    assert set(got) >= set(wrong.items())
+    assert task_misfits({"image_flux2_fp8": "image-t2i-flux2"}, {}, {}) == [("image_flux2_fp8", "image-t2i-flux2")]
 
 
 def test_original_qwen_edit_and_flux_depth_install_what_the_catalog_has_and_disclose_the_rest():
@@ -295,3 +318,60 @@ def test_a_file_a_lock_installs_is_not_listed_as_a_prerequisite():
                  (f.get("as") or f["file"].rsplit("/", 1)[-1] for f in files())}
     listed = {name for names in WORKFLOWS["outside"].values() for name in names}
     assert listed & installed == set()
+
+
+def test_every_lock_entry_is_at_the_commit_the_manifest_pins():
+    # `fetch check` verifies install paths and hash presence, not that a lock URL
+    # reflects the manifest's pin, so a stale same-path entry would pass it.
+    manifest = yml("comfy.yaml")
+    wanted = {(f["source"][3:], f["file"]): f.get("revision") for g in manifest["models"] for f in g["files"]
+              if f["source"].startswith("hf:")}
+    seen = set()
+    for lock in [yml("comfy-lock.yaml")] + [yml(p) for p in sorted(str(p.relative_to(REPO)) for p in (REPO / "locks").glob("*.yaml"))]:
+        for e in lock["models"]:
+            m = re.match(r"https://huggingface\.co/([^/]+/[^/]+)/resolve/([^/]+)/(.*)", e["url"])
+            if not m:
+                continue
+            key = (m.group(1), m.group(3))
+            if key not in wanted:  # a renamed upstream repository is recorded under its manifest name
+                continue
+            seen.add(key)
+            pin = wanted[key]
+            assert re.fullmatch("[0-9a-f]{40}", m.group(2)), key
+            if pin and re.fullmatch("[0-9a-f]{40}", pin):
+                assert m.group(2) == pin, key
+    assert seen == set(wanted)
+
+
+def installed_folders():
+    return {f.get("as") or f["file"].rsplit("/", 1)[-1]: f["install"].strip("/").split("/")[-1] for f in files()}
+
+
+def folder_misfits(loaders, exceptions, installed):
+    out = []
+    for template, names in loaders.items():
+        for name, folders in names.items():
+            if folders != [installed[name]] and name not in exceptions.get(template, {}).get("names", []):
+                out.append((template, name))
+    return out
+
+
+def test_every_file_is_installed_where_the_pinned_templates_load_it_from():
+    assert folder_misfits(TAGS["loaders"], TAGS["directory_exceptions"], installed_folders()) == []
+
+
+def test_each_folder_exception_is_real_and_disclosed():
+    installed = installed_folders()
+    for template, exc in TAGS["directory_exceptions"].items():
+        for name in exc["names"]:
+            assert TAGS["loaders"][template][name] != [installed[name]], f"{template}: no longer differs"
+            assert name in DOC, name
+
+
+def test_the_folder_guard_rejects_a_file_installed_in_the_wrong_folder():
+    installed = dict(installed_folders())
+    name = "qwen_image_vae.safetensors"
+    assert installed[name] == "vae"
+    installed[name] = "checkpoints"
+    got = folder_misfits(TAGS["loaders"], TAGS["directory_exceptions"], installed)
+    assert got and all(n == name for _, n in got)

@@ -1,0 +1,1678 @@
+# What the pinned template package says about the official templates: the Comfy tags of each in-scope
+# workflow, and the folder each template's loader node reads each installed file from. From the pinned package's index
+# (comfyui-workflow-templates-json 0.1.96, wheel sha256
+# 1e063d88c03160fe56121a50b3e34cd9b2bc90ee855bee30f3a062f7950b47b5, the version the
+# pinned comfyui-workflow-templates 0.11.70 requires). The task word of the capability that installs a
+# workflow must come from these tags through the table in
+# docs/user-guides/model-catalog.md ("Capability names"), or the workflow is listed
+# under `exceptions` with the reason, so an ambiguous mapping is a reviewed choice.
+tags:
+  3d_moge_panorama_to_mesh:
+  - 3D
+  - Image to 3D
+  3d_moge_perspective_to_mesh:
+  - 3D
+  - Image to 3D
+  3d_pixal3d_multi_views:
+  - 3D
+  - Image to 3D
+  3d_pixal3d_trellis2_image_to_model:
+  - 3D
+  - Image to 3D
+  3d_triposplat_image_to_gaussian_splat:
+  - 3D
+  - Image to 3D
+  flux1_dev_uso_reference_image_gen:
+  - Image
+  - Style Reference
+  flux_fill_inpaint_example:
+  - Image
+  - Inpainting
+  flux_fill_outpaint_example:
+  - Outpainting
+  - Image
+  flux_kontext_dev_basic:
+  - Image Edit
+  image_flux2_fp8:
+  - Text to Image
+  - Image
+  - Image Edit
+  image_flux2_klein_9b_kv_image_edit:
+  - Image
+  - Image Edit
+  image_flux2_klein_image_edit_4b_base:
+  - Image
+  - Image Edit
+  image_flux2_klein_image_edit_4b_distilled:
+  - Image
+  - Image Edit
+  image_krea2_turbo_int8_image_style_reference:
+  - Image
+  - Int8
+  - Style Reference
+  image_krea2_turbo_t2i:
+  - Text to Image
+  image_krea2_turbo_t2i_int8:
+  - Int8
+  - Text to Image
+  image_marigold_v2_albedo_estimation:
+  - Albedo Estimation
+  image_marigold_v2_depth_estimation:
+  - Depth
+  image_marigold_v2_surface_normal_estimation:
+  - Normal Estimation
+  image_qwen_Image_2512_controlnet:
+  - ControlNet
+  - Image
+  image_qwen_image:
+  - Image
+  - Text to Image
+  image_qwen_image_2_1_background_removal:
+  - Remove Background
+  image_qwen_image_2_1_image_edit:
+  - Image Edit
+  image_qwen_image_2_1_t2i:
+  - Text to Image
+  image_qwen_image_controlnet_patch:
+  - Text to Image
+  - Image
+  - ControlNet
+  image_qwen_image_edit_2509:
+  - ControlNet
+  - Image Edit
+  image_qwen_image_edit_2511:
+  - Image Edit
+  image_qwen_image_instantx_inpainting_controlnet:
+  - Image
+  - ControlNet
+  - Inpainting
+  image_qwen_image_union_control_lora:
+  - Text to Image
+  - Image
+  - ControlNet
+  image_to_video_wan:
+  - Text to Video
+  - Video
+  llm_qwen3_text_gen:
+  - Text Generation
+  llm_qwen3vl_text_gen:
+  - Text Generation
+  templates-6-key-frames:
+  - FLF2V
+  - Image to Video
+  templates_mjm_looped_restyler:
+  - API
+  - FLF2V
+  - Image to Video
+  - Video
+  text_to_video_wan:
+  - Text to Video
+  - Video
+  utility_birefnet_remove_background:
+  - Remove Background
+  utility_depth_anything3_image_depth_estimation:
+  - ControlNet
+  utility_depth_anything3_video_depth_estimation:
+  - ControlNet
+  utility_image_segment_sam3:
+  - Element Segmentation
+  utility_moge3_geometry_estimation:
+  - Depth Estimation
+  - Normal Estimation
+  utility_moge_depth_estimation:
+  - ControlNet
+  utility_sam3d_body:
+  - 3D
+  utility_sdpose_multi_person:
+  - Pose Map
+  utility_sdpose_multi_person_video:
+  - Pose Map
+  utility_sdpose_ood_image_to_pose:
+  - Pose Map
+  utility_sdpose_ood_video_to_pose_map:
+  - Pose Map
+  utility_seedvr2_3b_int8_upscale_image:
+  - Image Upscale
+  - Int8
+  utility_seedvr2_3b_int8_upscale_video:
+  - Int8
+  - Video Upscale
+  utility_seedvr2_7b_int8_upscale_image:
+  - Image Upscale
+  - Int8
+  utility_video_frame_interpolation:
+  - Frame Interpolation
+  utility_video_segment_sam3:
+  - Element Segmentation
+  utility_void_video_inpainting:
+  - Video Edit
+  - Inpainting
+  video_fastvideo_fasth3_i2v:
+  - Image to Video
+  video_fastvideo_fasth3_t2v:
+  - Text to Video
+  video_humo:
+  - Video
+  - Text to Video
+  video_ltx2_3_flf2v:
+  - FLF2V
+  - Video
+  video_ltx2_3_i2v:
+  - Image to Video
+  - Video
+  video_ltx2_3_ia2v:
+  - Image to Video
+  - Lip Sync
+  - Video
+  video_ltx2_3_ic_lora:
+  - ControlNet
+  - Video
+  video_ltx2_3_t2v:
+  - Text to Video
+  - Video
+  video_minimax_h3_i2v:
+  - Image to Video
+  - Video
+  video_minimax_h3_i2v_continuation:
+  - Image to Video
+  - Video
+  video_minimax_h3_multiframe_reference:
+  - Reference to Video
+  video_minimax_h3_r2v:
+  - Reference to Video
+  - Video
+  video_minimax_h3_t2v:
+  - Text to Video
+  - Video
+  video_wan2.1_fun_camera_v1.1_1.3B:
+  - Video
+  - Image to Video
+  video_wan2.1_fun_camera_v1.1_14B:
+  - Video
+  - Image to Video
+  video_wan21_scail2_character_replacement:
+  - Character Replacement
+  video_wan21_scail2_character_replacement_int8:
+  - Character Replacement
+  - Int8
+  video_wan2_1_infinitetalk:
+  - Audio to Video
+  - Lip Sync
+  - Video
+  video_wan2_2_14B_flf2v:
+  - FLF2V
+  - Video
+  video_wan2_2_14B_fun_camera:
+  - Video to Video
+  - Video
+  video_wan2_2_14B_fun_control:
+  - Video to Video
+  - Video
+  - ControlNet
+  video_wan2_2_14B_fun_inpaint:
+  - FLF2V
+  - Video
+  video_wan2_2_14B_i2v:
+  - Image to Video
+  - Video
+  video_wan2_2_14B_s2v:
+  - Video
+  - Audio to Video
+  video_wan2_2_14B_t2v:
+  - Text to Video
+  - Video
+  video_wan2_2_5B_fun_control:
+  - Text to Video
+  - Video
+  - ControlNet
+  video_wan2_2_5B_fun_inpaint:
+  - Text to Video
+  - Video
+  video_wan2_2_5B_ti2v:
+  - Text to Video
+  - Video
+  video_wan_animate2:
+  - Motion Control
+  video_wan_animate2_distilled:
+  - Motion Control
+  video_wan_dancer:
+  - Audio to Video
+  video_wan_vace_flf2v:
+  - FLF2V
+  - Video
+  wan2.1_flf2v_720_f16:
+  - FLF2V
+  - Video
+  wan2.1_fun_control:
+  - Video to Video
+  - Video
+  wan2.1_fun_inp:
+  - Inpainting
+  - Video
+exceptions:
+  3d_moge_panorama_to_mesh:
+    task: geometry
+    reason: "Tagged Image to 3D, but the only files it loads are the MoGe 2 geometry model, which is what the capability installs."
+  3d_moge_perspective_to_mesh:
+    task: geometry
+    reason: "Tagged Image to 3D, but the only files it loads are the MoGe 2 geometry model, which is what the capability installs."
+  flux1_dev_uso_reference_image_gen:
+    task: edit
+    reason: "Tagged Style Reference: it conditions generation on a reference image, which this catalog names as an edit set."
+  image_krea2_turbo_int8_image_style_reference:
+    task: t2i
+    reason: "Tagged Style Reference: text to image conditioned on a reference image, installed by the Krea 2 text-to-image set."
+  image_qwen_image_2_1_background_removal:
+    task: edit
+    reason: "Tagged Remove Background, but it runs the Qwen-Image 2.1 edit model, which the edit set installs."
+  image_to_video_wan:
+    task: i2v
+    reason: "Tagged Text to Video and Video; it is the image-to-video workflow."
+  utility_depth_anything3_image_depth_estimation:
+    task: depth
+    reason: "Tagged ControlNet as a downstream use; the workflow estimates depth."
+  utility_depth_anything3_video_depth_estimation:
+    task: depth
+    reason: "Tagged ControlNet as a downstream use; the workflow estimates depth."
+  utility_moge_depth_estimation:
+    task: geometry
+    reason: "Tagged ControlNet as a downstream use; the workflow estimates geometry with MoGe 2."
+  utility_sam3d_body:
+    task: pose
+    reason: "Tagged 3D; it estimates a body pose and mesh, which this catalog names a pose set."
+  video_ltx2_3_flf2v:
+    task: control
+    reason: "Tagged FLF2V; the files it loads are only held by the LTX 2.3 union-control set."
+  video_wan2.1_fun_camera_v1.1_1.3B:
+    task: control
+    reason: "Tagged Image to Video; camera-path control is the Fun Camera model's task."
+  video_wan2.1_fun_camera_v1.1_14B:
+    task: control
+    reason: "Tagged Image to Video; camera-path control is the Fun Camera model's task."
+  video_wan2_2_14B_fun_camera:
+    task: control
+    reason: "Tagged Video to Video; camera-path control is the Fun Camera model's task."
+  video_wan2_2_5B_fun_inpaint:
+    task: flf2v
+    reason: "Tagged Text to Video; the Fun Inpaint model takes first and last frames."
+  wan2.1_fun_control:
+    task: control
+    reason: "Tagged Video to Video; it is the Fun Control model."
+  wan2.1_fun_inp:
+    task: flf2v
+    reason: "Tagged Inpainting; the Fun Inp model takes first and last frames."
+directory_exceptions:
+  flux_depth_lora_example:
+    names: [flux1-dev-fp8.safetensors]
+    reason: "The template loads it with a diffusion-model loader; the catalog installs it under checkpoints, where the other FLUX.1 template that uses it loads it. The workflow's row in the doc says to place it there too."
+loaders:
+  3d_moge_panorama_to_mesh:
+    moge_2_vitl_normal_fp16.safetensors:
+    - geometry_estimation
+  3d_moge_perspective_to_mesh:
+    moge_2_vitl_normal_fp16.safetensors:
+    - geometry_estimation
+  3d_pixal3d_multi_views:
+    birefnet.safetensors:
+    - background_removal
+    dino_v3_L_naf_fp32.safetensors:
+    - clip_vision
+    pixal3d_multiview_int8_convrot.safetensors:
+    - diffusion_models
+    trellis_2_shape_vae_bf16.safetensors:
+    - vae
+    trellis_2_texture_vae_bf16.safetensors:
+    - vae
+  3d_pixal3d_trellis2_image_to_model:
+    birefnet.safetensors:
+    - background_removal
+    dino_v3_L_naf_fp32.safetensors:
+    - clip_vision
+    moge_2_vitl_normal_fp16.safetensors:
+    - geometry_estimation
+    pixal3d_int8_convrot.safetensors:
+    - diffusion_models
+    trellis_2_int8_convrot.safetensors:
+    - diffusion_models
+    trellis_2_shape_vae_bf16.safetensors:
+    - vae
+    trellis_2_texture_vae_bf16.safetensors:
+    - vae
+  3d_triposplat_image_to_gaussian_splat:
+    birefnet.safetensors:
+    - background_removal
+    dino_v3_vit_h.safetensors:
+    - clip_vision
+    flux2-vae.safetensors:
+    - vae
+    triposplat_fp16.safetensors:
+    - diffusion_models
+    triposplat_vae_decoder_fp16.safetensors:
+    - vae
+  Image_capybara_v0_1_image_edit:
+    sigclip_vision_patch14_384.safetensors:
+    - clip_vision
+  basic_switch_node:
+    ae.safetensors:
+    - vae
+    qwen_3_4b.safetensors:
+    - text_encoders
+  flux1_dev_uso_reference_image_gen:
+    flux1-dev-fp8.safetensors:
+    - checkpoints
+    sigclip_vision_patch14_384.safetensors:
+    - clip_vision
+    uso-flux1-dit-lora-v1.safetensors:
+    - loras
+    uso-flux1-projector-v1.safetensors:
+    - model_patches
+  flux1_krea_dev:
+    ae.safetensors:
+    - vae
+    clip_l.safetensors:
+    - text_encoders
+    t5xxl_fp16.safetensors:
+    - text_encoders
+  flux_canny_model_example:
+    ae.safetensors:
+    - vae
+    clip_l.safetensors:
+    - text_encoders
+    t5xxl_fp16.safetensors:
+    - text_encoders
+  flux_depth_lora_example:
+    ae.safetensors:
+    - vae
+    clip_l.safetensors:
+    - text_encoders
+    flux1-depth-dev-lora.safetensors:
+    - loras
+    flux1-dev-fp8.safetensors:
+    - diffusion_models
+    t5xxl_fp16.safetensors:
+    - text_encoders
+  flux_dev_checkpoint_example:
+    ae.safetensors:
+    - vae
+    clip_l.safetensors:
+    - text_encoders
+    t5xxl_fp16.safetensors:
+    - text_encoders
+  flux_dev_full_text_to_image:
+    ae.safetensors:
+    - vae
+    clip_l.safetensors:
+    - text_encoders
+    t5xxl_fp16.safetensors:
+    - text_encoders
+  flux_fill_inpaint_example:
+    ae.safetensors:
+    - vae
+    clip_l.safetensors:
+    - text_encoders
+    flux1-fill-dev.safetensors:
+    - diffusion_models
+    t5xxl_fp16.safetensors:
+    - text_encoders
+  flux_fill_outpaint_example:
+    ae.safetensors:
+    - vae
+    clip_l.safetensors:
+    - text_encoders
+    flux1-fill-dev.safetensors:
+    - diffusion_models
+    t5xxl_fp16.safetensors:
+    - text_encoders
+  flux_kontext_dev_basic:
+    ae.safetensors:
+    - vae
+    clip_l.safetensors:
+    - text_encoders
+    flux1-dev-kontext_fp8_scaled.safetensors:
+    - diffusion_models
+    t5xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+  flux_redux_model_example:
+    ae.safetensors:
+    - vae
+    clip_l.safetensors:
+    - text_encoders
+    sigclip_vision_patch14_384.safetensors:
+    - clip_vision
+    t5xxl_fp16.safetensors:
+    - text_encoders
+  flux_schnell_full_text_to_image:
+    ae.safetensors:
+    - vae
+    clip_l.safetensors:
+    - text_encoders
+    t5xxl_fp16.safetensors:
+    - text_encoders
+  hidream_e1_1:
+    ae.safetensors:
+    - vae
+    t5xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+  hidream_e1_full:
+    ae.safetensors:
+    - vae
+    t5xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+  hidream_i1_dev:
+    ae.safetensors:
+    - vae
+    t5xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+  hidream_i1_fast:
+    ae.safetensors:
+    - vae
+    t5xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+  hidream_i1_full:
+    ae.safetensors:
+    - vae
+    t5xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+  hunyuan_video_text_to_video:
+    clip_l.safetensors:
+    - text_encoders
+  image-qwen_image_edit_2511_lora_inflation:
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_vae.safetensors:
+    - vae
+  image_anima_base_v1:
+    anima-base-v1.0.safetensors:
+    - diffusion_models
+    qwen_3_06b_base.safetensors:
+    - text_encoders
+    qwen_image_vae.safetensors:
+    - vae
+  image_anima_lllite_any_control_to_image:
+    anima-base-v1.0.safetensors:
+    - diffusion_models
+    anima-lllite-any-test-like-v2.safetensors:
+    - model_patches
+    qwen_3_06b_base.safetensors:
+    - text_encoders
+    qwen_image_vae.safetensors:
+    - vae
+  image_anima_lllite_depth_control_to_image:
+    anima-base-v1.0.safetensors:
+    - diffusion_models
+    depth_anything_3_mono_large.safetensors:
+    - geometry_estimation
+    qwen_3_06b_base.safetensors:
+    - text_encoders
+    qwen_image_vae.safetensors:
+    - vae
+  image_anima_lllite_image_inpainting:
+    anima-base-v1.0.safetensors:
+    - diffusion_models
+    anima-lllite-inpainting-v2.safetensors:
+    - model_patches
+    qwen_3_06b_base.safetensors:
+    - text_encoders
+    qwen_image_vae.safetensors:
+    - vae
+  image_anima_preview:
+    qwen_3_06b_base.safetensors:
+    - text_encoders
+    qwen_image_vae.safetensors:
+    - vae
+  image_boogu_image_0_1_edit:
+    ae.safetensors:
+    - vae
+  image_boogu_image_0_1_edit_int8:
+    ae.safetensors:
+    - vae
+  image_boogu_image_0_1_turbo_t2i:
+    ae.safetensors:
+    - vae
+  image_chroma1_radiance_text_to_image:
+    t5xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+  image_chroma_text_to_image:
+    ae.safetensors:
+    - vae
+    t5xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+  image_chrono_edit_14B:
+    clip_vision_h.safetensors:
+    - clip_vision
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan_2.1_vae.safetensors:
+    - vae
+  image_ernie_image:
+    flux2-vae.safetensors:
+    - vae
+  image_ernie_image_turbo:
+    flux2-vae.safetensors:
+    - vae
+  image_firered_image_edit1_1:
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_vae.safetensors:
+    - vae
+  image_flux.1_fill_dev_OneReward:
+    ae.safetensors:
+    - vae
+    clip_l.safetensors:
+    - text_encoders
+    t5xxl_fp16.safetensors:
+    - text_encoders
+  image_flux2:
+    Flux_2-Turbo-LoRA_comfyui.safetensors:
+    - loras
+    flux2_dev_fp8mixed.safetensors:
+    - diffusion_models
+    full_encoder_small_decoder.safetensors:
+    - vae
+  image_flux2_fp8:
+    Flux2TurboComfyv2.safetensors:
+    - loras
+    flux2-vae.safetensors:
+    - vae
+    flux2_dev_fp8mixed.safetensors:
+    - diffusion_models
+    mistral_3_small_flux2_fp8.safetensors:
+    - text_encoders
+  image_flux2_klein_9b_kv_image_edit:
+    flux-2-klein-9b-kv-fp8.safetensors:
+    - diffusion_models
+    flux2-vae.safetensors:
+    - vae
+    qwen_3_8b_fp8mixed.safetensors:
+    - text_encoders
+  image_flux2_klein_image_edit_4b_base:
+    flux-2-klein-base-4b-fp8.safetensors:
+    - diffusion_models
+    full_encoder_small_decoder.safetensors:
+    - vae
+    qwen_3_4b.safetensors:
+    - text_encoders
+  image_flux2_klein_image_edit_4b_distilled:
+    flux-2-klein-4b-fp8.safetensors:
+    - diffusion_models
+    flux2-vae.safetensors:
+    - vae
+    qwen_3_4b.safetensors:
+    - text_encoders
+  image_flux2_klein_image_edit_9b_base:
+    full_encoder_small_decoder.safetensors:
+    - vae
+    qwen_3_8b_fp8mixed.safetensors:
+    - text_encoders
+  image_flux2_klein_image_edit_9b_distilled:
+    full_encoder_small_decoder.safetensors:
+    - vae
+    qwen_3_8b_fp8mixed.safetensors:
+    - text_encoders
+  image_flux2_klein_text_to_image:
+    flux2-vae.safetensors:
+    - vae
+    qwen_3_4b.safetensors:
+    - text_encoders
+  image_flux2_text_to_image:
+    Flux_2-Turbo-LoRA_comfyui.safetensors:
+    - loras
+    flux2_dev_fp8mixed.safetensors:
+    - diffusion_models
+    full_encoder_small_decoder.safetensors:
+    - vae
+  image_flux2_text_to_image_9b:
+    full_encoder_small_decoder.safetensors:
+    - vae
+    qwen_3_8b_fp8mixed.safetensors:
+    - text_encoders
+  image_ideogram4_t2i:
+    flux2-vae.safetensors:
+    - vae
+  image_ideogram4_t2i_int8:
+    flux2-vae.safetensors:
+    - vae
+  image_joyai_image_edit:
+    wan_2.1_vae.safetensors:
+    - vae
+  image_kandinsky5_t2i:
+    ae.safetensors:
+    - vae
+    clip_l.safetensors:
+    - text_encoders
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+  image_krea2_turbo_int8_image_style_reference:
+    krea2_style_reference.safetensors:
+    - loras
+    krea2_turbo_int8_convrot.safetensors:
+    - diffusion_models
+    qwen3vl_4b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_vae.safetensors:
+    - vae
+  image_krea2_turbo_t2i:
+    krea2_darkbrush.safetensors:
+    - loras
+    krea2_turbo_fp8_scaled.safetensors:
+    - diffusion_models
+    qwen3vl_4b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_vae.safetensors:
+    - vae
+  image_krea2_turbo_t2i_int8:
+    krea2_darkbrush.safetensors:
+    - loras
+    krea2_turbo_int8_convrot.safetensors:
+    - diffusion_models
+    qwen3vl_4b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_vae.safetensors:
+    - vae
+  image_lens_t2i:
+    flux2-vae.safetensors:
+    - vae
+  image_lens_turbo_t2i:
+    flux2-vae.safetensors:
+    - vae
+  image_longcat_image_edit:
+    ae.safetensors:
+    - vae
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+  image_longcat_text_to_image:
+    ae.safetensors:
+    - vae
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+  image_marigold_v2_albedo_estimation:
+    marigold_v2_albedo.safetensors:
+    - loras
+    marigold_v2_albedo_conditioning.safetensors:
+    - embeddings
+    marigold_v2_albedo_vae.safetensors:
+    - vae
+    qwen_image_edit_2509_int8_convrot.safetensors:
+    - diffusion_models
+  image_marigold_v2_depth_estimation:
+    marigold_v2_depth_conditioning.safetensors:
+    - embeddings
+    marigold_v2_depth_log_stage2.safetensors:
+    - loras
+    marigold_v2_depth_log_stage2_vae.safetensors:
+    - vae
+    qwen_image_edit_2509_int8_convrot.safetensors:
+    - diffusion_models
+  image_marigold_v2_surface_normal_estimation:
+    marigold_v2_normals.safetensors:
+    - loras
+    marigold_v2_normals_conditioning.safetensors:
+    - embeddings
+    marigold_v2_normals_vae.safetensors:
+    - vae
+    qwen_image_edit_2509_int8_convrot.safetensors:
+    - diffusion_models
+  image_newbieimage_exp0_1-t2i:
+    ae.safetensors:
+    - vae
+  image_omnigen2_image_edit:
+    ae.safetensors:
+    - vae
+  image_omnigen2_t2i:
+    ae.safetensors:
+    - vae
+  image_ovis_text_to_image:
+    ae.safetensors:
+    - vae
+  image_qwen_Image_2512:
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_2512_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    qwen_image_vae.safetensors:
+    - vae
+  image_qwen_Image_2512_controlnet:
+    Qwen-Image-2512-Fun-Controlnet-Union-2602.safetensors:
+    - controlnet
+    Qwen-Image-Lightning-4steps-V1.0.safetensors:
+    - loras
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_2512_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    qwen_image_vae.safetensors:
+    - vae
+  image_qwen_image:
+    Qwen-Image-Lightning-8steps-V1.0.safetensors:
+    - loras
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    qwen_image_vae.safetensors:
+    - vae
+  image_qwen_image_2512_with_2steps_lora:
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_2512_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    qwen_image_vae.safetensors:
+    - vae
+  image_qwen_image_2_1_background_removal:
+    qwen3vl_8b_int8_convrot.safetensors:
+    - text_encoders
+    qwen_image_2.1_int8_convrot.safetensors:
+    - diffusion_models
+    qwen_image_2.1_vae_bf16.safetensors:
+    - vae
+  image_qwen_image_2_1_image_edit:
+    qwen3.5_9b_qwen_image_2.1_pe_i2i.int8_convrot.safetensors:
+    - text_encoders
+    qwen3vl_8b_int8_convrot.safetensors:
+    - text_encoders
+    qwen_image_2.1_int8_convrot.safetensors:
+    - diffusion_models
+    qwen_image_2.1_vae_bf16.safetensors:
+    - vae
+  image_qwen_image_2_1_t2i:
+    qwen3.5_9b_qwen_image_2.1_pe_t2i.int8_convrot.safetensors:
+    - text_encoders
+    qwen3vl_8b_int8_convrot.safetensors:
+    - text_encoders
+    qwen_image_2.1_int8_convrot.safetensors:
+    - diffusion_models
+    qwen_image_2.1_vae_bf16.safetensors:
+    - vae
+  image_qwen_image_controlnet_patch:
+    Qwen-Image-Lightning-4steps-V1.0.safetensors:
+    - loras
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_canny_diffsynth_controlnet.safetensors:
+    - model_patches
+    qwen_image_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    qwen_image_vae.safetensors:
+    - vae
+  image_qwen_image_edit:
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_edit_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    qwen_image_vae.safetensors:
+    - vae
+  image_qwen_image_edit_2509:
+    Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors:
+    - loras
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_edit_2509_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    qwen_image_vae.safetensors:
+    - vae
+  image_qwen_image_edit_2509_relight:
+    Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors:
+    - loras
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_edit_2509_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    qwen_image_vae.safetensors:
+    - vae
+  image_qwen_image_edit_2511:
+    Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors:
+    - loras
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_edit_2511_fp8mixed.safetensors:
+    - diffusion_models
+    qwen_image_vae.safetensors:
+    - vae
+  image_qwen_image_edit_2511_int8:
+    Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors:
+    - loras
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_vae.safetensors:
+    - vae
+  image_qwen_image_instantx_controlnet:
+    Qwen-Image-InstantX-ControlNet-Union.safetensors:
+    - controlnet
+    Qwen-Image-Lightning-4steps-V1.0.safetensors:
+    - loras
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    qwen_image_vae.safetensors:
+    - vae
+  image_qwen_image_instantx_inpainting_controlnet:
+    Qwen-Image-InstantX-ControlNet-Inpainting.safetensors:
+    - controlnet
+    Qwen-Image-Lightning-4steps-V1.0.safetensors:
+    - loras
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    qwen_image_vae.safetensors:
+    - vae
+  image_qwen_image_layered:
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+  image_qwen_image_layered_control:
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+  image_qwen_image_union_control_lora:
+    Qwen-Image-Lightning-4steps-V1.0.safetensors:
+    - loras
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    qwen_image_union_diffsynth_lora.safetensors:
+    - loras
+    qwen_image_vae.safetensors:
+    - vae
+  image_to_video_wan:
+    clip_vision_h.safetensors:
+    - clip_vision
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.1_i2v_480p_14B_fp16.safetensors:
+    - diffusion_models
+    wan_2.1_vae.safetensors:
+    - vae
+  image_z_image:
+    ae.safetensors:
+    - vae
+    qwen_3_4b.safetensors:
+    - text_encoders
+  image_z_image_int8:
+    ae.safetensors:
+    - vae
+    qwen_3_4b.safetensors:
+    - text_encoders
+  image_z_image_turbo:
+    ae.safetensors:
+    - vae
+    qwen_3_4b.safetensors:
+    - text_encoders
+  image_z_image_turbo_fun_union_controlnet:
+    ae.safetensors:
+    - vae
+    qwen_3_4b.safetensors:
+    - text_encoders
+  image_z_image_turbo_int8:
+    ae.safetensors:
+    - vae
+  llm_qwen3_text_gen:
+    qwen_3_4b.safetensors:
+    - text_encoders
+  llm_qwen3vl_text_gen:
+    qwen3vl_4b_fp8_scaled.safetensors:
+    - text_encoders
+  ltxv_image_to_video:
+    t5xxl_fp16.safetensors:
+    - text_encoders
+  ltxv_text_to_video:
+    t5xxl_fp16.safetensors:
+    - text_encoders
+  template_image_speech_to_video:
+    gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors:
+    - loras
+    gemma_3_12B_it_fp4_mixed.safetensors:
+    - text_encoders
+    ltx-2.3-22b-dev-fp8.safetensors:
+    - checkpoints
+    ltx-2.3-spatial-upscaler-x2-1.1.safetensors:
+    - latent_upscale_models
+  template_ltx2_3_ic_lora_ingredients:
+    gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors:
+    - loras
+    gemma_3_12B_it_fp4_mixed.safetensors:
+    - text_encoders
+    ltx-2.3-22b-distilled-fp8.safetensors:
+    - checkpoints
+  template_ltx2_3_style_transition:
+    gemma_3_12B_it_fp4_mixed.safetensors:
+    - text_encoders
+    ltx-2.3-22b-distilled-fp8.safetensors:
+    - checkpoints
+  template_qwen_Image_2512_360_lora:
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_2512_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    qwen_image_vae.safetensors:
+    - vae
+  template_qwen_image_edit_2511_systms_action:
+    Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors:
+    - loras
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_vae.safetensors:
+    - vae
+  template_qwen_image_illustration_lora:
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    qwen_image_vae.safetensors:
+    - vae
+  template_rob_realistic_2k_images_quick_variations:
+    ae.safetensors:
+    - vae
+    qwen_3_4b.safetensors:
+    - text_encoders
+  template_sugar_coated_gummy_style_qwen:
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    qwen_image_vae.safetensors:
+    - vae
+  templates-1_click_multiple_character_angles-v1.0:
+    Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors:
+    - loras
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_vae.safetensors:
+    - vae
+  templates-1_click_multiple_scene_angles-v1.0:
+    Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors:
+    - loras
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_edit_2509_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    qwen_image_vae.safetensors:
+    - vae
+  templates-6-key-frames:
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors:
+    - diffusion_models
+    wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors:
+    - loras
+    wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors:
+    - loras
+    wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors:
+    - diffusion_models
+    wan_2.1_vae.safetensors:
+    - vae
+  templates-all_in_one-image_edit_models:
+    flux-2-klein-base-4b-fp8.safetensors:
+    - diffusion_models
+    flux2-vae.safetensors:
+    - vae
+    flux2_dev_fp8mixed.safetensors:
+    - diffusion_models
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_3_4b.safetensors:
+    - text_encoders
+    qwen_image_vae.safetensors:
+    - vae
+  templates-image_to_real:
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_edit_2509_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    qwen_image_vae.safetensors:
+    - vae
+  templates-portrait_light_migration:
+    Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors:
+    - loras
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_edit_2509_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    qwen_image_vae.safetensors:
+    - vae
+  templates_mjm_looped_restyler:
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors:
+    - diffusion_models
+    wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors:
+    - loras
+    wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors:
+    - loras
+    wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors:
+    - diffusion_models
+    wan_2.1_vae.safetensors:
+    - vae
+  templates_ohneis_i2v:
+    ae.safetensors:
+    - vae
+    qwen_3_4b.safetensors:
+    - text_encoders
+  templates_rob_portrait_light_migration.app:
+    Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors:
+    - loras
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    qwen_image_edit_2509_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    qwen_image_vae.safetensors:
+    - vae
+  templates_rob_realistic_2k_images_quick_variations.app:
+    ae.safetensors:
+    - vae
+    qwen_3_4b.safetensors:
+    - text_encoders
+  text_to_video_wan:
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.1_t2v_1.3B_fp16.safetensors:
+    - diffusion_models
+    wan_2.1_vae.safetensors:
+    - vae
+  utility_birefnet_remove_background:
+    birefnet.safetensors:
+    - background_removal
+  utility_depth_anything3_image_depth_estimation:
+    depth_anything_3_mono_large.safetensors:
+    - geometry_estimation
+  utility_depth_anything3_video_depth_estimation:
+    depth_anything_3_mono_large.safetensors:
+    - geometry_estimation
+  utility_image_segment_sam3:
+    sam3.1_multiplex_fp16.safetensors:
+    - checkpoints
+  utility_moge3_geometry_estimation:
+    moge_3_vitg_fp16.safetensors:
+    - geometry_estimation
+  utility_moge_depth_estimation:
+    moge_2_vitl_normal_fp16.safetensors:
+    - geometry_estimation
+  utility_pid_latent_upscale_dit:
+    ae.safetensors:
+    - vae
+    qwen_3_4b.safetensors:
+    - text_encoders
+  utility_sam3d_body:
+    moge_2_vitl_normal_fp16.safetensors:
+    - geometry_estimation
+    rt_detr_v4-x-hgnet_fp32.safetensors:
+    - diffusion_models
+    sam3.1_multiplex_fp16.safetensors:
+    - checkpoints
+    sam_3d_body_dinov3_bf16.safetensors:
+    - detection
+  utility_sdpose_multi_person:
+    rt_detr_v4-x-hgnet_fp16.safetensors:
+    - diffusion_models
+    sdpose_wholebody_fp16.safetensors:
+    - checkpoints
+  utility_sdpose_multi_person_video:
+    rt_detr_v4-x-hgnet_fp16.safetensors:
+    - diffusion_models
+    sdpose_wholebody_fp16.safetensors:
+    - checkpoints
+  utility_sdpose_ood_image_to_pose:
+    sdpose_wholebody_fp16.safetensors:
+    - checkpoints
+  utility_sdpose_ood_video_to_pose_map:
+    sdpose_wholebody_fp16.safetensors:
+    - checkpoints
+  utility_seedvr2_3b_int8_upscale_image:
+    seedvr2_3b_int8_convrot.safetensors:
+    - diffusion_models
+    seedvr2_ema_vae_fp16.safetensors:
+    - vae
+  utility_seedvr2_3b_int8_upscale_video:
+    seedvr2_3b_int8_convrot.safetensors:
+    - diffusion_models
+    seedvr2_ema_vae_fp16.safetensors:
+    - vae
+  utility_seedvr2_7b_int8_upscale_image:
+    seedvr2_7b_int8_convrot.safetensors:
+    - diffusion_models
+    seedvr2_ema_vae_fp16.safetensors:
+    - vae
+  utility_video_frame_interpolation:
+    film_net_fp16.safetensors:
+    - frame_interpolation
+  utility_video_segment_sam3:
+    sam3.1_multiplex_fp16.safetensors:
+    - checkpoints
+  utility_void_video_inpainting:
+    cogvideox_vae.safetensors:
+    - vae
+    raft_large_C_T_SKHT_V2-ff5fadd5.safetensors:
+    - optical_flow
+    sam3.1_multiplex_fp16.safetensors:
+    - checkpoints
+    t5xxl_fp16.safetensors:
+    - text_encoders
+    void_pass1.safetensors:
+    - diffusion_models
+    void_pass2.safetensors:
+    - diffusion_models
+  utility_z_image_turbo_2k_upscaler.app:
+    ae.safetensors:
+    - vae
+    qwen_3_4b.safetensors:
+    - text_encoders
+  video_bernini_r_image_editing:
+    Wan2_1_VAE_bf16.safetensors:
+    - vae
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+  video_bernini_r_video_editing:
+    Wan2_1_VAE_bf16.safetensors:
+    - vae
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+  video_capybara_v0_1_image_to_video:
+    sigclip_vision_patch14_384.safetensors:
+    - clip_vision
+  video_capybara_v0_1_video_edit:
+    sigclip_vision_patch14_384.safetensors:
+    - clip_vision
+  video_causal_forcing_i2v:
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan_2.1_vae.safetensors:
+    - vae
+  video_fastvideo_fasth3_i2v:
+    fastvideo_fasth3_8step_v2_pruned_int8_convrot.safetensors:
+    - diffusion_models
+    minimax_h3_audio_vae_fp32.safetensors:
+    - vae
+    minimax_h3_video_vae_int8_convrot.safetensors:
+    - vae
+    qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors:
+    - text_encoders
+  video_fastvideo_fasth3_t2v:
+    fastvideo_fasth3_8step_v2_pruned_int8_convrot.safetensors:
+    - diffusion_models
+    minimax_h3_audio_vae_fp32.safetensors:
+    - vae
+    minimax_h3_video_vae_int8_convrot.safetensors:
+    - vae
+    qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors:
+    - text_encoders
+  video_humo:
+    humo_17B_fp8_e4m3fn.safetensors:
+    - diffusion_models
+    lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors:
+    - loras
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan_2.1_vae.safetensors:
+    - vae
+    whisper_large_v3_fp16.safetensors:
+    - audio_encoders
+  video_hunyuan_video_1.5_720p_i2v:
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+    sigclip_vision_patch14_384.safetensors:
+    - clip_vision
+  video_hunyuan_video_1.5_720p_t2v:
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+  video_kandinsky5_i2v:
+    clip_l.safetensors:
+    - text_encoders
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+  video_kandinsky5_t2v:
+    clip_l.safetensors:
+    - text_encoders
+    qwen_2.5_vl_7b_fp8_scaled.safetensors:
+    - text_encoders
+  video_ltx2_3_flf2v:
+    gemma_3_12B_it_fp4_mixed.safetensors:
+    - text_encoders
+    ltx-2.3-22b-distilled-fp8.safetensors:
+    - checkpoints
+  video_ltx2_3_i2v:
+    gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors:
+    - loras
+    gemma_3_12B_it_fp4_mixed.safetensors:
+    - text_encoders
+    ltx-2.3-22b-dev-fp8.safetensors:
+    - checkpoints
+    ltx-2.3-spatial-upscaler-x2-1.1.safetensors:
+    - latent_upscale_models
+    ltx_2.3_22b_distilled_1.1_lora_dynamic_fro09_avg_rank_111_bf16.safetensors:
+    - loras
+  video_ltx2_3_ia2v:
+    gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors:
+    - loras
+    gemma_3_12B_it_fp4_mixed.safetensors:
+    - text_encoders
+    ltx-2.3-22b-dev-fp8.safetensors:
+    - checkpoints
+    ltx-2.3-spatial-upscaler-x2-1.1.safetensors:
+    - latent_upscale_models
+    ltx_2.3_22b_distilled_1.1_lora_dynamic_fro09_avg_rank_111_bf16.safetensors:
+    - loras
+  video_ltx2_3_ic_lora:
+    gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors:
+    - loras
+    gemma_3_12B_it_fp4_mixed.safetensors:
+    - text_encoders
+    ltx-2.3-22b-distilled-fp8.safetensors:
+    - checkpoints
+    ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors:
+    - loras
+    moge_2_vitl_normal_fp16.safetensors:
+    - geometry_estimation
+  video_ltx2_3_id_lora:
+    gemma_3_12B_it_fp4_mixed.safetensors:
+    - text_encoders
+    ltx-2.3-22b-dev-fp8.safetensors:
+    - checkpoints
+    ltx-2.3-spatial-upscaler-x2-1.1.safetensors:
+    - latent_upscale_models
+    ltx_2.3_22b_distilled_1.1_lora_dynamic_fro09_avg_rank_111_bf16.safetensors:
+    - loras
+  video_ltx2_3_t2v:
+    gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors:
+    - loras
+    gemma_3_12B_it_fp4_mixed.safetensors:
+    - text_encoders
+    ltx-2.3-22b-dev-fp8.safetensors:
+    - checkpoints
+    ltx-2.3-spatial-upscaler-x2-1.1.safetensors:
+    - latent_upscale_models
+    ltx_2.3_22b_distilled_1.1_lora_dynamic_fro09_avg_rank_111_bf16.safetensors:
+    - loras
+  video_ltx2_canny_to_video:
+    gemma_3_12B_it_fp4_mixed.safetensors:
+    - text_encoders
+  video_ltx2_depth_to_video:
+    gemma_3_12B_it_fp4_mixed.safetensors:
+    - text_encoders
+  video_ltx2_i2v:
+    gemma_3_12B_it_fp4_mixed.safetensors:
+    - text_encoders
+  video_ltx2_i2v_distilled:
+    gemma_3_12B_it_fp4_mixed.safetensors:
+    - text_encoders
+  video_ltx2_t2v:
+    gemma_3_12B_it_fp4_mixed.safetensors:
+    - text_encoders
+  video_ltx2_t2v_distilled:
+    gemma_3_12B_it_fp4_mixed.safetensors:
+    - text_encoders
+  video_minimax_h3_fun_controlnet_union:
+    minimax_h3_audio_vae_fp32.safetensors:
+    - vae
+    minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors:
+    - loras
+    minimax_h3_ref2va_pruned_int8_convrot.safetensors:
+    - diffusion_models
+    minimax_h3_video_vae_int8_convrot.safetensors:
+    - vae
+    qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors:
+    - text_encoders
+    rt_detr_v4-x-hgnet_fp16.safetensors:
+    - diffusion_models
+    sdpose_wholebody_fp16.safetensors:
+    - checkpoints
+  video_minimax_h3_i2v:
+    minimax_h3_audio_vae_fp32.safetensors:
+    - vae
+    minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors:
+    - loras
+    minimax_h3_fl2va_pruned_int8_convrot.safetensors:
+    - diffusion_models
+    minimax_h3_video_vae_int8_convrot.safetensors:
+    - vae
+    qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors:
+    - text_encoders
+  video_minimax_h3_i2v_continuation:
+    minimax_h3_audio_vae_fp32.safetensors:
+    - vae
+    minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors:
+    - loras
+    minimax_h3_fl2va_pruned_int8_convrot.safetensors:
+    - diffusion_models
+    minimax_h3_video_vae_int8_convrot.safetensors:
+    - vae
+    qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors:
+    - text_encoders
+  video_minimax_h3_multiframe_reference:
+    minimax_h3_audio_vae_fp32.safetensors:
+    - vae
+    minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors:
+    - loras
+    minimax_h3_ref2va_pruned_int8_convrot.safetensors:
+    - diffusion_models
+    minimax_h3_video_vae_int8_convrot.safetensors:
+    - vae
+    qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors:
+    - text_encoders
+  video_minimax_h3_r2v:
+    minimax_h3_audio_vae_fp32.safetensors:
+    - vae
+    minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors:
+    - loras
+    minimax_h3_ref2va_pruned_int8_convrot.safetensors:
+    - diffusion_models
+    minimax_h3_video_vae_int8_convrot.safetensors:
+    - vae
+    qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors:
+    - text_encoders
+  video_minimax_h3_t2v:
+    minimax_h3_audio_vae_fp32.safetensors:
+    - vae
+    minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors:
+    - loras
+    minimax_h3_fl2va_pruned_int8_convrot.safetensors:
+    - diffusion_models
+    minimax_h3_video_vae_int8_convrot.safetensors:
+    - vae
+    qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors:
+    - text_encoders
+  video_wan2.1_alpha_t2v_14B:
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.1_t2v_14B_fp8_scaled.safetensors:
+    - diffusion_models
+  video_wan2.1_fun_camera_v1.1_1.3B:
+    clip_vision_h.safetensors:
+    - clip_vision
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.1_fun_camera_v1.1_1.3B_bf16.safetensors:
+    - diffusion_models
+    wan_2.1_vae.safetensors:
+    - vae
+  video_wan2.1_fun_camera_v1.1_14B:
+    clip_vision_h.safetensors:
+    - clip_vision
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.1_fun_camera_v1.1_14B_bf16.safetensors:
+    - diffusion_models
+    wan_2.1_vae.safetensors:
+    - vae
+  video_wan21_scail2_character_replacement:
+    Wan2_1_VAE_bf16.safetensors:
+    - vae
+    clip_vision_h.safetensors:
+    - clip_vision
+    lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors:
+    - loras
+    sam3.1_multiplex_fp16.safetensors:
+    - checkpoints
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.1_14B_SCAIL_2_fp16.safetensors:
+    - diffusion_models
+    wan2.1_SCAIL_2_DPO_lora_bf16.safetensors:
+    - loras
+  video_wan21_scail2_character_replacement_int8:
+    Wan2_1_VAE_bf16.safetensors:
+    - vae
+    clip_vision_h.safetensors:
+    - clip_vision
+    lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors:
+    - loras
+    sam3.1_multiplex_fp16.safetensors:
+    - checkpoints
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.1_14B_SCAIL_2_int8_convrot.safetensors:
+    - diffusion_models
+    wan2.1_SCAIL_2_DPO_lora_bf16.safetensors:
+    - loras
+  video_wan2_1_infinitetalk:
+    Wan2_1-I2V-14B-480p_fp8_e4m3fn_scaled_KJ.safetensors:
+    - diffusion_models
+    Wan2_1_VAE_bf16.safetensors:
+    - vae
+    lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors:
+    - loras
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.1_infiniteTalk_multi_fp16.safetensors:
+    - model_patches
+    wav2vec2-chinese-base_fp16.safetensors:
+    - audio_encoders
+  video_wan2_2_14B_flf2v:
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors:
+    - diffusion_models
+    wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors:
+    - loras
+    wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors:
+    - loras
+    wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors:
+    - diffusion_models
+    wan_2.1_vae.safetensors:
+    - vae
+  video_wan2_2_14B_fun_camera:
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.2_fun_camera_high_noise_14B_fp8_scaled.safetensors:
+    - diffusion_models
+    wan2.2_fun_camera_low_noise_14B_fp8_scaled.safetensors:
+    - diffusion_models
+    wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors:
+    - loras
+    wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors:
+    - loras
+    wan_2.1_vae.safetensors:
+    - vae
+  video_wan2_2_14B_fun_control:
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.2_fun_control_high_noise_14B_fp8_scaled.safetensors:
+    - diffusion_models
+    wan2.2_fun_control_low_noise_14B_fp8_scaled.safetensors:
+    - diffusion_models
+    wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors:
+    - loras
+    wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors:
+    - loras
+    wan_2.1_vae.safetensors:
+    - vae
+  video_wan2_2_14B_fun_inpaint:
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.2_fun_inpaint_high_noise_14B_fp8_scaled.safetensors:
+    - diffusion_models
+    wan2.2_fun_inpaint_low_noise_14B_fp8_scaled.safetensors:
+    - diffusion_models
+    wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors:
+    - loras
+    wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors:
+    - loras
+    wan_2.1_vae.safetensors:
+    - vae
+  video_wan2_2_14B_i2v:
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors:
+    - diffusion_models
+    wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors:
+    - loras
+    wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors:
+    - loras
+    wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors:
+    - diffusion_models
+    wan_2.1_vae.safetensors:
+    - vae
+  video_wan2_2_14B_s2v:
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.2_s2v_14B_fp8_scaled.safetensors:
+    - diffusion_models
+    wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors:
+    - loras
+    wan_2.1_vae.safetensors:
+    - vae
+    wav2vec2_large_english_fp16.safetensors:
+    - audio_encoders
+  video_wan2_2_14B_t2v:
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors:
+    - diffusion_models
+    wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors:
+    - loras
+    wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors:
+    - loras
+    wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors:
+    - diffusion_models
+    wan_2.1_vae.safetensors:
+    - vae
+  video_wan2_2_5B_fun_control:
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.2_fun_control_5B_bf16.safetensors:
+    - diffusion_models
+    wan2.2_vae.safetensors:
+    - vae
+  video_wan2_2_5B_fun_inpaint:
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.2_fun_inpaint_5B_bf16.safetensors:
+    - diffusion_models
+    wan2.2_vae.safetensors:
+    - vae
+  video_wan2_2_5B_ti2v:
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.2_ti2v_5B_fp16.safetensors:
+    - diffusion_models
+    wan2.2_vae.safetensors:
+    - vae
+  video_wan_animate2:
+    Wan2_1_VAE_bf16.safetensors:
+    - vae
+    clip_vision_h.safetensors:
+    - clip_vision
+    lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors:
+    - loras
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan_animate_2_int8_convrot.safetensors:
+    - diffusion_models
+  video_wan_animate2_distilled:
+    Wan2_1_VAE_bf16.safetensors:
+    - vae
+    clip_vision_h.safetensors:
+    - clip_vision
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan_animate_2_distill_int8_convrot.safetensors:
+    - diffusion_models
+  video_wan_ati:
+    clip_vision_h.safetensors:
+    - clip_vision
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan_2.1_vae.safetensors:
+    - vae
+  video_wan_dancer:
+    Wan2_1_VAE_bf16.safetensors:
+    - vae
+    clip_vision_h.safetensors:
+    - clip_vision
+    lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors:
+    - loras
+    umt5_xxl_fp16.safetensors:
+    - text_encoders
+    wan2.2_dancer_14b_global_fp8_scaled.safetensors:
+    - diffusion_models
+    wan2.2_dancer_14b_local_fp8_scaled.safetensors:
+    - diffusion_models
+  video_wan_vace_14B_ref2v:
+    umt5_xxl_fp16.safetensors:
+    - text_encoders
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.1_vace_14B_fp16.safetensors:
+    - diffusion_models
+    wan_2.1_vae.safetensors:
+    - vae
+  video_wan_vace_14B_t2v:
+    umt5_xxl_fp16.safetensors:
+    - text_encoders
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.1_vace_14B_fp16.safetensors:
+    - diffusion_models
+    wan_2.1_vae.safetensors:
+    - vae
+  video_wan_vace_14B_v2v:
+    umt5_xxl_fp16.safetensors:
+    - text_encoders
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.1_vace_14B_fp16.safetensors:
+    - diffusion_models
+    wan_2.1_vae.safetensors:
+    - vae
+  video_wan_vace_flf2v:
+    lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors:
+    - loras
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.1_vace_14B_fp16.safetensors:
+    - diffusion_models
+    wan_2.1_vae.safetensors:
+    - vae
+  video_wan_vace_inpainting:
+    sam3.1_multiplex_fp16.safetensors:
+    - checkpoints
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.1_vace_14B_fp16.safetensors:
+    - diffusion_models
+    wan_2.1_vae.safetensors:
+    - vae
+  video_wan_vace_outpainting:
+    umt5_xxl_fp16.safetensors:
+    - text_encoders
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.1_vace_14B_fp16.safetensors:
+    - diffusion_models
+    wan_2.1_vae.safetensors:
+    - vae
+  video_wanmove_480p:
+    clip_vision_h.safetensors:
+    - clip_vision
+    lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors:
+    - loras
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan_2.1_vae.safetensors:
+    - vae
+  wan2.1_flf2v_720_f16:
+    clip_vision_h.safetensors:
+    - clip_vision
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.1_flf2v_720p_14B_fp16.safetensors:
+    - diffusion_models
+    wan_2.1_vae.safetensors:
+    - vae
+  wan2.1_fun_control:
+    clip_vision_h.safetensors:
+    - clip_vision
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.1_fun_control_1.3B_bf16.safetensors:
+    - diffusion_models
+    wan_2.1_vae.safetensors:
+    - vae
+  wan2.1_fun_inp:
+    clip_vision_h.safetensors:
+    - clip_vision
+    umt5_xxl_fp8_e4m3fn_scaled.safetensors:
+    - text_encoders
+    wan2.1_fun_inp_1.3B_bf16.safetensors:
+    - diffusion_models
+    wan_2.1_vae.safetensors:
+    - vae

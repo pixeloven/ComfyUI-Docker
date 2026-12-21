@@ -41,7 +41,7 @@ def test_published_tree_is_clean():
 
 def test_only_unknown_licence_is_flagged_and_names_a_position_not_a_value():
     _, notices = gate.problems(REPO)
-    assert notices == ["models/flux/flux2.yaml: group #1: licence unknown"]
+    assert notices == [f"{gate.label(REPO, REPO / 'models/flux/flux2.yaml')}: group #1: licence unknown"]
 
 
 def test_non_native_kind_fails(tree):
@@ -75,7 +75,7 @@ def line_of(path, needle):
 def test_forbidden_text_fails_with_its_rule_and_line(tree, text, rule, needle):
     path = edit_lineage(tree, lambda d: d.update(summary=d["summary"] + "\n" + text))
     line = line_of(path, needle)
-    assert f"{path.relative_to(tree)}:{line}: {rule}" in run(tree)
+    assert f"{gate.label(tree, path)}:{line}: {rule}" in run(tree)
 
 
 def test_forbidden_text_is_never_echoed(tree):
@@ -108,14 +108,14 @@ def test_repository_off_the_allowlist_in_prose_fails_with_its_line(tree, prose):
     path = edit_lineage(tree, lambda d: d.update(summary=d["summary"] + "\n" + prose))
     line = line_of(path, prose.split("@")[0])
     found = run(tree)
-    assert_safe(found, f"{path.relative_to(tree)}:{line}: names a repository or host that is not on sources.allowlist")
+    assert_safe(found, f"{gate.label(tree, path)}:{line}: names a repository or host that is not on sources.allowlist")
 
 
 def test_source_field_off_the_allowlist_fails_at_its_field_even_when_quoted(tree):
     path = lineage_path(tree)
     first = yaml.safe_load(path.read_text())["groups"][0]["files"][0]["source"]
     edit_text(path, f"source: {first}", f'source: "hf:{PRIVATE_REPO}"')
-    assert_safe(run(tree), f"{path.relative_to(tree)}: groups[0].files[0].source: names a repository")
+    assert_safe(run(tree), f"{gate.label(tree, path)}: groups[0].files[0].source: names a repository")
 
 
 def test_a_quoted_source_on_the_allowlist_passes(tree):
@@ -129,7 +129,7 @@ def test_licence_link_off_the_allowlist_fails_at_its_field(tree):
     path = lineage_path(tree)
     first = yaml.safe_load(path.read_text())["groups"][0]["x-license"][0]["source"]
     edit_text(path, f"source: {first}", f"source: https://huggingface.co/{PRIVATE_REPO}")
-    assert_safe(run(tree), f"{path.relative_to(tree)}: groups[0].x-license[0].source: names a repository")
+    assert_safe(run(tree), f"{gate.label(tree, path)}: groups[0].x-license[0].source: names a repository")
 
 
 @pytest.mark.parametrize("name", ["locks/qwen.yaml", "comfy-lock.yaml"])
@@ -137,7 +137,7 @@ def test_lock_url_off_the_allowlist_fails_at_its_field(tree, name):
     path = tree / name
     first = yaml.safe_load(path.read_text())["models"][0]["url"]
     edit_text(path, first, f"https://huggingface.co/{PRIVATE_REPO}/resolve/abc/f.safetensors")
-    assert_safe(run(tree), f"{name}: models[0].url: names a repository")
+    assert_safe(run(tree), f"{gate.label(tree, path)}: models[0].url: names a repository")
 
 
 def test_manifest_source_off_the_allowlist_fails_at_its_field(tree):
@@ -151,7 +151,7 @@ def test_source_in_no_known_form_fails(tree):
     path = lineage_path(tree)
     first = yaml.safe_load(path.read_text())["groups"][0]["files"][0]["source"]
     edit_text(path, f"source: {first}", "source: civitai-ish-thing")
-    assert_safe(run(tree), f"{path.relative_to(tree)}: groups[0].files[0].source: not an hf:")
+    assert_safe(run(tree), f"{gate.label(tree, path)}: groups[0].files[0].source: not an hf:")
 
 
 def test_messages_name_positions_not_catalog_values(tree):
@@ -174,19 +174,21 @@ def test_allowed_repository_with_a_different_name_on_the_same_host_fails(tree):
 def test_unexpected_file_under_locks_fails(tree):
     (tree / "locks" / "nested").mkdir()
     (tree / "locks" / "nested" / "notes.txt").write_text("hello\n")
-    assert any("locks/nested/notes.txt: not a published file" in p for p in run(tree))
+    assert run(tree) == ["locks/: a file that is not a published file"]
 
 
 def test_unexpected_file_under_models_is_scanned_and_refused(tree):
     (tree / "models" / "notes.md").write_text("see /mnt/models\n")
     found = run(tree)
-    assert any("models/notes.md: not a published file" in p for p in found)
-    assert any("models/notes.md:1: local path" in p for p in found)
+    notes = gate.label(tree, tree / "models" / "notes.md")
+    assert "models/: a file that is not a published file" in found
+    assert f"{notes}:1: local path" in found
+    assert not any("notes" in p for p in found)
 
 
 def test_facts_sidecar_fails(tree):
     (tree / "models" / "qwen" / "x.facts.yaml").write_text("a: 1\n")
-    assert any("facts sidecar" in p for p in run(tree))
+    assert "models/: a facts sidecar is never published" in run(tree)
 
 
 def test_group_added_without_allowlist_fails(tree):
@@ -247,16 +249,16 @@ def test_a_violation_hidden_by_a_yaml_escape_is_found_on_the_decoded_text(tree):
     path = lineage_path(tree)
     edit_text(path, "summary:", 'x-note: "n\\u0073fw"\nsummary:')
     found = run(tree)
-    assert [p for p in found if "nsfw" in p] == [f"{path.relative_to(tree)}: <key #{position(path, 'x-note')}>: nsfw"]
+    assert [p for p in found if "nsfw" in p] == [f"{gate.label(tree, path)}: <key #{position(path, 'x-note')}>: nsfw"]
 
 
 def test_a_repository_link_hidden_by_a_yaml_escape_is_found_on_the_decoded_text(tree):
     path = lineage_path(tree)
     edit_text(path, "summary:", 'x-note: "https://hugging\\u0066ace.co/acme-private/secret-model"\nsummary:')
     found = run(tree)
-    where = f"{path.relative_to(tree)}: <key #{position(path, 'x-note')}>"
+    where = f"{gate.label(tree, path)}: <key #{position(path, 'x-note')}>"
     assert f"{where}: names a repository or host that is not on sources.allowlist" in found
-    assert_safe(found, str(path.relative_to(tree)))
+    assert_safe(found, str(gate.label(tree, path)))
 
 
 def test_a_catalog_name_used_as_a_mapping_key_is_reported_by_position(tree):
@@ -271,7 +273,7 @@ def test_a_lineage_file_that_does_not_parse_is_reported_without_the_parser_messa
     path = lineage_path(tree)
     path.write_text("groups: [unclosed acme-private-token\n")
     found = run(tree)
-    assert f"{path.relative_to(tree)}: not valid YAML" in found
+    assert f"{gate.label(tree, path)}: not valid YAML" in found
     assert not any("acme" in p or "line" in p.lower() for p in found)
 
 
@@ -303,3 +305,58 @@ def test_the_gate_stops_the_session_before_catalog_tests_that_could_print_a_valu
     out = result.stdout + result.stderr
     assert result.returncode == 1 and "publish gate failed before the catalog tests ran" in out
     assert "acme-private" not in out and "passed" not in out
+
+
+def test_words_after_a_documentation_link_in_the_same_text_are_still_scanned(tree):
+    path = lineage_path(tree)
+    edit_text(path, "summary:", 'x-note: "https://docs.comfy.org/tutorials/x see https://huggingface.co/acme-private/secret-model and the homelab"\nsummary:')
+    found = run(tree)
+    where = f"{gate.label(tree, path)}: <key #{position(path, 'x-note')}>"
+    assert f"{where}: names a repository or host that is not on sources.allowlist" in found
+    assert f"{where}: homelab wording" in found
+    assert_safe(found, gate.label(tree, path))
+
+
+def test_a_documentation_link_alone_is_not_a_violation(tree):
+    path = lineage_path(tree)
+    edit_text(path, "summary:", 'x-note: "https://docs.comfy.org/tutorials/image/qwen/qwen-image"\nsummary:')
+    assert run(tree) == []
+
+
+@pytest.mark.parametrize("mutate,expect", [
+    (lambda d: d.update(groups=5), "groups is not a list"),
+    (lambda d: d["groups"].append("a string"), "group #%d: needs a name and a list of files"),
+    (lambda d: d["groups"][0].update(files=["a string"]), "group #0, file #0: not a mapping"),
+    (lambda d: d["groups"][0].update({"x-license": "oops"}), "group #0: x-license is not a list of mappings"),
+    (lambda d: d["groups"][0]["files"][0].update({"x-origin": 3}), "group #0, file #0: x-origin is not a mapping"),
+])
+def test_valid_yaml_of_the_wrong_shape_is_reported_by_position_without_an_exception(tree, mutate, expect):
+    path = lineage_path(tree)
+    doc = yaml.safe_load(path.read_text())
+    n = len(doc["groups"])
+    mutate(doc)
+    path.write_text(yaml.safe_dump(doc, sort_keys=False))
+    found = run(tree)  # must not raise
+    want = f"{gate.label(tree, path)}: " + (expect % n if "%d" in expect else expect)
+    assert want in found
+
+
+def test_profiles_that_is_not_a_mapping_is_reported_without_an_exception(tree):
+    (tree / "models" / "profiles.yaml").write_text("- one\n- [two]\n")
+    assert "models/profiles.yaml: not a mapping" in run(tree)
+
+
+def test_a_file_name_the_gate_has_not_approved_never_appears_in_a_message(tree):
+    folder = tree / "models" / "acme-private-family"
+    folder.mkdir()
+    (folder / "x.yaml").write_text("groups: 5\nsummary: see /mnt/models and https://example.com/a\n")
+    found = run(tree)
+    assert found and not any("acme" in p for p in found)
+
+
+def test_files_option_lists_the_positions_a_message_uses(tree, capsys):
+    assert gate.main(["gate.py", str(tree), "--files"]) == 0
+    listed = dict(line.split("\t") for line in capsys.readouterr().out.splitlines())
+    path = lineage_path(tree)
+    n = gate.label(tree, path).split("#")[1]
+    assert listed[n] == str(path.relative_to(tree))

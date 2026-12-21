@@ -59,6 +59,8 @@ DOC_PREFIXES = (
     "https://comfyanonymous.github.io/ComfyUI_examples/",
 )
 
+DOC_URL = re.compile(r"(?:%s)[^\s'\"<>)\]]*" % "|".join(re.escape(p) for p in DOC_PREFIXES))
+
 # Matched case-insensitively against every published file.
 FORBIDDEN_TEXT = {
     "nsfw": r"nsfw",
@@ -72,6 +74,26 @@ FORBIDDEN_TEXT = {
 URL = re.compile(r"https?://[^\s'\"<>)\]]*[^\s'\"<>)\]:]")
 # `hf:owner/repo` and `gh:owner/repo@tag` are the manifest's source shorthands.
 SHORT = re.compile(r"(?<![\w/.:-])(hf|gh):([^\s'\"<>)\],@]+)")
+
+
+# Files whose names are fixed by the format; every other file is named by its position,
+# because a name under models/ or locks/ is catalog content the gate has not yet approved.
+FIXED_NAMES = frozenset({
+    "comfy.yaml", "comfy-lock.yaml", "models/profiles.yaml", "models/capabilities.yaml",
+    "models/_meta.yaml", "models/header.txt", "models/lock-header.txt",
+})
+
+
+def label(root: pathlib.Path, path: pathlib.Path) -> str:
+    """How a message names a file: its path if the format fixes it, else its place in the sorted file list.
+
+    `gate.py --files` prints the list locally, to find the file.
+    """
+    rel = path.relative_to(root)
+    if rel.as_posix() in FIXED_NAMES:
+        return rel.as_posix()
+    files = published_files(root)
+    return f"{rel.parts[0]}/ file #{files.index(path)}" if path in files else f"{rel.parts[0]}/ unlisted file"
 
 
 def read(path: pathlib.Path) -> str:
@@ -111,16 +133,16 @@ def inventory_problems(root: pathlib.Path) -> list[str]:
             continue
         rel = p.relative_to(root)
         if p.name.endswith(".facts.yaml"):
-            out.append(f"{rel}: a facts sidecar is never published")
+            out.append(f"{rel.parts[0]}/: a facts sidecar is never published")
         elif rel.parts[0] == "locks":
             # one lock per profile, directly under locks/
             if p.parent != root / "locks" or p.suffix != ".yaml":
-                out.append(f"{rel}: not a published file")
+                out.append(f"{rel.parts[0]}/: a file that is not a published file")
         elif not (p.suffix == ".yaml" or (p.parent == root / "models" and p.name in SIDE_FILES)):
-            out.append(f"{rel}: not a published file")
-    for p in sorted(root.glob("*.facts.yaml")):
-        out.append(f"{p.name}: a facts sidecar is never published")
-    return out
+            out.append(f"{rel.parts[0]}/: a file that is not a published file")
+    if any(root.glob("*.facts.yaml")):
+        out.append("repository root: a facts sidecar is never published")
+    return sorted(set(out))
 
 
 def published_files(root: pathlib.Path) -> list[pathlib.Path]:
@@ -147,20 +169,50 @@ def load_yaml(path: pathlib.Path):
         return None
 
 
+def well_formed_groups(path: pathlib.Path):
+    """(position, group) for each group whose shape the other checks can walk; shape_problems names the rest."""
+    doc = load_yaml(path)
+    groups = doc.get("groups") if isinstance(doc, dict) else None
+    for i, g in enumerate(groups if isinstance(groups, list) else []):
+        if isinstance(g, dict) and isinstance(g.get("name"), str) and isinstance(g.get("files"), list):
+            yield i, {**g, "files": [f for f in g["files"] if isinstance(f, dict)]}
+
+
 def load_groups(root: pathlib.Path) -> list[tuple[pathlib.Path, dict]]:
-    out = []
-    for p in lineage_files(root):
-        for g in (load_yaml(p) or {}).get("groups") or []:
-            out.append((p, g))
-    return out
+    return [(p, g) for p in lineage_files(root) for _, g in well_formed_groups(p)]
 
 
 def indexed_groups(root: pathlib.Path) -> list[tuple[pathlib.Path, int, dict]]:
     """Groups with their position in their file: a message names a position, never a catalog value."""
+    return [(p, i, g) for p in lineage_files(root) for i, g in well_formed_groups(p)]
+
+
+def shape_problems(root: pathlib.Path) -> list[str]:
+    """Valid YAML of the wrong shape, reported before any check walks it."""
     out = []
     for p in lineage_files(root):
-        for i, g in enumerate((load_yaml(p) or {}).get("groups") or []):
-            out.append((p, i, g))
+        doc = load_yaml(p)
+        if doc is None:
+            continue
+        where = label(root, p)
+        groups = doc.get("groups") if isinstance(doc, dict) else None
+        if not isinstance(groups, list):
+            out.append(f"{where}: groups is not a list")
+            continue
+        for i, g in enumerate(groups):
+            if not (isinstance(g, dict) and isinstance(g.get("name"), str) and isinstance(g.get("files"), list)):
+                out.append(f"{where}: group #{i}: needs a name and a list of files")
+                continue
+            for j, f in enumerate(g["files"]):
+                if not isinstance(f, dict):
+                    out.append(f"{where}: group #{i}, file #{j}: not a mapping")
+            lic = g.get("x-license")
+            if lic is not None and not (isinstance(lic, list) and all(isinstance(e, dict) for e in lic)):
+                out.append(f"{where}: group #{i}: x-license is not a list of mappings")
+    for name in ("profiles.yaml", "capabilities.yaml"):
+        path = root / "models" / name
+        if path.is_file() and not isinstance(load_yaml(path), dict):
+            out.append(f"models/{name}: not a mapping")
     return out
 
 
@@ -169,12 +221,14 @@ def origin_problems(root: pathlib.Path) -> list[str]:
     starter = root / "models" / "starter"
     for path, gi, group in indexed_groups(root):
         for fi, f in enumerate(group.get("files") or []):
-            where = f"{path.relative_to(root)}: group #{gi}, file #{fi}"
+            where = f"{label(root, path)}: group #{gi}, file #{fi}"
             source = str(f.get("source", ""))
             if source.startswith("civitai:") or "civitai.com" in source:
                 out.append(f"{where}: Civitai source")
             origin = f.get("x-origin")
-            if origin is None:
+            if origin is not None and not isinstance(origin, dict):
+                out.append(f"{where}: x-origin is not a mapping")
+            elif origin is None:
                 if starter not in path.parents:
                     out.append(f"{where}: no x-origin; only models/starter/ may carry entries without one")
             elif origin.get("kind") not in ALLOWED_KINDS:
@@ -239,14 +293,14 @@ def decoded_problems(root: pathlib.Path) -> list[str]:
     for p in published_files(root):
         if p.suffix != ".yaml":
             continue
-        rel = p.relative_to(root)
+        rel = label(root, p)
         doc = load_yaml(p)
         if doc is None and read(p).strip():
             out.append(f"{rel}: not valid YAML")
             continue
         for where, text in strings(doc):
-            if text.startswith(DOC_PREFIXES):
-                continue
+            # Only the documentation link itself is exempt, not the words around it.
+            text = DOC_URL.sub(" ", text)
             for what, pattern in FORBIDDEN_TEXT.items():
                 if re.search(pattern, text, re.IGNORECASE):
                     out.append(f"{rel}: {where}: {what}")
@@ -269,20 +323,18 @@ def source_problems(root: pathlib.Path) -> list[str]:
     for p in published_files(root):
         if p.suffix != ".yaml":
             continue
-        rel = p.relative_to(root)
+        rel = label(root, p)
         doc = load_yaml(p)
         if doc is None:
             continue
         for where, kind, value in walk(doc):
-            if value.startswith(DOC_PREFIXES):
-                continue
             key = source_key(value)
             if key is None:
                 out.append(f"{rel}: {where}: not an hf:, gh: or https source")
             elif key not in approved:
                 out.append(f"{rel}: {where}: names a repository or host that is not on sources.allowlist")
     for p in published_files(root):
-        rel = p.relative_to(root)
+        rel = label(root, p)
         for n, key in repo_keys(read(p)):
             if key not in approved:
                 out.append(f"{rel}:{n}: names a repository or host that is not on sources.allowlist")
@@ -293,7 +345,7 @@ def text_problems(root: pathlib.Path) -> list[str]:
     out = []
     for p in published_files(root):
         text = read(p)
-        rel = p.relative_to(root)
+        rel = label(root, p)
         for what, pattern in FORBIDDEN_TEXT.items():
             for m in re.finditer(pattern, text, re.IGNORECASE):
                 line = text.count("\n", 0, m.start()) + 1
@@ -302,19 +354,21 @@ def text_problems(root: pathlib.Path) -> list[str]:
     # mapping), and nowhere else in a lineage file.
     for p in lineage_files(root):
         if re.search(r"civitai", read(p), re.IGNORECASE):
-            out.append(f"{p.relative_to(root)}: mentions Civitai")
+            out.append(f"{label(root, p)}: mentions Civitai")
     return out
 
 
 def license_problems(root: pathlib.Path) -> tuple[list[str], list[str]]:
     errors, unknown = [], []
     for path, gi, group in indexed_groups(root):
-        where = f"{path.relative_to(root)}: group #{gi}"
+        where = f"{label(root, path)}: group #{gi}"
         lic = group.get("x-license")
         if not lic:
             errors.append(f"{where}: no x-license")
             continue
-        for entry in lic:
+        for entry in lic if isinstance(lic, list) else []:
+            if not isinstance(entry, dict):
+                continue
             if not entry.get("id") or not str(entry.get("source", "")).startswith("https://"):
                 errors.append(f"{where}: x-license needs an id and an https source")
             elif entry["id"] == "unknown":
@@ -338,7 +392,8 @@ def allowlist_problems(root: pathlib.Path) -> list[str]:
 
 def lock_pairing_problems(root: pathlib.Path) -> list[str]:
     """One lock per profile and one profile per lock; comfyctl checks their contents."""
-    ordered = list(load_yaml(root / "models" / "profiles.yaml") or {})
+    loaded = load_yaml(root / "models" / "profiles.yaml")
+    ordered = list(loaded) if isinstance(loaded, dict) else []
     profiles = set(ordered)
     locks = {p.stem for p in (root / "locks").glob("*.yaml")}
     orphans = len(locks - profiles)
@@ -351,6 +406,7 @@ def lock_pairing_problems(root: pathlib.Path) -> list[str]:
 def problems(root: pathlib.Path) -> tuple[list[str], list[str]]:
     """(problems, notices) for the tree at `root`."""
     found = inventory_problems(root)
+    found += shape_problems(root)
     found += origin_problems(root)
     found += source_problems(root)
     found += decoded_problems(root)
@@ -363,7 +419,13 @@ def problems(root: pathlib.Path) -> tuple[list[str], list[str]]:
 
 
 def main(argv: list[str]) -> int:
-    root = pathlib.Path(argv[1] if len(argv) > 1 else HERE.parents[1]).resolve()
+    args = [a for a in argv[1:] if a != "--files"]
+    root = pathlib.Path(args[0] if args else HERE.parents[1]).resolve()
+    if "--files" in argv:
+        # The key to the `file #n` positions in a message; for a local run, not CI.
+        for n, p in enumerate(published_files(root)):
+            print(f"{n}\t{p.relative_to(root)}")
+        return 0
     found, unknown = problems(root)
     on_actions = "GITHUB_ACTIONS" in os.environ
     for line in unknown:
