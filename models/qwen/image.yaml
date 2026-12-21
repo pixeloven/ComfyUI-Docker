@@ -1,0 +1,134 @@
+family: qwen
+lineage: image
+summary: |-
+  Qwen-Image files beyond the default set: the original-generation text-to-image and
+  edit checkpoints with the 8-step Lightning LoRA, Alibaba PAI's Fun ControlNet Union for
+  2512, and InstantX's Union and Inpainting ControlNets, which target the original model.
+  The 2512 diffusion model, its 4-step Lightning LoRA, the Qwen2.5-VL text encoder and the
+  VAE are defined once, in the starter lineage.
+groups:
+  - name: qwen-image-diffusion
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Qwen-Image-Edit_ComfyUI
+        revision: 7d41107b653d3039be20972fb82398b01b3213eb
+        file: split_files/diffusion_models/qwen_image_edit_fp8_e4m3fn.safetensors
+        type: diffusion_models
+        x-bytes: 20430635136
+        x-variant:
+          of: qwen-image-edit
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_qwen_image_edit
+          tutorials:
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit
+  - name: qwen-image-generation-diffusion
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Qwen-Image_ComfyUI
+        revision: 7beb7b647f04469fbe64ba8adc2bb0d7e5e9f73f
+        file: split_files/diffusion_models/qwen_image_fp8_e4m3fn.safetensors
+        type: diffusion_models
+        x-bytes: 20430635136
+        x-variant:
+          of: qwen-image
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_qwen_image
+            - image_qwen_image_controlnet_patch
+            - image_qwen_image_instantx_controlnet
+            - image_qwen_image_instantx_inpainting_controlnet
+            - image_qwen_image_union_control_lora
+            - template_qwen_image_illustration_lora
+            - template_sugar_coated_gummy_style_qwen
+          tutorials:
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image
+  - name: qwen-image-generation-loras
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/lightx2v/Qwen-Image-Lightning
+    files:
+      - install: models/loras/
+        source: hf:lightx2v/Qwen-Image-Lightning
+        revision: e74da8d4e71a54b341de86aa9f8d2509165aa513
+        file: Qwen-Image-Lightning-8steps-V1.0.safetensors
+        type: loras
+        x-bytes: 1698951104
+        x-variant:
+          of: qwen-image-lightning-8steps-v1.0
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_qwen_image
+          tutorials:
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image
+  - name: qwen-image-2512-fun-controlnet
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/alibaba-pai/Qwen-Image-2512-Fun-Controlnet-Union
+    files:
+      - install: models/controlnet/
+        source: hf:alibaba-pai/Qwen-Image-2512-Fun-Controlnet-Union
+        revision: c21dcc372f9f52a55a6d4984cb56a0f0ac0807bc
+        file: Qwen-Image-2512-Fun-Controlnet-Union-2602.safetensors
+        type: controlnet
+        x-bytes: 3512432536
+        x-variant:
+          of: qwen-image-2512-fun-controlnet-union-2602
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_qwen_Image_2512_controlnet
+          tutorials:
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image-2512
+  - name: qwen-image-instantx-controlnets
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/InstantX/Qwen-Image-ControlNet-Union
+      - id: apache-2.0
+        source: https://huggingface.co/InstantX/Qwen-Image-ControlNet-Inpainting
+    files:
+      - install: models/controlnet/
+        source: hf:InstantX/Qwen-Image-ControlNet-Union
+        revision: b13036f066d6dee7c20513e263d3d673055e9de8
+        file: diffusion_pytorch_model.safetensors
+        as: Qwen-Image-InstantX-ControlNet-Union.safetensors
+        type: controlnet
+        x-bytes: 3536027816
+        x-variant:
+          of: qwen-image-instantx-controlnet-union
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_qwen_image_instantx_controlnet
+          tutorials:
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image
+      - install: models/controlnet/
+        source: hf:InstantX/Qwen-Image-ControlNet-Inpainting
+        revision: 5387c47add7b3a9b1d6341b75a251d235408c670
+        file: diffusion_pytorch_model.safetensors
+        as: Qwen-Image-InstantX-ControlNet-Inpainting.safetensors
+        type: controlnet
+        x-bytes: 4234599432
+        x-variant:
+          of: qwen-image-instantx-controlnet-inpainting
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_qwen_image_instantx_inpainting_controlnet
+          tutorials:
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image

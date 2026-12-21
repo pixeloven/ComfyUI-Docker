@@ -1,0 +1,45 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: whisper_large_v3_fp16.safetensors
+    url: https://huggingface.co/Comfy-Org/HuMo_ComfyUI/resolve/14c03e404cf05c4b334805f58942b463aeae9a22/split_files/audio_encoders/whisper_large_v3_fp16.safetensors
+    paths:
+      - path: models/audio_encoders/whisper_large_v3_fp16.safetensors
+    hashes:
+      - hash: a8e94b85976e5864ba3e9525c7e6c83b2a1eca42d4b797a0c7c24d778e40fd95
+        type: SHA256
+    type: audio_encoders
+  - model: humo_17B_fp8_e4m3fn.safetensors
+    url: https://huggingface.co/Comfy-Org/HuMo_ComfyUI/resolve/14c03e404cf05c4b334805f58942b463aeae9a22/split_files/diffusion_models/humo_17B_fp8_e4m3fn.safetensors
+    paths:
+      - path: models/diffusion_models/humo_17B_fp8_e4m3fn.safetensors
+    hashes:
+      - hash: 222ddeac4dea6b78363cb5be78c47660c92963a69386026cd6dc0de4d3094f66
+        type: SHA256
+    type: diffusion_models
+  - model: lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan-Animate-2/resolve/ed158470869ff31fa51cf56012dac33fb00f494b/loras/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors
+    paths:
+      - path: models/loras/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors
+    hashes:
+      - hash: 85c4a61c30e0497aa44b91d93a893b624708461a56fe5485183b28fa07e2dfb3
+        type: SHA256
+    type: loras
+  - model: umt5_xxl_fp8_e4m3fn_scaled.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/617a7633e636506f850e043bc4605f290a466a8e/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors
+    paths:
+      - path: models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors
+    hashes:
+      - hash: c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68
+        type: SHA256
+    type: text_encoders
+  - model: wan_2.1_vae.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/617a7633e636506f850e043bc4605f290a466a8e/split_files/vae/wan_2.1_vae.safetensors
+    paths:
+      - path: models/vae/wan_2.1_vae.safetensors
+    hashes:
+      - hash: 2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b
+        type: SHA256
+    type: vae

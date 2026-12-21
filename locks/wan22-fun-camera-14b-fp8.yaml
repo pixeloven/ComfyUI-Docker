@@ -1,0 +1,53 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: wan2.2_fun_camera_high_noise_14B_fp8_scaled.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/c4f60d30c55a624e35427060fdd217579a6c1d77/split_files/diffusion_models/wan2.2_fun_camera_high_noise_14B_fp8_scaled.safetensors
+    paths:
+      - path: models/diffusion_models/wan2.2_fun_camera_high_noise_14B_fp8_scaled.safetensors
+    hashes:
+      - hash: 89a99cb5ab29e388f2e24fddac48eab4d88ca339d236c7a8d96aabacd0f525ae
+        type: SHA256
+    type: diffusion_models
+  - model: wan2.2_fun_camera_low_noise_14B_fp8_scaled.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/c4f60d30c55a624e35427060fdd217579a6c1d77/split_files/diffusion_models/wan2.2_fun_camera_low_noise_14B_fp8_scaled.safetensors
+    paths:
+      - path: models/diffusion_models/wan2.2_fun_camera_low_noise_14B_fp8_scaled.safetensors
+    hashes:
+      - hash: a2b7b361e3fad907958aa6ad662a3673bad5ffdce14706cffde4baabb98f9020
+        type: SHA256
+    type: diffusion_models
+  - model: wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/c4f60d30c55a624e35427060fdd217579a6c1d77/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors
+    paths:
+      - path: models/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors
+    hashes:
+      - hash: d176c808d6fc461999b68e321efcb7501b20b8c3797523ed0df14f7d1deff11e
+        type: SHA256
+    type: loras
+  - model: wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/c4f60d30c55a624e35427060fdd217579a6c1d77/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors
+    paths:
+      - path: models/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors
+    hashes:
+      - hash: 024f21de095bc8fad9809ded3e9e49a2e170dcf27075da8145ba7d60d8aab7f9
+        type: SHA256
+    type: loras
+  - model: umt5_xxl_fp8_e4m3fn_scaled.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/617a7633e636506f850e043bc4605f290a466a8e/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors
+    paths:
+      - path: models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors
+    hashes:
+      - hash: c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68
+        type: SHA256
+    type: text_encoders
+  - model: wan_2.1_vae.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/617a7633e636506f850e043bc4605f290a466a8e/split_files/vae/wan_2.1_vae.safetensors
+    paths:
+      - path: models/vae/wan_2.1_vae.safetensors
+    hashes:
+      - hash: 2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b
+        type: SHA256
+    type: vae

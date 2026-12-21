@@ -1,0 +1,53 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: wav2vec2-chinese-base_fp16.safetensors
+    url: https://huggingface.co/Kijai/wav2vec2_safetensors/resolve/87847d3bc53702afda44078249e7c33e867827c4/wav2vec2-chinese-base_fp16.safetensors
+    paths:
+      - path: models/audio_encoders/wav2vec2-chinese-base_fp16.safetensors
+    hashes:
+      - hash: 000813e441020f18cff844c969d2d5d4adc2a5ce46b2db1f23950b05d88805b4
+        type: SHA256
+    type: audio_encoders
+  - model: Wan2_1-I2V-14B-480p_fp8_e4m3fn_scaled_KJ.safetensors
+    url: https://huggingface.co/Kijai/WanVideo_comfy_fp8_scaled/resolve/033a4e487f60220b3d6e469599a6aebc46e13cee/I2V/Wan2_1-I2V-14B-480p_fp8_e4m3fn_scaled_KJ.safetensors
+    paths:
+      - path: models/diffusion_models/Wan2_1-I2V-14B-480p_fp8_e4m3fn_scaled_KJ.safetensors
+    hashes:
+      - hash: 2ff922282cd84589702e6e8c26e083d1160bfc2b217dd44e1ae2688441dc495d
+        type: SHA256
+    type: diffusion_models
+  - model: lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan-Animate-2/resolve/ed158470869ff31fa51cf56012dac33fb00f494b/loras/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors
+    paths:
+      - path: models/loras/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors
+    hashes:
+      - hash: 85c4a61c30e0497aa44b91d93a893b624708461a56fe5485183b28fa07e2dfb3
+        type: SHA256
+    type: loras
+  - model: wan2.1_infiniteTalk_multi_fp16.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/123acf1cc74bccbb9bfff8ac1ee72edc08c2341d/split_files/model_patches/wan2.1_infiniteTalk_multi_fp16.safetensors
+    paths:
+      - path: models/model_patches/wan2.1_infiniteTalk_multi_fp16.safetensors
+    hashes:
+      - hash: 4c2486cdfb6ff9a9f27408e98e11e20619136933b20411e0c365b1e84075d195
+        type: SHA256
+    type: model_patches
+  - model: umt5_xxl_fp8_e4m3fn_scaled.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/617a7633e636506f850e043bc4605f290a466a8e/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors
+    paths:
+      - path: models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors
+    hashes:
+      - hash: c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68
+        type: SHA256
+    type: text_encoders
+  - model: Wan2_1_VAE_bf16.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan-Animate-2/resolve/ed158470869ff31fa51cf56012dac33fb00f494b/vae/Wan2_1_VAE_bf16.safetensors
+    paths:
+      - path: models/vae/Wan2_1_VAE_bf16.safetensors
+    hashes:
+      - hash: 1ab9a32cc2c740f6e39d80d367ce5dcc28db8c71b79b28670546b8973e9d75f9
+        type: SHA256
+    type: vae

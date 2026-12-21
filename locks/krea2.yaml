@@ -1,0 +1,61 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: krea2_turbo_fp8_scaled.safetensors
+    url: https://huggingface.co/Comfy-Org/Krea-2/resolve/e5ea8b4dd7f38f348b138eb0fe29f92c0e367e96/diffusion_models/krea2_turbo_fp8_scaled.safetensors
+    paths:
+      - path: models/diffusion_models/krea2_turbo_fp8_scaled.safetensors
+    hashes:
+      - hash: eb4dd8c612cfd10f64f25b057e6e6bbcb5737c94a7372177e456dbf7579502f1
+        type: SHA256
+    type: diffusion_models
+  - model: krea2_turbo_int8_convrot.safetensors
+    url: https://huggingface.co/Comfy-Org/Krea-2/resolve/e5ea8b4dd7f38f348b138eb0fe29f92c0e367e96/diffusion_models/krea2_turbo_int8_convrot.safetensors
+    paths:
+      - path: models/diffusion_models/krea2_turbo_int8_convrot.safetensors
+    hashes:
+      - hash: 8e4eeda70dd5037ab1ba2bef6b417f9f901e26093117cf397f741fc1fdaaf3f1
+        type: SHA256
+    type: diffusion_models
+  - model: krea2_darkbrush.safetensors
+    url: https://huggingface.co/krea/Krea-2-LoRA-darkbrush/resolve/af7645f3502694cfc9fd69b9c2dca113344df33d/darkbrush.safetensors
+    paths:
+      - path: models/loras/krea2_darkbrush.safetensors
+    hashes:
+      - hash: f476ad1c0679bc6b14c815187e78a6ece43248f6d232faeccbfed0c4f37f36de
+        type: SHA256
+    type: loras
+  - model: krea2_style_reference.safetensors
+    url: https://huggingface.co/Comfy-Org/Krea-2/resolve/e5ea8b4dd7f38f348b138eb0fe29f92c0e367e96/loras/krea2_style_reference.safetensors
+    paths:
+      - path: models/loras/krea2_style_reference.safetensors
+    hashes:
+      - hash: f50df5a9e62e4be8aa926a63dd5bb1a64770c4004f763c1208007ae13daa82b8
+        type: SHA256
+    type: loras
+  - model: qwen3vl_4b_fp8_scaled.safetensors
+    url: https://huggingface.co/Comfy-Org/Krea-2/resolve/e5ea8b4dd7f38f348b138eb0fe29f92c0e367e96/text_encoders/qwen3vl_4b_fp8_scaled.safetensors
+    paths:
+      - path: models/text_encoders/qwen3vl_4b_fp8_scaled.safetensors
+    hashes:
+      - hash: 54bd5144df0bbc25dd6ccadfcb826b521445a1b06ae5a42570bdd2974ca87094
+        type: SHA256
+    type: text_encoders
+  - model: qwen_2.5_vl_7b_fp8_scaled.safetensors
+    url: https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/7beb7b647f04469fbe64ba8adc2bb0d7e5e9f73f/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors
+    paths:
+      - path: models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors
+    hashes:
+      - hash: cb5636d852a0ea6a9075ab1bef496c0db7aef13c02350571e388aea959c5c0b4
+        type: SHA256
+    type: text_encoder
+  - model: qwen_image_vae.safetensors
+    url: https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/7beb7b647f04469fbe64ba8adc2bb0d7e5e9f73f/split_files/vae/qwen_image_vae.safetensors
+    paths:
+      - path: models/vae/qwen_image_vae.safetensors
+    hashes:
+      - hash: a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f
+        type: SHA256
+    type: vae

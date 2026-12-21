@@ -1,0 +1,32 @@
+family: anima
+lineage: anima
+summary: |-
+  Qwen3 0.6B text encoder for Anima v1.1 from Circlestone Labs, in the layout ComfyUI's
+  native Anima loader reads. Anima's license is non-commercial; read it before
+  redistributing anything fetched from this catalog.
+groups:
+  - name: anima-qwen3-text-encoder
+    x-license:
+      - id: other
+        name: circlestone-labs-non-commercial-license
+        source: https://huggingface.co/circlestone-labs/Anima
+    files:
+      - install: models/text_encoders/
+        source: hf:circlestone-labs/Anima
+        revision: f973fc41ec7545364ac9776c2440285f43ff2a30
+        file: split_files/text_encoders/qwen_3_06b_base.safetensors
+        type: text_encoders
+        x-bytes: 1192135096
+        x-variant:
+          of: qwen-3-0.6b
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_anima_base_v1
+            - image_anima_lllite_any_control_to_image
+            - image_anima_lllite_depth_control_to_image
+            - image_anima_lllite_image_inpainting
+            - image_anima_preview
+          tutorials:
+            - https://docs.comfy.org/tutorials/image/anima/anima

@@ -1,0 +1,37 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: clip_vision_h.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/617a7633e636506f850e043bc4605f290a466a8e/split_files/clip_vision/clip_vision_h.safetensors
+    paths:
+      - path: models/clip_vision/clip_vision_h.safetensors
+    hashes:
+      - hash: 64a7ef761bfccbadbaa3da77366aac4185a6c58fa5de5f589b42a65bcc21f161
+        type: SHA256
+    type: clip_vision
+  - model: wan2.1_fun_camera_v1.1_1.3B_bf16.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/617a7633e636506f850e043bc4605f290a466a8e/split_files/diffusion_models/wan2.1_fun_camera_v1.1_1.3B_bf16.safetensors
+    paths:
+      - path: models/diffusion_models/wan2.1_fun_camera_v1.1_1.3B_bf16.safetensors
+    hashes:
+      - hash: 1a648f6fbb543dd6ac9f2f9af1ca4bc1bbe460482ee4d7984d50565699e97398
+        type: SHA256
+    type: diffusion_models
+  - model: umt5_xxl_fp8_e4m3fn_scaled.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/617a7633e636506f850e043bc4605f290a466a8e/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors
+    paths:
+      - path: models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors
+    hashes:
+      - hash: c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68
+        type: SHA256
+    type: text_encoders
+  - model: wan_2.1_vae.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/617a7633e636506f850e043bc4605f290a466a8e/split_files/vae/wan_2.1_vae.safetensors
+    paths:
+      - path: models/vae/wan_2.1_vae.safetensors
+    hashes:
+      - hash: 2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b
+        type: SHA256
+    type: vae

@@ -1,0 +1,13 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: qwen3.5_9b_qwen_image_2.1_pe_i2i.int8_convrot.safetensors
+    url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/cb504a4090723e43f17ad01cec0359490e2de613/text_encoders/qwen3.5_9b_qwen_image_2.1_pe_i2i.int8_convrot.safetensors
+    paths:
+      - path: models/text_encoders/qwen3.5_9b_qwen_image_2.1_pe_i2i.int8_convrot.safetensors
+    hashes:
+      - hash: 32707d01b427e488af252b95c551989aad59f9fec611a694f5db6bde7f0f1f6c
+        type: SHA256
+    type: text_encoders

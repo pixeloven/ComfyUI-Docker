@@ -1,0 +1,13 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: film_net_fp16.safetensors
+    url: https://huggingface.co/Comfy-Org/frame_interpolation/resolve/219da3c9d8c357ceaf457fc1d5932c6e861b8dee/frame_interpolation/film_net_fp16.safetensors
+    paths:
+      - path: models/frame_interpolation/film_net_fp16.safetensors
+    hashes:
+      - hash: f226e51375dc839d4b40e5c3d63da560dd1ea1c962364ec78f5adf2d05db05c0
+        type: SHA256
+    type: frame_interpolation

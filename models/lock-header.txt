@@ -1,0 +1,6 @@
+custom_nodes:
+  comfyui: 8f40b43e0204d5b9780f3e9618e140e929e80594
+  git_custom_nodes:
+    https://github.com/kijai/ComfyUI-KJNodes:
+      disabled: false
+      hash: a40cf52c4779454451c4480c95947045e3f31c94

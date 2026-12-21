@@ -1,0 +1,65 @@
+family: anima
+lineage: lllite
+summary: |-
+  Kohya's ControlNet-LLLite v2 adapters for Anima, repackaged by Comfy-Org for
+  ComfyUI's model patch loader: an any-control adapter and an inpainting adapter, plus
+  the Anima base v1.0 diffusion model the adapters were trained on. They are adapters,
+  not standalone diffusion models. Native loader support does not mean they steer the
+  v1.1 checkpoints as they steer v1.0.
+groups:
+  - name: anima-lllite-v2-patches
+    x-license:
+      - id: other
+        name: circlestone-labs-non-commercial-license
+        source: https://huggingface.co/Comfy-Org/Anima-LLLite
+    files:
+      - install: models/model_patches/
+        source: hf:Comfy-Org/Anima-LLLite
+        revision: 57973aa5c824df58d9f8217b031f96a148f9b349
+        file: model_patches/anima-lllite-any-test-like-v2.safetensors
+        type: model_patches
+        x-bytes: 16403008
+        x-variant:
+          of: anima-lllite-any-control-v2
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_anima_lllite_any_control_to_image
+      - install: models/model_patches/
+        source: hf:Comfy-Org/Anima-LLLite
+        revision: 57973aa5c824df58d9f8217b031f96a148f9b349
+        file: model_patches/anima-lllite-inpainting-v2.safetensors
+        type: model_patches
+        x-bytes: 65772872
+        x-variant:
+          of: anima-lllite-inpainting-v2
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_anima_lllite_image_inpainting
+  - name: anima-base-v10-diffusion
+    x-license:
+      - id: other
+        name: circlestone-labs-non-commercial-license
+        source: https://huggingface.co/circlestone-labs/Anima
+    files:
+      - install: models/diffusion_models/
+        source: hf:circlestone-labs/Anima
+        revision: f973fc41ec7545364ac9776c2440285f43ff2a30
+        file: split_files/diffusion_models/anima-base-v1.0.safetensors
+        type: diffusion_models
+        x-bytes: 4182218328
+        x-variant:
+          of: anima-base-v1.0
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_anima_base_v1
+            - image_anima_lllite_any_control_to_image
+            - image_anima_lllite_depth_control_to_image
+            - image_anima_lllite_image_inpainting
+          tutorials:
+            - https://docs.comfy.org/tutorials/image/anima/anima

@@ -1,0 +1,205 @@
+family: starter
+lineage: default
+summary: |-
+  The default set the ComfyUI images fetch: a 9.5 MB preview profile for quick checks,
+  Qwen-Image text-to-image (fp8), its text encoder and VAE as groups other Qwen
+  profiles reuse, an optional 4-step
+  Lightning LoRA, and the Real-ESRGAN x4 upscaler. The four starter profiles are
+  preview, image, image-fast and everything. A file that is also a tutorial-native
+  reference is defined here once, with its x-origin, and nowhere else.
+groups:
+  - name: qwen-image
+    description: Qwen-Image 20B text-to-image checkpoint, fp8 (the 2512 release).
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Qwen-Image_ComfyUI
+        revision: 7beb7b647f04469fbe64ba8adc2bb0d7e5e9f73f
+        file: split_files/diffusion_models/qwen_image_2512_fp8_e4m3fn.safetensors
+        type: diffusion_model
+        x-bytes: 20430679144
+        x-variant:
+          of: qwen-image-2512
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_qwen_Image_2512
+            - image_qwen_Image_2512_controlnet
+            - image_qwen_image_2512_with_2steps_lora
+            - template_qwen_Image_2512_360_lora
+          tutorials:
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image-2512
+  - name: qwen-image-text-encoder
+    description: The Qwen2.5-VL text encoder Qwen-Image models share.
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI
+    files:
+      - install: models/text_encoders/
+        source: hf:Comfy-Org/Qwen-Image_ComfyUI
+        revision: 7beb7b647f04469fbe64ba8adc2bb0d7e5e9f73f
+        file: split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors
+        type: text_encoder
+        x-bytes: 9384670680
+        x-variant:
+          of: qwen-2.5-vl-7b
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image-qwen_image_edit_2511_lora_inflation
+            - image_firered_image_edit1_1
+            - image_kandinsky5_t2i
+            - image_longcat_image_edit
+            - image_longcat_text_to_image
+            - image_qwen_Image_2512
+            - image_qwen_Image_2512_controlnet
+            - image_qwen_image
+            - image_qwen_image_2512_with_2steps_lora
+            - image_qwen_image_controlnet_patch
+            - image_qwen_image_edit
+            - image_qwen_image_edit_2509
+            - image_qwen_image_edit_2509_relight
+            - image_qwen_image_edit_2511
+            - image_qwen_image_edit_2511_int8
+            - image_qwen_image_instantx_controlnet
+            - image_qwen_image_instantx_inpainting_controlnet
+            - image_qwen_image_layered
+            - image_qwen_image_layered_control
+            - image_qwen_image_union_control_lora
+            - template_qwen_Image_2512_360_lora
+            - template_qwen_image_edit_2511_systms_action
+            - template_qwen_image_illustration_lora
+            - template_sugar_coated_gummy_style_qwen
+            - templates-1_click_multiple_character_angles-v1.0
+            - templates-1_click_multiple_scene_angles-v1.0
+            - templates-all_in_one-image_edit_models
+            - templates-image_to_real
+            - templates-portrait_light_migration
+            - templates_rob_portrait_light_migration.app
+            - video_hunyuan_video_1.5_720p_i2v
+            - video_hunyuan_video_1.5_720p_t2v
+            - video_kandinsky5_i2v
+            - video_kandinsky5_t2v
+          tutorials:
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image-2512
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit-2511
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image-layered
+  - name: qwen-image-vae
+    description: The VAE Qwen-Image models share.
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI
+    files:
+      - install: models/vae/
+        source: hf:Comfy-Org/Qwen-Image_ComfyUI
+        revision: 7beb7b647f04469fbe64ba8adc2bb0d7e5e9f73f
+        file: split_files/vae/qwen_image_vae.safetensors
+        type: vae
+        x-bytes: 253806246
+        x-variant:
+          of: qwen-image-vae
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image-qwen_image_edit_2511_lora_inflation
+            - image_anima_base_v1
+            - image_anima_lllite_any_control_to_image
+            - image_anima_lllite_depth_control_to_image
+            - image_anima_lllite_image_inpainting
+            - image_anima_preview
+            - image_firered_image_edit1_1
+            - image_krea2_turbo_int8_image_style_reference
+            - image_krea2_turbo_t2i
+            - image_krea2_turbo_t2i_int8
+            - image_qwen_Image_2512
+            - image_qwen_Image_2512_controlnet
+            - image_qwen_image
+            - image_qwen_image_2512_with_2steps_lora
+            - image_qwen_image_controlnet_patch
+            - image_qwen_image_edit
+            - image_qwen_image_edit_2509
+            - image_qwen_image_edit_2509_relight
+            - image_qwen_image_edit_2511
+            - image_qwen_image_edit_2511_int8
+            - image_qwen_image_instantx_controlnet
+            - image_qwen_image_instantx_inpainting_controlnet
+            - image_qwen_image_union_control_lora
+            - template_qwen_Image_2512_360_lora
+            - template_qwen_image_edit_2511_systms_action
+            - template_qwen_image_illustration_lora
+            - template_sugar_coated_gummy_style_qwen
+            - templates-1_click_multiple_character_angles-v1.0
+            - templates-1_click_multiple_scene_angles-v1.0
+            - templates-all_in_one-image_edit_models
+            - templates-image_to_real
+            - templates-portrait_light_migration
+            - templates_rob_portrait_light_migration.app
+          tutorials:
+            - https://docs.comfy.org/tutorials/image/anima/anima
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image-2512
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit-2511
+  - name: qwen-image-lightning
+    description: Step-distilled LoRA rendering Qwen-Image in 4 steps. Optional.
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/lightx2v/Qwen-Image-Lightning
+    files:
+      - install: models/loras/
+        source: hf:lightx2v/Qwen-Image-Lightning
+        revision: e74da8d4e71a54b341de86aa9f8d2509165aa513
+        file: Qwen-Image-Lightning-4steps-V1.0.safetensors
+        type: lora
+        x-bytes: 1698951104
+        x-variant:
+          of: qwen-image-lightning-4steps-v1.0
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_qwen_Image_2512_controlnet
+            - image_qwen_image_instantx_controlnet
+            - image_qwen_image_union_control_lora
+          tutorials:
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image-2512
+  - name: real-esrgan
+    description: Upscalers published as GitHub release assets. GitHub only computes a digest for newer
+      uploads, and these date from 2021 -- so the hash is stated here and resolve.sh uses it rather than
+      downloading 67 MB to discover it. Omit `sha256` and it will download and hash instead.
+    x-license:
+      - id: BSD-3-Clause
+        source: https://github.com/xinntao/Real-ESRGAN
+    files:
+      - source: gh:xinntao/Real-ESRGAN@v0.1.0
+        file: RealESRGAN_x4plus.pth
+        install: models/upscale_models/
+        type: upscale_model
+        sha256: 4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1
+  - name: preview-decoders
+    description: 'TAESD: the tiny autoencoders ComfyUI uses to render live previews during sampling. 4.7
+      MB each, useful with every model line, and the smallest real thing this repository can demonstrate
+      a verified fetch with -- which is why the `preview` profile is what the compose examples and the
+      end-to-end CI job use.'
+    x-license:
+      - id: mit
+        source: https://huggingface.co/madebyollin/taesd
+      - id: mit
+        source: https://huggingface.co/madebyollin/taesdxl
+    files:
+      - source: hf:madebyollin/taesd
+        file: taesd_decoder.safetensors
+        install: models/vae_approx/
+        type: vae_approx
+      - source: hf:madebyollin/taesdxl
+        file: taesdxl_decoder.safetensors
+        install: models/vae_approx/
+        type: vae_approx

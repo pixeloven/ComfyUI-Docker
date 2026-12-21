@@ -1,0 +1,37 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: anima-base-v1.0.safetensors
+    url: https://huggingface.co/circlestone-labs/Anima/resolve/f973fc41ec7545364ac9776c2440285f43ff2a30/split_files/diffusion_models/anima-base-v1.0.safetensors
+    paths:
+      - path: models/diffusion_models/anima-base-v1.0.safetensors
+    hashes:
+      - hash: bd43b7cffe1ed1153d9c41e7beb2f18cb1273eafbaa3af3edd6a173dc90a006e
+        type: SHA256
+    type: diffusion_models
+  - model: qwen_2.5_vl_7b_fp8_scaled.safetensors
+    url: https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/7beb7b647f04469fbe64ba8adc2bb0d7e5e9f73f/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors
+    paths:
+      - path: models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors
+    hashes:
+      - hash: cb5636d852a0ea6a9075ab1bef496c0db7aef13c02350571e388aea959c5c0b4
+        type: SHA256
+    type: text_encoder
+  - model: qwen_3_06b_base.safetensors
+    url: https://huggingface.co/circlestone-labs/Anima/resolve/f973fc41ec7545364ac9776c2440285f43ff2a30/split_files/text_encoders/qwen_3_06b_base.safetensors
+    paths:
+      - path: models/text_encoders/qwen_3_06b_base.safetensors
+    hashes:
+      - hash: cd2a512003e2f9f3cd3c32a9c3573f820bb28c940f73c57b1ddaa983d9223eba
+        type: SHA256
+    type: text_encoders
+  - model: qwen_image_vae.safetensors
+    url: https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/7beb7b647f04469fbe64ba8adc2bb0d7e5e9f73f/split_files/vae/qwen_image_vae.safetensors
+    paths:
+      - path: models/vae/qwen_image_vae.safetensors
+    hashes:
+      - hash: a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f
+        type: SHA256
+    type: vae

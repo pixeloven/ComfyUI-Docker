@@ -1,0 +1,24 @@
+family: utility
+lineage: moge
+summary: |-
+  MoGe 3 geometry estimation (ViT-G, fp16) for camera and geometry estimation. MoGe
+  packages are different models, not precision variants of one another.
+groups:
+  - name: utility-moge-alternative-models
+    x-license:
+      - id: mit
+        source: https://huggingface.co/Comfy-Org/MoGe
+    files:
+      - install: models/geometry_estimation/
+        source: hf:Comfy-Org/MoGe
+        revision: 1484985258ba7ef45c314144fcf0e90924ffbf44
+        file: geometry_estimation/moge_3_vitg_fp16.safetensors
+        type: geometry_estimation
+        x-bytes: 2501605198
+        x-variant:
+          of: moge-3-vitg
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - utility_moge3_geometry_estimation

@@ -69,7 +69,9 @@ registry is what they check against.
   the `comfyctl` image's `ENTRYPOINT` in `dockerfile.comfy.ctl` (`comfyctl`: Jobs
   and Compose append `fetch fetch /lock.yaml /app --apply` to it; it replaced the
   `fetch` image, whose entrypoint was `comfyctl fetch fetch`, in 6.0.0), the
-  catalog it carries at `/catalog/` (removing or renaming a profile lock, or a model
+  catalog it carries at `/catalog/` and its publish gate, `tests/catalog/` (widening
+  what the gate allows, such as a new host or a kind other than `native`, is an
+  owner decision: the catalog is public; removing or renaming a profile lock, or a model
   from one, is major: `VERSIONING.md` → *The model catalog*), its labels
   (`org.opencontainers.image.source`, `.description` and `.licenses`, and no
   `.version`, because no ComfyUI is inside; *The `comfyctl` Image*), the

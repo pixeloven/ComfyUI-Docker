@@ -1,0 +1,21 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: anima-lllite-any-test-like-v2.safetensors
+    url: https://huggingface.co/Comfy-Org/Anima-LLLite/resolve/57973aa5c824df58d9f8217b031f96a148f9b349/model_patches/anima-lllite-any-test-like-v2.safetensors
+    paths:
+      - path: models/model_patches/anima-lllite-any-test-like-v2.safetensors
+    hashes:
+      - hash: 8863424f04a2445815a827b22cbda557a085d2752e05fab54a2b303821a9e3b2
+        type: SHA256
+    type: model_patches
+  - model: anima-lllite-inpainting-v2.safetensors
+    url: https://huggingface.co/Comfy-Org/Anima-LLLite/resolve/57973aa5c824df58d9f8217b031f96a148f9b349/model_patches/anima-lllite-inpainting-v2.safetensors
+    paths:
+      - path: models/model_patches/anima-lllite-inpainting-v2.safetensors
+    hashes:
+      - hash: 5242e677d2be34ee70ca7c97c3b14ff5ee49838c03fc1e60ac4852a180db6ef5
+        type: SHA256
+    type: model_patches

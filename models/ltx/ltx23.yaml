@@ -1,0 +1,173 @@
+family: ltx
+lineage: ltx23
+summary: |-
+  LTX-2.3 from Lightricks for synchronized audio and video: the dev and distilled fp8
+  checkpoints (which bundle the video and audio VAEs and the vocoder), a distilled LoRA,
+  a Gemma adapter, the Union control LoRA and the x2 spatial upscaler, with the fp4 Gemma 3
+  text encoder. Checkpoints load through the checkpoint loader, not diffusion_models.
+groups:
+  - name: ltx23-dev-checkpoint
+    x-license:
+      - id: other
+        name: ltx-2-community-license-agreement
+        source: https://huggingface.co/Lightricks/LTX-2.3-fp8
+    files:
+      - install: models/checkpoints/
+        source: hf:Lightricks/LTX-2.3-fp8
+        revision: 1d756cd27fa11c0896c4dfee093cd1bf36c7f7a1
+        file: ltx-2.3-22b-dev-fp8.safetensors
+        type: checkpoints
+        x-bytes: 29145431166
+        x-variant:
+          of: ltx-2.3-22b-dev
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - template_image_speech_to_video
+            - video_ltx2_3_i2v
+            - video_ltx2_3_ia2v
+            - video_ltx2_3_id_lora
+            - video_ltx2_3_t2v
+  - name: ltx23-distill-1-1-lora
+    x-license:
+      - id: other
+        name: ltx-2-community-license
+        source: https://huggingface.co/Comfy-Org/ltx-2.3
+    files:
+      - install: models/loras/
+        source: hf:Comfy-Org/ltx-2.3
+        revision: f20f3a54378001e5e6d642acc84719cc78addf4b
+        file: split_files/loras/ltx_2.3_22b_distilled_1.1_lora_dynamic_fro09_avg_rank_111_bf16.safetensors
+        type: loras
+        x-bytes: 2741024390
+        x-variant:
+          of: ltx-2.3-distill-1.1-lora
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_ltx2_3_i2v
+            - video_ltx2_3_ia2v
+            - video_ltx2_3_id_lora
+            - video_ltx2_3_t2v
+  - name: ltx23-gemma-adapter
+    x-license:
+      - id: other
+        name: ltx-2-community-license-agreement
+        source: https://huggingface.co/Comfy-Org/ltx-2
+    files:
+      - install: models/loras/
+        source: hf:Comfy-Org/ltx-2
+        revision: ccde4ba417d7900669fd56dd292a883cee11ff37
+        file: split_files/loras/gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors
+        type: loras
+        x-bytes: 628203616
+        x-variant:
+          of: gemma-3-12b-it-abliterated-lora
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - template_ltx2_3_ic_lora_ingredients
+            - video_ltx2_3_i2v
+            - video_ltx2_3_ia2v
+            - video_ltx2_3_ic_lora
+            - video_ltx2_3_t2v
+  - name: ltx23-union-lora
+    x-license:
+      - id: other
+        name: ltx-2-community-license
+        source: https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Union-Control
+    files:
+      - install: models/loras/
+        source: hf:Lightricks/LTX-2.3-22b-IC-LoRA-Union-Control
+        revision: b4d1c4d8c9e544e9bbbd6811bb4363708b6093ff
+        file: ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors
+        type: loras
+        x-bytes: 654465352
+        x-variant:
+          of: ltx-2.3-union-control
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_ltx2_3_ic_lora
+  - name: ltx23-diffusion
+    x-license:
+      - id: other
+        name: ltx-2-community-license-agreement
+        source: https://huggingface.co/Lightricks/LTX-2.3-fp8
+    files:
+      - install: models/checkpoints/
+        source: hf:Lightricks/LTX-2.3-fp8
+        revision: 1d756cd27fa11c0896c4dfee093cd1bf36c7f7a1
+        file: ltx-2.3-22b-distilled-fp8.safetensors
+        type: checkpoints
+        x-bytes: 29531884062
+        x-variant:
+          of: ltx-2.3-22b-distilled
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - template_ltx2_3_ic_lora_ingredients
+            - template_ltx2_3_style_transition
+            - video_ltx2_3_flf2v
+            - video_ltx2_3_ic_lora
+  - name: ltx23-text-encoders
+    x-license:
+      - id: other
+        name: ltx-2-community-license-agreement
+        source: https://huggingface.co/Comfy-Org/ltx-2
+    files:
+      - install: models/text_encoders/
+        source: hf:Comfy-Org/ltx-2
+        revision: 101c239b4b64dd1b45d645365339c56e0e7df4c3
+        file: split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors
+        type: text_encoders
+        x-bytes: 9447702218
+        x-variant:
+          of: gemma-3-12b-it
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - template_image_speech_to_video
+            - template_ltx2_3_ic_lora_ingredients
+            - template_ltx2_3_style_transition
+            - video_ltx2_3_flf2v
+            - video_ltx2_3_i2v
+            - video_ltx2_3_ia2v
+            - video_ltx2_3_ic_lora
+            - video_ltx2_3_id_lora
+            - video_ltx2_3_t2v
+            - video_ltx2_canny_to_video
+            - video_ltx2_depth_to_video
+            - video_ltx2_i2v
+            - video_ltx2_i2v_distilled
+            - video_ltx2_t2v
+            - video_ltx2_t2v_distilled
+  - name: ltx23-upscalers
+    x-license:
+      - id: other
+        name: ltx-2-community-license-agreement
+        source: https://huggingface.co/Lightricks/LTX-2.3
+    files:
+      - install: models/latent_upscale_models/
+        source: hf:Lightricks/LTX-2.3
+        revision: 5948be4ced3a4493d1f836df64378ff136ddb770
+        file: ltx-2.3-spatial-upscaler-x2-1.1.safetensors
+        type: latent_upscale_models
+        x-bytes: 995743560
+        x-variant:
+          of: ltx-2.3-spatial-upscaler-x2-1.1
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - template_image_speech_to_video
+            - video_ltx2_3_i2v
+            - video_ltx2_3_ia2v
+            - video_ltx2_3_id_lora
+            - video_ltx2_3_t2v

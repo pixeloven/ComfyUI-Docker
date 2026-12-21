@@ -1,0 +1,70 @@
+# The default set as published at 6.2.0: what each starter profile downloads, in order.
+# Moving a file between groups is fine; changing this is a major version (VERSIONING.md).
+preview:
+- model: taesd_decoder.safetensors
+  sha256: f0fb51dd10d41c26612c070fa0b52ea0215a5ff90792134b4971109dd713c019
+  path: models/vae_approx/taesd_decoder.safetensors
+  type: vae_approx
+- model: taesdxl_decoder.safetensors
+  sha256: f6013131e7eb412ef20113f1acc2ea7d3e47e53196ca0530fa65d9b61d814b61
+  path: models/vae_approx/taesdxl_decoder.safetensors
+  type: vae_approx
+image:
+- model: qwen_image_2512_fp8_e4m3fn.safetensors
+  sha256: 5dc80554d5d83390046a2f4a94ece06afb7700bf7b0aaf8bde9769793875876b
+  path: models/diffusion_models/qwen_image_2512_fp8_e4m3fn.safetensors
+  type: diffusion_model
+- model: qwen_2.5_vl_7b_fp8_scaled.safetensors
+  sha256: cb5636d852a0ea6a9075ab1bef496c0db7aef13c02350571e388aea959c5c0b4
+  path: models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors
+  type: text_encoder
+- model: RealESRGAN_x4plus.pth
+  sha256: 4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1
+  path: models/upscale_models/RealESRGAN_x4plus.pth
+  type: upscale_model
+- model: qwen_image_vae.safetensors
+  sha256: a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f
+  path: models/vae/qwen_image_vae.safetensors
+  type: vae
+image-fast:
+- model: qwen_image_2512_fp8_e4m3fn.safetensors
+  sha256: 5dc80554d5d83390046a2f4a94ece06afb7700bf7b0aaf8bde9769793875876b
+  path: models/diffusion_models/qwen_image_2512_fp8_e4m3fn.safetensors
+  type: diffusion_model
+- model: Qwen-Image-Lightning-4steps-V1.0.safetensors
+  sha256: 9526e90d71c4290392feeccf3c2172cb77ab3a489f1faeb956637f97acb4c8b1
+  path: models/loras/Qwen-Image-Lightning-4steps-V1.0.safetensors
+  type: lora
+- model: qwen_2.5_vl_7b_fp8_scaled.safetensors
+  sha256: cb5636d852a0ea6a9075ab1bef496c0db7aef13c02350571e388aea959c5c0b4
+  path: models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors
+  type: text_encoder
+- model: RealESRGAN_x4plus.pth
+  sha256: 4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1
+  path: models/upscale_models/RealESRGAN_x4plus.pth
+  type: upscale_model
+- model: qwen_image_vae.safetensors
+  sha256: a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f
+  path: models/vae/qwen_image_vae.safetensors
+  type: vae
+everything:
+- model: qwen_image_2512_fp8_e4m3fn.safetensors
+  sha256: 5dc80554d5d83390046a2f4a94ece06afb7700bf7b0aaf8bde9769793875876b
+  path: models/diffusion_models/qwen_image_2512_fp8_e4m3fn.safetensors
+  type: diffusion_model
+- model: Qwen-Image-Lightning-4steps-V1.0.safetensors
+  sha256: 9526e90d71c4290392feeccf3c2172cb77ab3a489f1faeb956637f97acb4c8b1
+  path: models/loras/Qwen-Image-Lightning-4steps-V1.0.safetensors
+  type: lora
+- model: qwen_2.5_vl_7b_fp8_scaled.safetensors
+  sha256: cb5636d852a0ea6a9075ab1bef496c0db7aef13c02350571e388aea959c5c0b4
+  path: models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors
+  type: text_encoder
+- model: RealESRGAN_x4plus.pth
+  sha256: 4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1
+  path: models/upscale_models/RealESRGAN_x4plus.pth
+  type: upscale_model
+- model: qwen_image_vae.safetensors
+  sha256: a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f
+  path: models/vae/qwen_image_vae.safetensors
+  type: vae

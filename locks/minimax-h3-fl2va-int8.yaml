@@ -1,0 +1,45 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: minimax_h3_fl2va_pruned_int8_convrot.safetensors
+    url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/a98869194787969724c7425d95d0ed73ce9202af/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors
+    paths:
+      - path: models/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors
+    hashes:
+      - hash: e889202c41dafb67b10d67b97f0d8541508036a6090af23425a5c2615d03c47a
+        type: SHA256
+    type: diffusion_models
+  - model: minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors
+    url: https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/3ec17a324ced54151364f24f8b5fb6bf7e26414f/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors
+    paths:
+      - path: models/loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors
+    hashes:
+      - hash: 2339acdf19bfe123f46b971ea35d367a84adb85de43627e1eceafa5a5b2b111e
+        type: SHA256
+    type: loras
+  - model: qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors
+    url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/a98869194787969724c7425d95d0ed73ce9202af/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors
+    paths:
+      - path: models/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors
+    hashes:
+      - hash: 35a88d51044231fe332301d7a62aa81e3f2cba62febeb446e2c1e3e0ef76f2c6
+        type: SHA256
+    type: text_encoders
+  - model: minimax_h3_audio_vae_fp32.safetensors
+    url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/a98869194787969724c7425d95d0ed73ce9202af/vae/minimax_h3_audio_vae_fp32.safetensors
+    paths:
+      - path: models/vae/minimax_h3_audio_vae_fp32.safetensors
+    hashes:
+      - hash: 8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48
+        type: SHA256
+    type: vae
+  - model: minimax_h3_video_vae_int8_convrot.safetensors
+    url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/e5eb578a89295337b8ff433a035929ce0279e0b6/vae/minimax_h3_video_vae_int8_convrot.safetensors
+    paths:
+      - path: models/vae/minimax_h3_video_vae_int8_convrot.safetensors
+    hashes:
+      - hash: 52a2c8c73583c86e4f41cdcce3a6ad0ea562987bc0bf3d60a0cef5f5c8e60c0e
+        type: SHA256
+    type: vae

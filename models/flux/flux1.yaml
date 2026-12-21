@@ -1,0 +1,287 @@
+family: flux
+lineage: flux1
+summary: |-
+  FLUX.1 [dev] and the tools Comfy's tutorials build on it: the split text encoders and
+  VAE, an all-in-one fp8 checkpoint, Kontext editing, Fill inpainting, the USO adapters
+  and the Depth LoRA. The all-in-one checkpoint bundles its encoders and VAE; Kontext
+  and Fill are bare diffusion models and need the split encoders and VAE beside them.
+groups:
+  - name: flux1-shared
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/comfyanonymous/flux_text_encoders
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Lumina_Image_2.0_Repackaged
+    files:
+      - install: models/text_encoders/
+        source: hf:comfyanonymous/flux_text_encoders
+        revision: 6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5
+        file: clip_l.safetensors
+        type: text_encoders
+        x-bytes: 246144152
+        x-variant:
+          of: clip-l
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - flux1_krea_dev
+            - flux_canny_model_example
+            - flux_depth_lora_example
+            - flux_dev_checkpoint_example
+            - flux_dev_full_text_to_image
+            - flux_fill_inpaint_example
+            - flux_fill_outpaint_example
+            - flux_kontext_dev_basic
+            - flux_redux_model_example
+            - flux_schnell_full_text_to_image
+            - hunyuan_video_text_to_video
+            - image_flux.1_fill_dev_OneReward
+            - image_kandinsky5_t2i
+            - video_kandinsky5_i2v
+            - video_kandinsky5_t2v
+          tutorials:
+            - https://comfyanonymous.github.io/ComfyUI_examples/hunyuan_video/
+            - https://docs.comfy.org/tutorials/flux/flux-1-controlnet
+            - https://docs.comfy.org/tutorials/flux/flux-1-fill-dev
+            - https://docs.comfy.org/tutorials/flux/flux-1-kontext-dev
+            - https://docs.comfy.org/tutorials/flux/flux-1-text-to-image
+            - https://docs.comfy.org/tutorials/flux/flux1-krea-dev
+      - install: models/vae/
+        source: hf:Comfy-Org/Lumina_Image_2.0_Repackaged
+        revision: 5b072540ef86570fecb8249c505f23d5bdeb88cd
+        file: split_files/vae/ae.safetensors
+        type: vae
+        x-bytes: 335304388
+        x-variant:
+          of: ae
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - basic_switch_node
+            - flux1_krea_dev
+            - flux_canny_model_example
+            - flux_depth_lora_example
+            - flux_dev_checkpoint_example
+            - flux_dev_full_text_to_image
+            - flux_fill_inpaint_example
+            - flux_fill_outpaint_example
+            - flux_kontext_dev_basic
+            - flux_redux_model_example
+            - flux_schnell_full_text_to_image
+            - hidream_e1_1
+            - hidream_e1_full
+            - hidream_i1_dev
+            - hidream_i1_fast
+            - hidream_i1_full
+            - image_boogu_image_0_1_edit
+            - image_boogu_image_0_1_edit_int8
+            - image_boogu_image_0_1_turbo_t2i
+            - image_chroma_text_to_image
+            - image_flux.1_fill_dev_OneReward
+            - image_kandinsky5_t2i
+            - image_longcat_image_edit
+            - image_longcat_text_to_image
+            - image_newbieimage_exp0_1-t2i
+            - image_omnigen2_image_edit
+            - image_omnigen2_t2i
+            - image_ovis_text_to_image
+            - image_z_image
+            - image_z_image_int8
+            - image_z_image_turbo
+            - image_z_image_turbo_fun_union_controlnet
+            - image_z_image_turbo_int8
+            - template_rob_realistic_2k_images_quick_variations
+            - templates_ohneis_i2v
+            - templates_rob_realistic_2k_images_quick_variations.app
+            - utility_pid_latent_upscale_dit
+            - utility_z_image_turbo_2k_upscaler.app
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-1-controlnet
+            - https://docs.comfy.org/tutorials/flux/flux-1-fill-dev
+            - https://docs.comfy.org/tutorials/flux/flux-1-kontext-dev
+            - https://docs.comfy.org/tutorials/flux/flux-1-text-to-image
+            - https://docs.comfy.org/tutorials/flux/flux1-krea-dev
+            - https://docs.comfy.org/tutorials/image/hidream/hidream-e1
+            - https://docs.comfy.org/tutorials/image/hidream/hidream-i1
+            - https://docs.comfy.org/tutorials/image/newbie-image/newbie-image-exp-0-1
+            - https://docs.comfy.org/tutorials/image/omnigen/omnigen2
+            - https://docs.comfy.org/tutorials/image/ovis/ovis-image
+            - https://docs.comfy.org/tutorials/image/z-image/z-image
+            - https://docs.comfy.org/tutorials/image/z-image/z-image-turbo
+            - https://docs.comfy.org/tutorials/utility/image-upscale
+  - name: shared-t5xxl-fp8-text-encoder
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/comfyanonymous/flux_text_encoders
+    files:
+      - install: models/text_encoders/
+        source: hf:comfyanonymous/flux_text_encoders
+        revision: 6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5
+        file: t5xxl_fp8_e4m3fn_scaled.safetensors
+        type: text_encoders
+        x-bytes: 5157348688
+        x-variant:
+          of: t5xxl
+          precision: fp8
+        x-origin:
+          kind: native
+          templates:
+            - flux_kontext_dev_basic
+            - hidream_e1_1
+            - hidream_e1_full
+            - hidream_i1_dev
+            - hidream_i1_fast
+            - hidream_i1_full
+            - image_chroma1_radiance_text_to_image
+            - image_chroma_text_to_image
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-1-kontext-dev
+            - https://docs.comfy.org/tutorials/image/hidream/hidream-e1
+            - https://docs.comfy.org/tutorials/image/hidream/hidream-i1
+  - name: flux1-checkpoints
+    x-license:
+      - id: other
+        name: flux-1-dev-non-commercial-license
+        source: https://huggingface.co/Comfy-Org/flux1-dev
+    files:
+      - install: models/checkpoints/
+        source: hf:Comfy-Org/flux1-dev
+        revision: 40a8a3d745c7d7adb077cb19879a975aa19c847b
+        file: flux1-dev-fp8.safetensors
+        type: checkpoints
+        x-bytes: 17246524772
+        x-variant:
+          of: flux1-dev
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - flux1_dev_uso_reference_image_gen
+            - flux_depth_lora_example
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-1-controlnet
+            - https://docs.comfy.org/tutorials/flux/flux-1-uso
+  - name: flux1-kontext-model
+    x-license:
+      - id: other
+        name: flux-1-dev-non-commercial-license
+        source: https://huggingface.co/Comfy-Org/flux1-kontext-dev_ComfyUI
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/flux1-kontext-dev_ComfyUI
+        revision: 6799032a16e9c37154e5474d4a308e378e3359a8
+        file: split_files/diffusion_models/flux1-dev-kontext_fp8_scaled.safetensors
+        type: diffusion_models
+        x-bytes: 11904640136
+        x-variant:
+          of: flux1-dev-kontext
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - flux_kontext_dev_basic
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-1-kontext-dev
+  - name: flux1-fill-model
+    x-license:
+      - id: other
+        name: flux-1-dev-non-commercial-license
+        source: https://huggingface.co/black-forest-labs/FLUX.1-Fill-dev
+    files:
+      - install: models/diffusion_models/
+        source: hf:black-forest-labs/FLUX.1-Fill-dev
+        revision: 358293da0354175698b67ec8299acf928313a78a
+        file: flux1-fill-dev.safetensors
+        type: diffusion_models
+        x-bytes: 23804922408
+        x-variant:
+          of: flux1-fill-dev
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - flux_fill_inpaint_example
+            - flux_fill_outpaint_example
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-1-fill-dev
+  - name: flux1-uso
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/sigclip_vision_384
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/USO_1.0_Repackaged
+    files:
+      - install: models/clip_vision/
+        source: hf:Comfy-Org/sigclip_vision_384
+        revision: 5421dab31229df19801c8e3af446b5a8bc71a3bc
+        file: sigclip_vision_patch14_384.safetensors
+        type: clip_vision
+        x-bytes: 856505640
+        x-variant:
+          of: sigclip-vision-patch14-384
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - Image_capybara_v0_1_image_edit
+            - flux1_dev_uso_reference_image_gen
+            - flux_redux_model_example
+            - video_capybara_v0_1_image_to_video
+            - video_capybara_v0_1_video_edit
+            - video_hunyuan_video_1.5_720p_i2v
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-1-controlnet
+            - https://docs.comfy.org/tutorials/flux/flux-1-uso
+      - install: models/loras/
+        source: hf:Comfy-Org/USO_1.0_Repackaged
+        revision: ecc2f4f664cbbe7cb1b710a4cabac27eb0952204
+        file: split_files/loras/uso-flux1-dit-lora-v1.safetensors
+        type: loras
+        x-bytes: 478187816
+        x-variant:
+          of: uso-flux1-dit-lora-v1
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - flux1_dev_uso_reference_image_gen
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-1-uso
+      - install: models/model_patches/
+        source: hf:Comfy-Org/USO_1.0_Repackaged
+        revision: ecc2f4f664cbbe7cb1b710a4cabac27eb0952204
+        file: split_files/model_patches/uso-flux1-projector-v1.safetensors
+        type: model_patches
+        x-bytes: 21548200
+        x-variant:
+          of: uso-flux1-projector-v1
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - flux1_dev_uso_reference_image_gen
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-1-uso
+  - name: flux1-controlnet-models
+    x-license:
+      - id: other
+        name: flux-1-dev-non-commercial-license
+        source: https://huggingface.co/black-forest-labs/FLUX.1-Depth-dev-lora
+    files:
+      - install: models/loras/
+        source: hf:black-forest-labs/FLUX.1-Depth-dev-lora
+        revision: dc70845a5f24455b6262f92d5e732bc072417539
+        file: flux1-depth-dev-lora.safetensors
+        type: loras
+        x-bytes: 1244440512
+        x-variant:
+          of: flux1-depth-dev-lora
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - flux_depth_lora_example
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-1-controlnet

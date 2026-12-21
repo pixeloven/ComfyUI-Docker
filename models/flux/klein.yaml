@@ -1,0 +1,129 @@
+family: flux
+lineage: klein
+summary: |-
+  FLUX.2 [klein]. The 4B model comes as distilled (few-step, interactive) and base
+  (undistilled, flexible) fp8 checkpoints with a Qwen3-4B text encoder, and both are
+  Apache-2.0. The 9B KV fp8 editing model pairs with a Qwen3-8B fp8-mixed encoder and
+  carries FLUX's non-commercial license. The full FLUX.2 VAE is shared with the flux2
+  lineage.
+groups:
+  - name: flux2-klein-diffusion
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8
+      - id: apache-2.0
+        source: https://huggingface.co/black-forest-labs/FLUX.2-klein-base-4b-fp8
+    files:
+      - install: models/diffusion_models/
+        source: hf:black-forest-labs/FLUX.2-klein-4b-fp8
+        revision: 5b4408e59397a4a37ccb46afe426d8ed86379441
+        file: flux-2-klein-4b-fp8.safetensors
+        type: diffusion_models
+        x-bytes: 4070624520
+        x-variant:
+          of: flux-2-klein-4b
+          precision: fp8
+        x-origin:
+          kind: native
+          templates:
+            - image_flux2_klein_image_edit_4b_distilled
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-2-klein
+      - install: models/diffusion_models/
+        source: hf:black-forest-labs/FLUX.2-klein-base-4b-fp8
+        revision: 103db268c10d4d3921101b46057671f9ac460da6
+        file: flux-2-klein-base-4b-fp8.safetensors
+        type: diffusion_models
+        x-bytes: 4089498488
+        x-variant:
+          of: flux-2-klein-base-4b
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_flux2_klein_image_edit_4b_base
+            - templates-all_in_one-image_edit_models
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-2-klein
+  - name: flux2-klein-text-encoders
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/vae-text-encorder-for-flux-klein-4b
+    files:
+      - install: models/text_encoders/
+        source: hf:Comfy-Org/vae-text-encorder-for-flux-klein-4b
+        revision: 5f526678002e43af5551dadb73ce2e8c91b43afe
+        file: split_files/text_encoders/qwen_3_4b.safetensors
+        type: text_encoders
+        x-bytes: 8044982048
+        x-variant:
+          of: qwen-3-4b
+          precision: bf16
+        x-origin:
+          kind: native
+          templates:
+            - basic_switch_node
+            - image_flux2_klein_image_edit_4b_base
+            - image_flux2_klein_image_edit_4b_distilled
+            - image_flux2_klein_text_to_image
+            - image_z_image
+            - image_z_image_int8
+            - image_z_image_turbo
+            - image_z_image_turbo_fun_union_controlnet
+            - llm_qwen3_text_gen
+            - template_rob_realistic_2k_images_quick_variations
+            - templates-all_in_one-image_edit_models
+            - templates_ohneis_i2v
+            - templates_rob_realistic_2k_images_quick_variations.app
+            - utility_pid_latent_upscale_dit
+            - utility_z_image_turbo_2k_upscaler.app
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-2-klein
+            - https://docs.comfy.org/tutorials/image/z-image/z-image
+            - https://docs.comfy.org/tutorials/image/z-image/z-image-turbo
+            - https://docs.comfy.org/tutorials/llm/qwen/qwen3
+            - https://docs.comfy.org/tutorials/utility/image-upscale
+  - name: flux2-klein-kv-diffusion
+    x-license:
+      - id: other
+        name: flux-non-commercial-license
+        source: https://huggingface.co/black-forest-labs/FLUX.2-klein-9b-kv-fp8
+    files:
+      - install: models/diffusion_models/
+        source: hf:black-forest-labs/FLUX.2-klein-9b-kv-fp8
+        revision: 8430c03ee457ea86907ed31a009cd56280df003d
+        file: flux-2-klein-9b-kv-fp8.safetensors
+        type: diffusion_models
+        x-bytes: 9818935984
+        x-variant:
+          of: flux-2-klein-9b-kv
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_flux2_klein_9b_kv_image_edit
+  - name: flux2-klein-kv-text-encoders
+    x-license:
+      - id: other
+        name: flux-non-commercial-license
+        source: https://huggingface.co/Comfy-Org/vae-text-encorder-for-flux-klein-9b
+    files:
+      - install: models/text_encoders/
+        source: hf:Comfy-Org/vae-text-encorder-for-flux-klein-9b
+        revision: 3f62d9d8ae1fec33c6e91453d5c712855b096b55
+        file: split_files/text_encoders/qwen_3_8b_fp8mixed.safetensors
+        type: text_encoders
+        x-bytes: 8664848742
+        x-variant:
+          of: qwen-3-8b
+          precision: fp8
+          scheme: mixed
+        x-origin:
+          kind: native
+          templates:
+            - image_flux2_klein_9b_kv_image_edit
+            - image_flux2_klein_image_edit_9b_base
+            - image_flux2_klein_image_edit_9b_distilled
+            - image_flux2_text_to_image_9b
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-2-klein

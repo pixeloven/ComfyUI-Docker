@@ -1,0 +1,153 @@
+family: flux
+lineage: flux2
+summary: |-
+  FLUX.2 [dev] as the official templates load it: fp8-mixed diffusion model, fp8
+  Mistral-3 text encoder, the full VAE and a small VAE decoder that cuts decode cost
+  while the full encoder still serves editing. Two Turbo LoRAs are listed because the
+  templates split between them; they are not a version ladder.
+groups:
+  - name: flux2-diffusion
+    x-license:
+      - id: other
+        name: flux-1-dev-non-commercial-license
+        source: https://huggingface.co/Comfy-Org/flux2-dev
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/flux2-dev
+        revision: ab9055628ea245000e610f2aa2c96f4746093546
+        file: split_files/diffusion_models/flux2_dev_fp8mixed.safetensors
+        type: diffusion_models
+        x-bytes: 35455599592
+        x-variant:
+          of: flux2-dev
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_flux2
+            - image_flux2_fp8
+            - image_flux2_text_to_image
+            - templates-all_in_one-image_edit_models
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-2-dev
+  - name: flux2-loras
+    x-license:
+      - id: other
+        name: flux-1-dev-non-commercial-license
+        source: https://huggingface.co/Comfy-Org/flux2-dev
+      - id: unknown
+        source: https://huggingface.co/ByteZSzn/Flux.2-Turbo-ComfyUI
+    files:
+      - install: models/loras/
+        source: hf:Comfy-Org/flux2-dev
+        revision: ab9055628ea245000e610f2aa2c96f4746093546
+        file: split_files/loras/Flux2TurboComfyv2.safetensors
+        type: loras
+        x-bytes: 2760814872
+        x-variant:
+          of: flux2turbocomfyv2
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_flux2_fp8
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-2-dev
+      - install: models/loras/
+        source: hf:ByteZSzn/Flux.2-Turbo-ComfyUI
+        revision: 57231752b9c5632e42911c73ee0ed138d381a6d4
+        file: Flux_2-Turbo-LoRA_comfyui.safetensors
+        type: loras
+        x-bytes: 2760814880
+        x-variant:
+          of: flux-2-turbo-lora-comfyui
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_flux2
+            - image_flux2_text_to_image
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-2-dev
+  - name: flux2-text-encoders
+    x-license:
+      - id: other
+        name: flux-1-dev-non-commercial-license
+        source: https://huggingface.co/Comfy-Org/flux2-dev
+    files:
+      - install: models/text_encoders/
+        source: hf:Comfy-Org/flux2-dev
+        revision: ab9055628ea245000e610f2aa2c96f4746093546
+        file: split_files/text_encoders/mistral_3_small_flux2_fp8.safetensors
+        type: text_encoders
+        x-bytes: 18034640095
+        x-variant:
+          of: mistral-3-small-flux2
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_flux2_fp8
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-2-dev
+  - name: flux2-vae-full
+    x-license:
+      - id: other
+        name: flux-1-dev-non-commercial-license
+        source: https://huggingface.co/Comfy-Org/flux2-dev
+    files:
+      - install: models/vae/
+        source: hf:Comfy-Org/flux2-dev
+        revision: ab9055628ea245000e610f2aa2c96f4746093546
+        file: split_files/vae/flux2-vae.safetensors
+        type: vae
+        x-bytes: 336213556
+        x-variant:
+          of: flux2-vae
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - 3d_triposplat_image_to_gaussian_splat
+            - image_ernie_image
+            - image_ernie_image_turbo
+            - image_flux2_fp8
+            - image_flux2_klein_9b_kv_image_edit
+            - image_flux2_klein_image_edit_4b_distilled
+            - image_flux2_klein_text_to_image
+            - image_ideogram4_t2i
+            - image_ideogram4_t2i_int8
+            - image_lens_t2i
+            - image_lens_turbo_t2i
+            - templates-all_in_one-image_edit_models
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-2-dev
+            - https://docs.comfy.org/tutorials/flux/flux-2-klein
+            - https://docs.comfy.org/tutorials/image/ernie-image/ernie-image
+            - https://docs.comfy.org/tutorials/image/lens/lens
+  - name: flux2-small-decoder
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/black-forest-labs/FLUX.2-small-decoder
+    files:
+      - install: models/vae/
+        source: hf:black-forest-labs/FLUX.2-small-decoder
+        revision: a3efc24f613ef42d9428af62fdbd6f5fd8856c4a
+        file: full_encoder_small_decoder.safetensors
+        type: vae
+        x-bytes: 249519092
+        x-variant:
+          of: full-encoder-small-decoder
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_flux2
+            - image_flux2_klein_image_edit_4b_base
+            - image_flux2_klein_image_edit_9b_base
+            - image_flux2_klein_image_edit_9b_distilled
+            - image_flux2_text_to_image
+            - image_flux2_text_to_image_9b
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-2-dev
+            - https://docs.comfy.org/tutorials/flux/flux-2-klein

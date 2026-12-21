@@ -1,0 +1,105 @@
+family: krea
+lineage: krea2
+summary: |-
+  Krea 2 Turbo at fp8-scaled and int8-ConvRot precision with its Qwen3-VL encoder, one
+  of Krea's official style LoRAs, and a community style-reference LoRA that Comfy-Org
+  republishes next to the Krea weights. The Krea 2 Community License applies to the
+  Krea-authored weights.
+groups:
+  - name: krea2-diffusion
+    x-license:
+      - id: other
+        name: krea-2-community-license
+        source: https://huggingface.co/Comfy-Org/Krea-2
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Krea-2
+        revision: e5ea8b4dd7f38f348b138eb0fe29f92c0e367e96
+        file: diffusion_models/krea2_turbo_fp8_scaled.safetensors
+        type: diffusion_models
+        x-bytes: 13141730784
+        x-variant:
+          of: krea2-turbo
+          precision: fp8
+          scheme: scaled
+        x-origin:
+          kind: native
+          templates:
+            - image_krea2_turbo_t2i
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Krea-2
+        revision: e5ea8b4dd7f38f348b138eb0fe29f92c0e367e96
+        file: diffusion_models/krea2_turbo_int8_convrot.safetensors
+        type: diffusion_models
+        x-bytes: 13492686496
+        x-variant:
+          of: krea2-turbo
+          precision: int8
+          scheme: convrot
+        x-origin:
+          kind: native
+          templates:
+            - image_krea2_turbo_int8_image_style_reference
+            - image_krea2_turbo_t2i_int8
+  - name: krea2-text-encoders
+    x-license:
+      - id: other
+        name: krea-2-community-license
+        source: https://huggingface.co/Comfy-Org/Krea-2
+    files:
+      - install: models/text_encoders/
+        source: hf:Comfy-Org/Krea-2
+        revision: e5ea8b4dd7f38f348b138eb0fe29f92c0e367e96
+        file: text_encoders/qwen3vl_4b_fp8_scaled.safetensors
+        type: text_encoders
+        x-bytes: 5242467968
+        x-variant:
+          of: qwen3vl-4b
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_krea2_turbo_int8_image_style_reference
+            - image_krea2_turbo_t2i
+            - image_krea2_turbo_t2i_int8
+            - llm_qwen3vl_text_gen
+  - name: krea2-official-style-loras
+    x-license:
+      - id: other
+        name: krea-2-community-license
+        source: https://huggingface.co/krea/Krea-2-LoRA-darkbrush
+    files:
+      - install: models/loras/
+        source: hf:krea/Krea-2-LoRA-darkbrush
+        revision: af7645f3502694cfc9fd69b9c2dca113344df33d
+        file: darkbrush.safetensors
+        as: krea2_darkbrush.safetensors
+        type: loras
+        x-bytes: 469291992
+        x-variant:
+          of: krea2-darkbrush
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_krea2_turbo_t2i
+            - image_krea2_turbo_t2i_int8
+  - name: krea2-community-reference-lora
+    x-license:
+      - id: other
+        name: krea-2-community-license
+        source: https://huggingface.co/Comfy-Org/Krea-2
+    files:
+      - install: models/loras/
+        source: hf:Comfy-Org/Krea-2
+        revision: e5ea8b4dd7f38f348b138eb0fe29f92c0e367e96
+        file: loras/krea2_style_reference.safetensors
+        type: loras
+        x-bytes: 457111760
+        x-variant:
+          of: krea2-style-reference
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_krea2_turbo_int8_image_style_reference

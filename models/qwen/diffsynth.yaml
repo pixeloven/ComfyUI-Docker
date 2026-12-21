@@ -1,0 +1,41 @@
+family: qwen
+lineage: diffsynth
+summary: |-
+  DiffSynth controls for the original Qwen-Image: a Union LoRA and a Canny model patch.
+  They target the original architecture, not the 2512 or 2.1 generations.
+groups:
+  - name: qwen-image-diffsynth-controls
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Qwen-Image-DiffSynth-ControlNets
+    files:
+      - install: models/loras/
+        source: hf:Comfy-Org/Qwen-Image-DiffSynth-ControlNets
+        revision: 5ad28a1b22cd0d947b59226c4b569d293eb695ef
+        file: split_files/loras/qwen_image_union_diffsynth_lora.safetensors
+        type: loras
+        x-bytes: 943906720
+        x-variant:
+          of: qwen-image-union-diffsynth-lora
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_qwen_image_union_control_lora
+          tutorials:
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image
+      - install: models/model_patches/
+        source: hf:Comfy-Org/Qwen-Image-DiffSynth-ControlNets
+        revision: 5ad28a1b22cd0d947b59226c4b569d293eb695ef
+        file: split_files/model_patches/qwen_image_canny_diffsynth_controlnet.safetensors
+        type: model_patches
+        x-bytes: 2266838080
+        x-variant:
+          of: qwen-image-canny-diffsynth-controlnet
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_qwen_image_controlnet_patch
+          tutorials:
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image

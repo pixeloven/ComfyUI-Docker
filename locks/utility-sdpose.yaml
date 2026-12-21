@@ -1,0 +1,21 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: sdpose_wholebody_fp16.safetensors
+    url: https://huggingface.co/Comfy-Org/SDPose/resolve/f122ac7976997885e3bfeab2bb3a537a6bc250bc/checkpoints/sdpose_wholebody_fp16.safetensors
+    paths:
+      - path: models/checkpoints/sdpose_wholebody_fp16.safetensors
+    hashes:
+      - hash: 63d01f9a7494560693b24767f4469d59c9d3266b31ff0a253e74d1e611442721
+        type: SHA256
+    type: checkpoints
+  - model: rt_detr_v4-x-hgnet_fp16.safetensors
+    url: https://huggingface.co/Comfy-Org/SDPose/resolve/f122ac7976997885e3bfeab2bb3a537a6bc250bc/diffusion_models/rt_detr_v4-x-hgnet_fp16.safetensors
+    paths:
+      - path: models/diffusion_models/rt_detr_v4-x-hgnet_fp16.safetensors
+    hashes:
+      - hash: 581f9af9bbabb664d1891cbccd823308b176ecd409146f954dfa39af3bec2476
+        type: SHA256
+    type: diffusion_models

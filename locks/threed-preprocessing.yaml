@@ -1,0 +1,21 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: birefnet.safetensors
+    url: https://huggingface.co/Comfy-Org/BiRefNet/resolve/5a1bd8ae750548f8cd42e3c8afa854fd3eba0fb1/background_removal/birefnet.safetensors
+    paths:
+      - path: models/background_removal/birefnet.safetensors
+    hashes:
+      - hash: 9ab37426bf4de0567af6b5d21b16151357149139362e6e8992021b8ce356a154
+        type: SHA256
+    type: background_removal
+  - model: moge_2_vitl_normal_fp16.safetensors
+    url: https://huggingface.co/Comfy-Org/MoGe/resolve/14cbe5bcaaab2fcabaccac085b24a82af2669b14/geometry_estimation/moge_2_vitl_normal_fp16.safetensors
+    paths:
+      - path: models/geometry_estimation/moge_2_vitl_normal_fp16.safetensors
+    hashes:
+      - hash: cb1a692d03235671e959e81360d7b4d9f44aefadb1f852d6ca6aa17799d5e31f
+        type: SHA256
+    type: geometry_estimation

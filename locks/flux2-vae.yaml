@@ -1,0 +1,21 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: flux2-vae.safetensors
+    url: https://huggingface.co/Comfy-Org/flux2-dev/resolve/ab9055628ea245000e610f2aa2c96f4746093546/split_files/vae/flux2-vae.safetensors
+    paths:
+      - path: models/vae/flux2-vae.safetensors
+    hashes:
+      - hash: d64f3a68e1cc4f9f4e29b6e0da38a0204fe9a49f2d4053f0ec1fa1ca02f9c4b5
+        type: SHA256
+    type: vae
+  - model: full_encoder_small_decoder.safetensors
+    url: https://huggingface.co/black-forest-labs/FLUX.2-small-decoder/resolve/a3efc24f613ef42d9428af62fdbd6f5fd8856c4a/full_encoder_small_decoder.safetensors
+    paths:
+      - path: models/vae/full_encoder_small_decoder.safetensors
+    hashes:
+      - hash: ea4273f02d1fafbf8e1d1c2cf6018ed8748652eb0bf34f2dd91171f16f15ab62
+        type: SHA256
+    type: vae

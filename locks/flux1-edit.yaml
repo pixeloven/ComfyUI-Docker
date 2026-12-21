@@ -1,0 +1,69 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: flux1-dev-fp8.safetensors
+    url: https://huggingface.co/Comfy-Org/flux1-dev/resolve/40a8a3d745c7d7adb077cb19879a975aa19c847b/flux1-dev-fp8.safetensors
+    paths:
+      - path: models/checkpoints/flux1-dev-fp8.safetensors
+    hashes:
+      - hash: 8e91b68084b53a7fc44ed2a3756d821e355ac1a7b6fe29be760c1db532f3d88a
+        type: SHA256
+    type: checkpoints
+  - model: sigclip_vision_patch14_384.safetensors
+    url: https://huggingface.co/Comfy-Org/sigclip_vision_384/resolve/5421dab31229df19801c8e3af446b5a8bc71a3bc/sigclip_vision_patch14_384.safetensors
+    paths:
+      - path: models/clip_vision/sigclip_vision_patch14_384.safetensors
+    hashes:
+      - hash: 1fee501deabac72f0ed17610307d7131e3e9d1e838d0363aa3c2b97a6e03fb33
+        type: SHA256
+    type: clip_vision
+  - model: flux1-dev-kontext_fp8_scaled.safetensors
+    url: https://huggingface.co/Comfy-Org/flux1-kontext-dev_ComfyUI/resolve/6799032a16e9c37154e5474d4a308e378e3359a8/split_files/diffusion_models/flux1-dev-kontext_fp8_scaled.safetensors
+    paths:
+      - path: models/diffusion_models/flux1-dev-kontext_fp8_scaled.safetensors
+    hashes:
+      - hash: 630ba795ec64283b4230ea23cf79406c2c68b7c578229ed139f30043eadb30a2
+        type: SHA256
+    type: diffusion_models
+  - model: uso-flux1-dit-lora-v1.safetensors
+    url: https://huggingface.co/Comfy-Org/USO_1.0_Repackaged/resolve/ecc2f4f664cbbe7cb1b710a4cabac27eb0952204/split_files/loras/uso-flux1-dit-lora-v1.safetensors
+    paths:
+      - path: models/loras/uso-flux1-dit-lora-v1.safetensors
+    hashes:
+      - hash: a03fa8430997f1c371c2471b133bdc03433a50564e0a29c096217077b0309e41
+        type: SHA256
+    type: loras
+  - model: uso-flux1-projector-v1.safetensors
+    url: https://huggingface.co/Comfy-Org/USO_1.0_Repackaged/resolve/ecc2f4f664cbbe7cb1b710a4cabac27eb0952204/split_files/model_patches/uso-flux1-projector-v1.safetensors
+    paths:
+      - path: models/model_patches/uso-flux1-projector-v1.safetensors
+    hashes:
+      - hash: 9a0dfcd6644e3acaf6995625562ab0af1f9cf048bf739c7e5822ee106fb44311
+        type: SHA256
+    type: model_patches
+  - model: clip_l.safetensors
+    url: https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5/clip_l.safetensors
+    paths:
+      - path: models/text_encoders/clip_l.safetensors
+    hashes:
+      - hash: 660c6f5b1abae9dc498ac2d21e1347d2abdb0cf6c0c0c8576cd796491d9a6cdd
+        type: SHA256
+    type: text_encoders
+  - model: t5xxl_fp8_e4m3fn_scaled.safetensors
+    url: https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5/t5xxl_fp8_e4m3fn_scaled.safetensors
+    paths:
+      - path: models/text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors
+    hashes:
+      - hash: a498f0485dc9536735258018417c3fd7758dc3bccc0a645feaa472b34955557a
+        type: SHA256
+    type: text_encoders
+  - model: ae.safetensors
+    url: https://huggingface.co/Comfy-Org/Lumina_Image_2.0_Repackaged/resolve/5b072540ef86570fecb8249c505f23d5bdeb88cd/split_files/vae/ae.safetensors
+    paths:
+      - path: models/vae/ae.safetensors
+    hashes:
+      - hash: afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38
+        type: SHA256
+    type: vae

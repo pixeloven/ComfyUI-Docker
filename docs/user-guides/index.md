@@ -27,6 +27,9 @@ See what the modern ComfyUI ecosystem provides and how this image exposes it.
 ### [Runtime Contract](runtime-contract.md)
 The env vars, volume paths, port, readiness probe and startup-user behaviour that every deployment relies on, including Kubernetes.
 
+### [Model Catalog](model-catalog.md)
+The model references the `comfyctl` image carries at `/catalog/`: the default set, official-template models by family, capability names, licenses and the publish gate.
+
 ---
 
 **[⬆ Back to Documentation](../index.md)**

@@ -1,7 +1,7 @@
 # ComfyUI-Docker Makefile
 # Provides convenient targets for local development and building
 
-.PHONY: help all runtime core cuda cpu rocm xpu clean smoke
+.PHONY: help all runtime core cuda cpu rocm xpu clean smoke catalog-gate
 
 # Default target
 help: ## Show this help message
@@ -107,6 +107,9 @@ smoke: ## Build core-cpu from this tree, boot it as PUID/PGID 1001, check readin
 	IMAGE_LABEL=smoke docker buildx bake core-cpu --load $(if $(filter host,$(SMOKE_NETWORK)),--set "*.network=host" --allow network.host)
 	tests/smoke/run.sh $(if $(SMOKE_NETWORK),--network $(SMOKE_NETWORK)) $(if $(SMOKE_BASELINE),--baseline $(SMOKE_BASELINE)) ghcr.io/pixeloven/comfyui/core:cpu-smoke
 	tests/smoke/node-deps.sh $(if $(SMOKE_NETWORK),--network $(SMOKE_NETWORK)) ghcr.io/pixeloven/comfyui/core:cpu-smoke
+
+catalog-gate: ## Check the model catalog before publishing it: built from models/, the publish gate, the published files alone check offline, no secrets
+	tests/catalog/check.sh
 
 push: ## Build and push all images to registry (don't load locally)
 	docker buildx bake all --push

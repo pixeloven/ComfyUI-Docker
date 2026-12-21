@@ -1,0 +1,112 @@
+family: utility
+lineage: analysis
+summary: |-
+  Analysis utilities that produce conditioning signals rather than pictures: SAM 3.1
+  segmentation, SDPose whole-body pose with an RT-DETR person detector, Depth Anything 3
+  depth, and SAM 3D Body human mesh recovery.
+groups:
+  - name: utility-segmentation
+    x-license:
+      - id: other
+        name: sam-license
+        source: https://huggingface.co/Comfy-Org/sam3.1
+    files:
+      - install: models/checkpoints/
+        source: hf:Comfy-Org/sam3.1
+        revision: f38cd62b71494b53ac2b56ca36e24f3c8d565581
+        file: checkpoints/sam3.1_multiplex_fp16.safetensors
+        type: checkpoints
+        x-bytes: 1745546848
+        x-variant:
+          of: sam3.1-multiplex
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - utility_image_segment_sam3
+            - utility_sam3d_body
+            - utility_video_segment_sam3
+            - utility_void_video_inpainting
+            - video_wan21_scail2_character_replacement
+            - video_wan21_scail2_character_replacement_int8
+            - video_wan_vace_inpainting
+          tutorials:
+            - https://docs.comfy.org/tutorials/utility/video-segment-sam3
+            - https://docs.comfy.org/tutorials/utility/void-video-inpainting
+            - https://docs.comfy.org/tutorials/video/wan/vace
+  - name: utility-pose
+    x-license:
+      - id: mit
+        source: https://huggingface.co/Comfy-Org/SDPose
+    files:
+      - install: models/checkpoints/
+        source: hf:Comfy-Org/SDPose
+        revision: f122ac7976997885e3bfeab2bb3a537a6bc250bc
+        file: checkpoints/sdpose_wholebody_fp16.safetensors
+        type: checkpoints
+        x-bytes: 1916645792
+        x-variant:
+          of: sdpose-wholebody
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - utility_sdpose_multi_person
+            - utility_sdpose_multi_person_video
+            - utility_sdpose_ood_image_to_pose
+            - utility_sdpose_ood_video_to_pose_map
+            - video_minimax_h3_fun_controlnet_union
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/SDPose
+        revision: f122ac7976997885e3bfeab2bb3a537a6bc250bc
+        file: diffusion_models/rt_detr_v4-x-hgnet_fp16.safetensors
+        type: diffusion_models
+        x-bytes: 123968978
+        x-variant:
+          of: rt-detr-v4-x-hgnet
+          precision: fp16
+        x-origin:
+          kind: native
+          templates:
+            - utility_sdpose_multi_person
+            - utility_sdpose_multi_person_video
+            - video_minimax_h3_fun_controlnet_union
+  - name: utility-depth
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Depth-Anything-3
+    files:
+      - install: models/geometry_estimation/
+        source: hf:Comfy-Org/Depth-Anything-3
+        revision: 248c0c2c1fca3cf3046db1d0d3d5256f2d078f41
+        file: geometry_estimation/depth_anything_3_mono_large.safetensors
+        type: geometry_estimation
+        x-bytes: 1336748056
+        x-variant:
+          of: depth-anything-3-mono-large
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_anima_lllite_depth_control_to_image
+            - utility_depth_anything3_image_depth_estimation
+            - utility_depth_anything3_video_depth_estimation
+  - name: utility-detection
+    x-license:
+      - id: other
+        name: sam-license
+        source: https://huggingface.co/Comfy-Org/sam-3d-body
+    files:
+      - install: models/detection/
+        source: hf:Comfy-Org/sam-3d-body
+        revision: 60476aced0b8de0a0e82a318c79a85061cc97434
+        file: detection/sam_3d_body_dinov3_bf16.safetensors
+        type: detection
+        x-bytes: 2830737652
+        x-variant:
+          of: sam-3d-body-dinov3
+          precision: bf16
+        x-origin:
+          kind: native
+          templates:
+            - utility_sam3d_body

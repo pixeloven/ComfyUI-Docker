@@ -1,0 +1,162 @@
+family: utility
+lineage: restoration
+summary: |-
+  SeedVR2 (ByteDance Seed) one-step restoration for images and video, and VOID (Netflix)
+  video object removal, both Apache-2.0. They operate on footage that already exists.
+  SeedVR2 can invent detail on lightly degraded or generated footage, so restoration is
+  not a guarantee of original-signal fidelity.
+groups:
+  - name: utility-restoration-models
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/SeedVR2
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/SeedVR2
+        revision: 673340c8a66db62b84e4099def7d01d337ae12dc
+        file: diffusion_models/seedvr2_3b_int8_convrot.safetensors
+        type: diffusion_models
+        x-bytes: 3458259704
+        x-variant:
+          of: seedvr2-3b
+          precision: int8
+        x-origin:
+          kind: native
+          templates:
+            - utility_seedvr2_3b_int8_upscale_image
+            - utility_seedvr2_3b_int8_upscale_video
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/SeedVR2
+        revision: 673340c8a66db62b84e4099def7d01d337ae12dc
+        file: diffusion_models/seedvr2_7b_int8_convrot.safetensors
+        type: diffusion_models
+        x-bytes: 8334897976
+        x-variant:
+          of: seedvr2-7b
+          precision: int8
+        x-origin:
+          kind: native
+          templates:
+            - utility_seedvr2_7b_int8_upscale_image
+  - name: utility-seedvr2-vae
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/SeedVR2
+    files:
+      - install: models/vae/
+        source: hf:Comfy-Org/SeedVR2
+        revision: 673340c8a66db62b84e4099def7d01d337ae12dc
+        file: vae/seedvr2_ema_vae_fp16.safetensors
+        type: vae
+        x-bytes: 501324814
+        x-variant:
+          of: seedvr2-ema-vae
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - utility_seedvr2_3b_int8_upscale_image
+            - utility_seedvr2_3b_int8_upscale_video
+            - utility_seedvr2_7b_int8_upscale_image
+  - name: utility-video-inpaint
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/void-model
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/void-model
+        revision: 04f075155787f4176ae146ad37e92fef317be5cc
+        file: diffusion_models/void_pass1.safetensors
+        type: diffusion_models
+        x-bytes: 11143025952
+        x-variant:
+          of: void-pass1
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - utility_void_video_inpainting
+          tutorials:
+            - https://docs.comfy.org/tutorials/utility/void-video-inpainting
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/void-model
+        revision: 04f075155787f4176ae146ad37e92fef317be5cc
+        file: diffusion_models/void_pass2.safetensors
+        type: diffusion_models
+        x-bytes: 11143025952
+        x-variant:
+          of: void-pass2
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - utility_void_video_inpainting
+          tutorials:
+            - https://docs.comfy.org/tutorials/utility/void-video-inpainting
+      - install: models/vae/
+        source: hf:Comfy-Org/void-model
+        revision: 04f075155787f4176ae146ad37e92fef317be5cc
+        file: vae/cogvideox_vae.safetensors
+        type: vae
+        x-bytes: 431221142
+        x-variant:
+          of: cogvideox-vae
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - utility_void_video_inpainting
+          tutorials:
+            - https://docs.comfy.org/tutorials/utility/void-video-inpainting
+      - install: models/optical_flow/
+        source: hf:Comfy-Org/void-model
+        revision: 04f075155787f4176ae146ad37e92fef317be5cc
+        file: optical_flow/raft_large_C_T_SKHT_V2-ff5fadd5.safetensors
+        type: optical_flow
+        x-bytes: 21060840
+        x-variant:
+          of: raft-large-c-t-skht-v2-ff5fadd5
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - utility_void_video_inpainting
+          tutorials:
+            - https://docs.comfy.org/tutorials/utility/void-video-inpainting
+  - name: utility-void-fp16-text-encoder
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/void-model
+    files:
+      - install: models/text_encoders/
+        source: hf:Comfy-Org/void-model
+        revision: 04f075155787f4176ae146ad37e92fef317be5cc
+        file: text_encoders/t5xxl_fp16.safetensors
+        type: text_encoders
+        x-bytes: 9787841024
+        x-variant:
+          of: t5xxl
+          precision: fp16
+        x-origin:
+          kind: native
+          templates:
+            - flux1_krea_dev
+            - flux_canny_model_example
+            - flux_depth_lora_example
+            - flux_dev_checkpoint_example
+            - flux_dev_full_text_to_image
+            - flux_fill_inpaint_example
+            - flux_fill_outpaint_example
+            - flux_redux_model_example
+            - flux_schnell_full_text_to_image
+            - image_flux.1_fill_dev_OneReward
+            - ltxv_image_to_video
+            - ltxv_text_to_video
+            - utility_void_video_inpainting
+          tutorials:
+            - https://docs.comfy.org/tutorials/flux/flux-1-controlnet
+            - https://docs.comfy.org/tutorials/flux/flux-1-fill-dev
+            - https://docs.comfy.org/tutorials/flux/flux-1-text-to-image
+            - https://docs.comfy.org/tutorials/flux/flux1-krea-dev
+            - https://docs.comfy.org/tutorials/utility/void-video-inpainting
+            - https://docs.comfy.org/tutorials/video/ltxv

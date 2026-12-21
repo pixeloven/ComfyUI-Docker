@@ -147,7 +147,7 @@ kubectl logs deployment/comfyui -c models
 | `preview` | The TAESD preview decoders | 9.5 MB |
 | `image` | Qwen-Image (fp8) with its text encoder and VAE, and an upscaler | about 30 GB |
 | `image-fast` | `image`, plus a 4-step Lightning LoRA | about 32 GB |
-| `everything` | Every model in the catalog: today the same as `image-fast` | about 32 GB |
+| `everything` | The default set: today the same as `image-fast`. The rest of the catalog has a profile per model family, listed in [the model catalog guide](../../docs/user-guides/model-catalog.md), and `/catalog/comfy-lock.yaml` is every model, about 1.2 TB | about 32 GB |
 
 The catalog is the one in the `comfyctl` image you pin, so pin it by digest
 (`models.image.digest`). Chart 6.2.0 (appVersion 6.2.0 or earlier) installed from

@@ -1,0 +1,37 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: qwen_image_edit_2511_fp8mixed.safetensors
+    url: https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI/resolve/7d41107b653d3039be20972fb82398b01b3213eb/split_files/diffusion_models/qwen_image_edit_2511_fp8mixed.safetensors
+    paths:
+      - path: models/diffusion_models/qwen_image_edit_2511_fp8mixed.safetensors
+    hashes:
+      - hash: c9fdc158e46d3b61ef75f21ae866ca2fe808bf4a53643120d1c1e87c19280a4e
+        type: SHA256
+    type: diffusion_models
+  - model: Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors
+    url: https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning/resolve/d74eba145674fd7e31b949324e148e21e7118abd/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors
+    paths:
+      - path: models/loras/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors
+    hashes:
+      - hash: 22226e8d05d354bb356627d428809f5afd7819399b077238a2b70a82883a904f
+        type: SHA256
+    type: loras
+  - model: qwen_2.5_vl_7b_fp8_scaled.safetensors
+    url: https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/7beb7b647f04469fbe64ba8adc2bb0d7e5e9f73f/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors
+    paths:
+      - path: models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors
+    hashes:
+      - hash: cb5636d852a0ea6a9075ab1bef496c0db7aef13c02350571e388aea959c5c0b4
+        type: SHA256
+    type: text_encoder
+  - model: qwen_image_vae.safetensors
+    url: https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/7beb7b647f04469fbe64ba8adc2bb0d7e5e9f73f/split_files/vae/qwen_image_vae.safetensors
+    paths:
+      - path: models/vae/qwen_image_vae.safetensors
+    hashes:
+      - hash: a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f
+        type: SHA256
+    type: vae
