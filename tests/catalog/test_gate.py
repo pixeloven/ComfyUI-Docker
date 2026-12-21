@@ -360,3 +360,24 @@ def test_files_option_lists_the_positions_a_message_uses(tree, capsys):
     path = lineage_path(tree)
     n = gate.label(tree, path).split("#")[1]
     assert listed[n] == str(path.relative_to(tree))
+
+
+def test_a_list_valued_origin_kind_is_reported_without_raising(tree):
+    edit_lineage(tree, lambda d: d["groups"][0]["files"][0]["x-origin"].update(kind=["native"]))
+    assert any("x-origin.kind is not a string" in p for p in run(tree))
+
+
+@pytest.mark.parametrize("name, rule", [
+    ("nsfw-extra", "nsfw"),
+    ("homelab-extra", "homelab wording"),
+    ("budget-extra", "budget or cache wording"),
+    ("box.lan-extra", "homelab host"),
+    ("10.0.0.5-extra", "private address"),
+    ("civitai-extra", "mentions Civitai"),
+])
+def test_a_forbidden_word_in_a_file_name_fails_alone_and_the_name_is_never_printed(tree, name, rule):
+    (tree / "models" / "qwen" / f"{name}.yaml").write_text("groups: []\n")
+    found = run(tree)
+    position = gate.label(tree, tree / "models" / "qwen" / f"{name}.yaml")
+    assert found == [f"{position}: file name: {rule}"]
+    assert not any(name in p for p in found)

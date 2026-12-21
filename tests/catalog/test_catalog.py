@@ -6,6 +6,7 @@ names use the documented vocabulary (docs/user-guides/model-catalog.md); and a
 named workflow's profile installs the files that workflow loads.
 """
 
+import copy
 import re
 
 import gate
@@ -320,58 +321,141 @@ def test_a_file_a_lock_installs_is_not_listed_as_a_prerequisite():
     assert listed & installed == set()
 
 
-def test_every_lock_entry_is_at_the_commit_the_manifest_pins():
-    # `fetch check` verifies install paths and hash presence, not that a lock URL
-    # reflects the manifest's pin, so a stale same-path entry would pass it.
-    manifest = yml("comfy.yaml")
-    wanted = {(f["source"][3:], f["file"]): f.get("revision") for g in manifest["models"] for f in g["files"]
-              if f["source"].startswith("hf:")}
+def manifest_files_by_path():
+    """Every manifest file entry keyed by the path it installs to."""
+    out = {}
+    for g in yml("comfy.yaml")["models"]:
+        for f in g["files"]:
+            name = f.get("as") or f["file"].rsplit("/", 1)[-1]
+            out[f["install"].rstrip("/") + "/" + name] = f
+    return out
+
+
+def pin_misfits(lock_models, by_path):
+    """Join each full-lock entry to the manifest by its install path and compare the pin the entry's source form carries.
+
+    `fetch check` verifies install paths and that a hash exists, not that the URL
+    is at the manifest's commit or names the manifest's file, so this does.
+    """
+    out = []
     seen = set()
-    for lock in [yml("comfy-lock.yaml")] + [yml(p) for p in sorted(str(p.relative_to(REPO)) for p in (REPO / "locks").glob("*.yaml"))]:
-        for e in lock["models"]:
-            m = re.match(r"https://huggingface\.co/([^/]+/[^/]+)/resolve/([^/]+)/(.*)", e["url"])
-            if not m:
-                continue
-            key = (m.group(1), m.group(3))
-            if key not in wanted:  # a renamed upstream repository is recorded under its manifest name
-                continue
-            seen.add(key)
-            pin = wanted[key]
-            assert re.fullmatch("[0-9a-f]{40}", m.group(2)), key
-            if pin and re.fullmatch("[0-9a-f]{40}", pin):
-                assert m.group(2) == pin, key
-    assert seen == set(wanted)
+    for e in lock_models:
+        path = e["paths"][0]["path"]
+        f = by_path.get(path)
+        if f is None:
+            out.append((path, "no manifest entry"))
+            continue
+        seen.add(path)
+        source, file = f["source"], f["file"]
+        if source.startswith("hf:"):
+            m = re.fullmatch(r"https://huggingface\.co/([^/]+/[^/]+)/resolve/([0-9a-f]{40})/(.*)", e["url"])
+            pin = f.get("revision", "")
+            ok = bool(m) and m.group(1) == source[3:] and m.group(3) == file
+            ok = ok and (m.group(2) == pin if re.fullmatch("[0-9a-f]{40}", pin) else True)
+        elif source.startswith("gh:"):
+            repo, _, tag = source[3:].rpartition("@")
+            ok = e["url"] == f"https://github.com/{repo}/releases/download/{tag}/{file}"
+            if f.get("sha256"):
+                ok = ok and e["hashes"][0]["hash"] == f["sha256"]
+        else:
+            ok = False
+        if not ok:
+            out.append((path, "url does not carry the manifest's source, file and pin"))
+    out += [(p, "no lock entry") for p in sorted(set(by_path) - seen)]
+    return out
 
 
-def installed_folders():
-    return {f.get("as") or f["file"].rsplit("/", 1)[-1]: f["install"].strip("/").split("/")[-1] for f in files()}
+def test_every_full_lock_entry_carries_the_manifests_source_file_and_pin_for_its_install_path():
+    assert pin_misfits(yml("comfy-lock.yaml")["models"], manifest_files_by_path()) == []
 
 
-def folder_misfits(loaders, exceptions, installed):
+def test_the_pin_check_rejects_a_stale_pin_and_a_substitution_between_approved_sources():
+    by_path = manifest_files_by_path()
+    models = copy.deepcopy(yml("comfy-lock.yaml")["models"])
+    hf = [e for e in models if "huggingface.co" in e["url"]]
+    a, b = hf[0], hf[1]
+    a["url"], b["url"] = b["url"], a["url"]  # both URLs are approved, each at the other's path
+    swapped = {e["paths"][0]["path"] for e in (a, b)}
+    assert {p for p, _ in pin_misfits(models, by_path)} == swapped
+    stale = copy.deepcopy(yml("comfy-lock.yaml")["models"])
+    stale[0]["url"] = re.sub(r"/resolve/[0-9a-f]{40}/", "/resolve/" + "0" * 40 + "/", stale[0]["url"])
+    assert [p for p, _ in pin_misfits(stale, by_path)] == [stale[0]["paths"][0]["path"]]
+
+
+def lock_paths(profile):
+    return {e["model"]: {p["path"] for p in e["paths"]} for e in yml(f"locks/{profile}.yaml")["models"]}
+
+
+def loader_misfits(loaders, exceptions, locks):
+    """(template, file) pairs whose lock does not install the file at models/<folder>/<file>, for each folder its loader reads.
+
+    `locks` maps a template to the {file: paths} of the lock that must install it.
+    """
     out = []
     for template, names in loaders.items():
+        if template not in locks:
+            continue
         for name, folders in names.items():
-            if folders != [installed[name]] and name not in exceptions.get(template, {}).get("names", []):
+            skipped = name in exceptions.get(template, {}).get("names", [])
+            want = {f"models/{folder}/{name}" for folder in folders}
+            if not skipped and not want <= locks[template].get(name, set()):
                 out.append((template, name))
     return out
 
 
-def test_every_file_is_installed_where_the_pinned_templates_load_it_from():
-    assert folder_misfits(TAGS["loaders"], TAGS["directory_exceptions"], installed_folders()) == []
+def locks_by_template():
+    caps = yml("models/capabilities.yaml")
+    out = {}
+    for template, cap in WORKFLOWS["workflows"].items():
+        merged = {}
+        for profile in caps[cap]["profiles"]:
+            for name, paths in lock_paths(profile).items():
+                merged.setdefault(name, set()).update(paths)
+        out[template] = merged
+    # An outside template has no complete set; its published files are checked in the full lock.
+    full = {}
+    for name, paths in {e["model"]: {p["path"] for p in e["paths"]} for e in yml("comfy-lock.yaml")["models"]}.items():
+        full[name] = paths
+    for template in WORKFLOWS["outside"]:
+        out[template] = full
+    return out
 
 
-def test_each_folder_exception_is_real_and_disclosed():
-    installed = installed_folders()
-    for template, exc in TAGS["directory_exceptions"].items():
-        for name in exc["names"]:
-            assert TAGS["loaders"][template][name] != [installed[name]], f"{template}: no longer differs"
-            assert name in DOC, name
+def test_every_loader_input_is_installed_by_the_selected_lock_at_the_folder_the_pinned_template_reads():
+    assert loader_misfits(TAGS["loaders"], TAGS["directory_exceptions"], locks_by_template()) == []
 
 
-def test_the_folder_guard_rejects_a_file_installed_in_the_wrong_folder():
-    installed = dict(installed_folders())
-    name = "qwen_image_vae.safetensors"
-    assert installed[name] == "vae"
-    installed[name] = "checkpoints"
-    got = folder_misfits(TAGS["loaders"], TAGS["directory_exceptions"], installed)
-    assert got and all(n == name for _, n in got)
+def test_the_loader_fixture_names_every_published_file_each_template_loads():
+    # A dropped fixture row would otherwise drop its coverage.
+    want = {t: set() for t in list(WORKFLOWS["workflows"]) + list(WORKFLOWS["outside"])}
+    for f in files():
+        name = f.get("as") or f["file"].rsplit("/", 1)[-1]
+        for t in (f.get("x-origin") or {}).get("templates", []):
+            want[t].add(name)
+    for template, names in want.items():
+        assert names <= set(TAGS["loaders"].get(template, {})), template
+    assert set(TAGS["loaders"]) <= set(want)
+
+
+def test_the_only_folder_exception_is_the_disclosed_one():
+    assert TAGS["directory_exceptions"] == {"flux_depth_lora_example": {
+        "names": ["flux1-dev-fp8.safetensors"], "reason": TAGS["directory_exceptions"]["flux_depth_lora_example"]["reason"]}}
+    assert TAGS["loaders"]["flux_depth_lora_example"]["flux1-dev-fp8.safetensors"] == ["diffusion_models"]
+    assert "flux1-dev-fp8.safetensors" in DOC
+
+
+def test_the_loader_check_rejects_a_file_installed_in_the_wrong_folder_and_a_lost_loader_row():
+    locks = locks_by_template()
+    template = "image_qwen_image_2_1_t2i"
+    name = next(n for n, v in TAGS["loaders"][template].items() if v == ["vae"] and n in locks[template])
+    moved = copy.deepcopy(locks)
+    moved[template][name] = {f"models/checkpoints/{name}"}
+    assert loader_misfits(TAGS["loaders"], TAGS["directory_exceptions"], moved) == [(template, name)]
+    # the lock lacks the file altogether
+    gone = copy.deepcopy(locks)
+    del gone[template][name]
+    assert (template, name) in loader_misfits(TAGS["loaders"], TAGS["directory_exceptions"], gone)
+    # the exception is limited to its own template and file
+    other = copy.deepcopy(locks)
+    other["flux1_dev_uso_reference_image_gen"]["flux1-dev-fp8.safetensors"] = {"models/diffusion_models/flux1-dev-fp8.safetensors"}
+    assert loader_misfits(TAGS["loaders"], TAGS["directory_exceptions"], other) == [("flux1_dev_uso_reference_image_gen", "flux1-dev-fp8.safetensors")]

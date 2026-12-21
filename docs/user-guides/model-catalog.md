@@ -174,8 +174,11 @@ here can be a subset of the same-named profile elsewhere.
      3. Compare the pins before anything else is derived: `comfyctl fetch check
         comfy.yaml comfy-lock.yaml` checks install paths and that each entry has a
         hash, but not that an entry's URL is at the manifest's commit, so it passes a
-        stale entry for the same path. `pytest tests/catalog` fails a lock whose URL
-        is not at the commit the manifest pins. Both must pass, and the diff of
+        stale entry for the same path. `pytest tests/catalog` joins each entry of the
+        full lock to the manifest by install path and fails one whose URL is not the
+        manifest's source, file and pin (a Hugging Face repository and commit, or a
+        GitHub release tag, asset and stated `sha256:`); profile locks are covered by
+        `fetch check --parent`, which requires them to be verbatim subsets of it. Both must pass, and the diff of
         `comfy-lock.yaml` should show only your files.
      What `resolve` reads: for a Hugging Face file the host serves through its
      large-file store, one `HEAD` request that returns the sha256 and the commit;

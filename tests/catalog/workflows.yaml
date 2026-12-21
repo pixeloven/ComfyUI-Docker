@@ -388,7 +388,7 @@ workflows:
   video_wan21_scail2_character_replacement: video-animate-scail2-fp16
   video_wan21_scail2_character_replacement_int8: video-animate-scail2-int8
   video_wan2_1_infinitetalk: video-lipsync-infinitetalk-multi-fp16
-  video_wan2_2_14B_flf2v: video-generate-wan22
+  video_wan2_2_14B_flf2v: video-i2v-wan22-14b-fp8
   video_wan2_2_14B_fun_camera: video-control-wan22-fun-camera-14b-fp8
   video_wan2_2_14B_fun_control: video-control-wan22-fun-control-14b-fp8
   video_wan2_2_14B_fun_inpaint: video-flf2v-wan22-fun-inp-14b-fp8

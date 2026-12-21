@@ -231,7 +231,9 @@ def origin_problems(root: pathlib.Path) -> list[str]:
             elif origin is None:
                 if starter not in path.parents:
                     out.append(f"{where}: no x-origin; only models/starter/ may carry entries without one")
-            elif origin.get("kind") not in ALLOWED_KINDS:
+            elif not isinstance(origin.get("kind"), str):
+                out.append(f"{where}: x-origin.kind is not a string")
+            elif origin["kind"] not in ALLOWED_KINDS:
                 out.append(f"{where}: x-origin.kind is not native")
     return out
 
@@ -341,8 +343,21 @@ def source_problems(root: pathlib.Path) -> list[str]:
     return sorted(set(out))
 
 
-def text_problems(root: pathlib.Path) -> list[str]:
+def name_problems(root: pathlib.Path) -> list[str]:
+    """The text rules on each published file's relative name; the name itself is never printed."""
     out = []
+    for p in published_files(root):
+        name = p.relative_to(root).as_posix()
+        for what, pattern in FORBIDDEN_TEXT.items():
+            if re.search(pattern, name, re.IGNORECASE):
+                out.append(f"{label(root, p)}: file name: {what}")
+        if re.search(r"civitai", name, re.IGNORECASE):
+            out.append(f"{label(root, p)}: file name: mentions Civitai")
+    return out
+
+
+def text_problems(root: pathlib.Path) -> list[str]:
+    out = name_problems(root)
     for p in published_files(root):
         text = read(p)
         rel = label(root, p)

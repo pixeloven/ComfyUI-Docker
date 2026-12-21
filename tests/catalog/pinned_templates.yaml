@@ -301,6 +301,9 @@ exceptions:
   wan2.1_fun_inp:
     task: flf2v
     reason: "Tagged Inpainting; the Fun Inp model takes first and last frames."
+  video_wan2_2_14B_flf2v:
+    task: i2v
+    reason: "Tagged FLF2V; the 4-step LoRAs it loads are held only by the Wan 2.2 14B image-to-video set, which this catalog names an i2v set."
 directory_exceptions:
   flux_depth_lora_example:
     names: [flux1-dev-fp8.safetensors]
