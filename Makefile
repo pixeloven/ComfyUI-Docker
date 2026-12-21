@@ -108,12 +108,8 @@ smoke: ## Build core-cpu from this tree, boot it as PUID/PGID 1001, check readin
 	tests/smoke/run.sh $(if $(SMOKE_NETWORK),--network $(SMOKE_NETWORK)) $(if $(SMOKE_BASELINE),--baseline $(SMOKE_BASELINE)) ghcr.io/pixeloven/comfyui/core:cpu-smoke
 	tests/smoke/node-deps.sh $(if $(SMOKE_NETWORK),--network $(SMOKE_NETWORK)) ghcr.io/pixeloven/comfyui/core:cpu-smoke
 
-# Pinned by tag and digest, like the other CI tools.
-GITLEAKS ?= docker run --rm -v "$(CURDIR)":/repo:ro -w /repo ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
-
-catalog-gate: ## Check the model catalog before publishing it: built from models/, the publish gate, published files alone check offline, no secrets
+catalog-gate: ## Check the model catalog before publishing it: built from models/, the publish gate, the published files alone check offline, no secrets
 	tests/catalog/check.sh
-	$(GITLEAKS) dir --no-banner models comfy.yaml comfy-lock.yaml locks
 
 push: ## Build and push all images to registry (don't load locally)
 	docker buildx bake all --push

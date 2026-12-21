@@ -536,40 +536,19 @@ jobs:
       # --locked: a stale lock fails here instead of being silently rewritten.
       run: uv run --locked pytest -q
 
-    - name: Validate the manifest and the locks
-      run: |
-        # `comfyctl fetch check` validates the format now -- comfyctl bundles the
-        # schemas, so there is exactly ONE definition of a valid manifest and
-        # it is the one consumers get. The root schemas/ copy was deleted with
-        # this change: two files with the same $id, and CI checking the stale
-        # one, is worse than no schema check.
-        uvx --from ./services/comfyctl comfyctl fetch check comfy.yaml comfy-lock.yaml
-        for lock in locks/*.yaml; do
-          uvx --from ./services/comfyctl comfyctl fetch check comfy.yaml "$lock" \
-            --profile "$(basename "${lock%.yaml}")" --parent comfy-lock.yaml
-        done
-
-    # OFFLINE, deliberately. Re-resolving would hit the network and would fail
-    # whenever a moving `revision:` legitimately advanced upstream -- the one
-    # case that is not a mistake.
-    - name: Manifest and locks agree
-      working-directory: services
-      run: |
-        uv run --locked comfyctl fetch check ../comfy.yaml ../comfy-lock.yaml
-        uv run --locked comfyctl fetch check ../comfy.yaml ../locks/preview.yaml --profile preview
-
     # The catalog is the public half of a larger private one, so this is the
     # gate on what may be published: comfy.yaml is built from models/, only
     # tutorial-native references are in it, nothing private is named, and the
-    # published files check on their own (tests/catalog/gate.py says what it refuses).
+    # published files check on their own: the manifest, its lock and every
+    # profile lock through `comfyctl fetch check` (comfyctl bundles the schemas,
+    # so there is exactly one definition of a valid manifest and it is the one
+    # consumers get), and gitleaks. tests/catalog/gate.py says what it refuses.
+    #
+    # OFFLINE, deliberately. Re-resolving would hit the network and would fail
+    # whenever a moving `revision:` legitimately advanced upstream -- the one
+    # case that is not a mistake.
     - name: Catalog publish gate
       run: tests/catalog/check.sh
-
-    - name: Scan the catalog for secrets
-      run: |
-        docker run --rm -v "$PWD":/repo:ro -w /repo \
-          ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
-          dir --no-banner models comfy.yaml comfy-lock.yaml locks
 
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v4.4.1

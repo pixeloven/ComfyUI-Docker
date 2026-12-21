@@ -1,0 +1,37 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: sam3.1_multiplex_fp16.safetensors
+    url: https://huggingface.co/Comfy-Org/sam3.1/resolve/f38cd62b71494b53ac2b56ca36e24f3c8d565581/checkpoints/sam3.1_multiplex_fp16.safetensors
+    paths:
+      - path: models/checkpoints/sam3.1_multiplex_fp16.safetensors
+    hashes:
+      - hash: 9ba99c92703c2e8b4f47de2d34a539bb8e18923049e238b780d70dbe6368eb03
+        type: SHA256
+    type: checkpoints
+  - model: sam_3d_body_dinov3_bf16.safetensors
+    url: https://huggingface.co/Comfy-Org/sam-3d-body/resolve/60476aced0b8de0a0e82a318c79a85061cc97434/detection/sam_3d_body_dinov3_bf16.safetensors
+    paths:
+      - path: models/detection/sam_3d_body_dinov3_bf16.safetensors
+    hashes:
+      - hash: 59fa45200c504c5b56625004d7d3385daf48c616613e88099e43bf83b3e249cf
+        type: SHA256
+    type: detection
+  - model: rt_detr_v4-x-hgnet_fp32.safetensors
+    url: https://huggingface.co/Comfy-Org/SDPose/resolve/f122ac7976997885e3bfeab2bb3a537a6bc250bc/diffusion_models/rt_detr_v4-x-hgnet_fp32.safetensors
+    paths:
+      - path: models/diffusion_models/rt_detr_v4-x-hgnet_fp32.safetensors
+    hashes:
+      - hash: 1ba4a7794c2f8b176327c887ba38fbe0f977049cbef149960288aa923d0239f3
+        type: SHA256
+    type: diffusion_models
+  - model: moge_2_vitl_normal_fp16.safetensors
+    url: https://huggingface.co/Comfy-Org/MoGe/resolve/14cbe5bcaaab2fcabaccac085b24a82af2669b14/geometry_estimation/moge_2_vitl_normal_fp16.safetensors
+    paths:
+      - path: models/geometry_estimation/moge_2_vitl_normal_fp16.safetensors
+    hashes:
+      - hash: cb1a692d03235671e959e81360d7b4d9f44aefadb1f852d6ca6aa17799d5e31f
+        type: SHA256
+    type: geometry_estimation

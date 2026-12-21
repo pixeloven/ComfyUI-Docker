@@ -33,12 +33,30 @@ entrypoint is `comfyctl`: `<image> fetch fetch /lock.yaml /app --apply`. It
 replaced the `fetch` image in 6.0.0. The image carries this repository's model
 catalog at `/catalog/` (`comfy.yaml`, `comfy-lock.yaml`, and
 `locks/<profile>.yaml` for `preview`, `image`, `image-fast`, `everything` and
-the family profiles, such as `flux1-image` or `wan22-5b`),
+the family profiles, such as `flux1` or `wan22-5b`),
 so fetching one of those profiles needs no clone and no mounted lock:
-`<image> fetch fetch /catalog/locks/preview.yaml /app --apply`. Its groups are references to official ComfyUI template models, each with an
-`x-license` taken from the model card and an `x-origin` naming the templates
-that load it; the catalog is built from `models/<family>/<lineage>.yaml` with
-`comfyctl fetch build`. The image
+`<image> fetch fetch /catalog/locks/preview.yaml /app --apply`.
+
+That catalog is this repository's own data, generated from its `models/`
+directory, not a manifest to copy: write yours by hand with the source forms
+below. What it adds, and what to read in it when you pick a profile:
+
+- **`x-origin`** on a file: `kind: native` (a model one of ComfyUI's official
+  workflow templates loads), `templates` (the template ids) and, only where
+  Comfy publishes a page, `tutorials` (docs.comfy.org links). Many files have no
+  tutorial. The three files of the default set that are not official-template
+  models (the Real-ESRGAN upscaler and two preview decoders) have no `x-origin`;
+  no other file may lack one.
+- **`x-license`** on a group: the upstream model card's licence, with its link.
+  `id: unknown` means the card states none; the catalog does not guess.
+- **Capabilities** in `comfy.yaml`, named workflow-first as
+  `<media>-<task>-<family>[-<variant>]` (for example `image-edit-qwen-2509`), each naming the profiles
+  that install it. Read `capabilities:` to go from a workflow to a profile.
+- The default set's lock labels are singular (`diffusion_model`, `text_encoder`,
+  `lora`) and the rest plural, so a capability's `requires` follows the labels
+  its files carry.
+
+The image
 version pins the catalog; your own manifest still goes in by a mount.
 
 - **`fetch` is a dry run by default.** `comfyctl fetch fetch <lock> <ComfyUI root>`

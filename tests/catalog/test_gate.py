@@ -1,7 +1,9 @@
 """The publish gate must stay quiet on the real tree and fail on each thing it exists to keep out.
 
-Intent: the captain's scope pick, "only the 150 tutorial-native references", and
-the hard rule that nothing private enters this public repository.
+Intent: the scope pick "only the 150 tutorial-native references" and the hard
+rule that nothing private enters this public repository. Each case seeds one
+violation into a copy of the tree and expects the gate's specific complaint,
+not just any failure.
 """
 
 import pathlib
@@ -9,8 +11,11 @@ import pathlib
 import gate
 import pytest
 import yaml
+from comfyctl.cli import app
+from typer.testing import CliRunner
 
 REPO = gate.HERE.parents[1]
+PRIVATE_REPO = "acme-private/secret-model"
 
 
 def run(root):
@@ -26,6 +31,10 @@ def edit_lineage(root, fn):
     return path
 
 
+def comfyctl(*args):
+    return CliRunner().invoke(app, ["fetch", *args, "--output", "plain"])
+
+
 def test_published_tree_is_clean():
     assert run(REPO) == []
 
@@ -37,7 +46,7 @@ def test_only_unknown_licence_is_flagged_as_a_notice():
 
 def test_non_native_kind_fails(tree):
     edit_lineage(tree, lambda d: d["groups"][0]["files"][0]["x-origin"].update(kind="custom"))
-    assert any("not native" in p for p in run(tree))
+    assert any("x-origin.kind is not native" in p for p in run(tree))
 
 
 def test_entry_without_origin_fails_outside_starter(tree):
@@ -47,16 +56,62 @@ def test_entry_without_origin_fails_outside_starter(tree):
 
 def test_civitai_source_fails(tree):
     edit_lineage(tree, lambda d: d["groups"][0]["files"][0].update(source="civitai:123"))
-    assert any("Civitai" in p for p in run(tree))
+    assert any("Civitai source" in p for p in run(tree))
 
 
-@pytest.mark.parametrize("text", [
-    "nsfw", "runs on the homelab", "see https://example.com/private", "mount /mnt/models",
-    "host nas.lan", "10.0.0.5", "keep in the hot cache", "a budget tier",
+@pytest.mark.parametrize("text,rule", [
+    ("nsfw", "nsfw"),
+    ("runs on the homelab", "homelab wording"),
+    ("mount /mnt/models", "local path"),
+    ("host nas.lan", "homelab host"),
+    ("10.0.0.5", "private address"),
+    ("keep in the hot cache", "budget or cache wording"),
+    ("a budget tier", "budget or cache wording"),
 ])
-def test_forbidden_text_fails(tree, text):
-    edit_lineage(tree, lambda d: d.update(summary=d["summary"] + "\n" + text))
-    assert run(tree), text
+def test_forbidden_text_fails_with_its_rule(tree, text, rule):
+    path = edit_lineage(tree, lambda d: d.update(summary=d["summary"] + "\n" + text))
+    found = [p for p in run(tree) if rule in p]
+    assert found and all(str(path.relative_to(tree)) in p for p in found)
+
+
+def test_forbidden_text_is_never_echoed(tree):
+    edit_lineage(tree, lambda d: d.update(summary=d["summary"] + "\nbazzite-secret-box.lan"))
+    found = run(tree)
+    assert found and not any("bazzite" in p for p in found)
+
+
+@pytest.mark.parametrize("where,line", [
+    ("source", f"hf:{PRIVATE_REPO}"),
+    ("card link", f"https://huggingface.co/{PRIVATE_REPO}"),
+    ("lock url", f"https://huggingface.co/{PRIVATE_REPO}/resolve/abc/f.safetensors"),
+    ("github", f"https://github.com/{PRIVATE_REPO}"),
+    ("other host", "https://example.com/model"),
+    ("short github source", f"gh:{PRIVATE_REPO}@v1"),
+])
+def test_repository_off_the_allowlist_fails_and_is_not_named(tree, where, line):
+    path = edit_lineage(tree, lambda d: d.update(summary=d["summary"] + "\n" + line))
+    found = [p for p in run(tree) if "sources.allowlist" in p]
+    assert found, where
+    assert not any("acme" in p or "secret-model" in p for p in found)
+
+
+def test_allowed_repository_with_a_different_name_on_the_same_host_fails(tree):
+    # A public repository's owner does not make its sibling public.
+    edit_lineage(tree, lambda d: d["groups"][0]["files"][0].update(source="hf:Comfy-Org/Not-On-The-List"))
+    assert any("sources.allowlist" in p for p in run(tree))
+
+
+def test_unexpected_file_under_locks_fails(tree):
+    (tree / "locks" / "nested").mkdir()
+    (tree / "locks" / "nested" / "notes.txt").write_text("hello\n")
+    assert any("locks/nested/notes.txt: not a published file" in p for p in run(tree))
+
+
+def test_unexpected_file_under_models_is_scanned_and_refused(tree):
+    (tree / "models" / "notes.md").write_text("see /mnt/models\n")
+    found = run(tree)
+    assert any("models/notes.md: not a published file" in p for p in found)
+    assert any("models/notes.md:1: local path" in p for p in found)
 
 
 def test_facts_sidecar_fails(tree):
@@ -73,22 +128,6 @@ def test_group_added_without_allowlist_fails(tree):
     assert any("groups.allowlist" in p for p in run(tree))
 
 
-def test_profile_naming_unpublished_group_fails(tree):
-    p = tree / "models" / "profiles.yaml"
-    doc = yaml.safe_load(p.read_text())
-    doc["image"].append("not-published")
-    p.write_text(yaml.safe_dump(doc, sort_keys=False))
-    assert any("not-published" in x for x in run(tree))
-
-
-def test_capability_naming_unpublished_profile_fails(tree):
-    p = tree / "models" / "capabilities.yaml"
-    doc = yaml.safe_load(p.read_text())
-    next(iter(doc.values()))["profiles"] = ["not-published"]
-    p.write_text(yaml.safe_dump(doc, sort_keys=False))
-    assert any("not-published" in x for x in run(tree))
-
-
 def test_group_without_licence_fails(tree):
     edit_lineage(tree, lambda d: d["groups"][0].pop("x-license"))
     assert any("no x-license" in p for p in run(tree))
@@ -96,4 +135,32 @@ def test_group_without_licence_fails(tree):
 
 def test_lock_without_profile_fails(tree):
     (tree / "locks" / "orphan.yaml").write_text("files: []\n")
-    assert any("orphan" in p for p in run(tree))
+    assert any("locks/orphan.yaml has no profile" in p for p in run(tree))
+
+
+def test_profile_without_lock_fails(tree):
+    (tree / "locks" / "qwen.yaml").unlink()
+    assert any("profile 'qwen' has no locks/qwen.yaml" in p for p in run(tree))
+
+
+# A reference to something the tree does not publish is comfyctl's to refuse
+# (tests/catalog/check.sh runs it over the published files alone); this pins that
+# the gate relies on it rather than on a copy of the check.
+def test_profile_naming_an_unpublished_group_fails_comfyctl_check(tree):
+    p = tree / "models" / "profiles.yaml"
+    doc = yaml.safe_load(p.read_text())
+    doc["flux1"].append("not-published")
+    p.write_text(yaml.safe_dump(doc, sort_keys=False))
+    assert comfyctl("build", str(tree / "models"), "-O", str(tree / "comfy.yaml")).exit_code == 0
+    out = comfyctl("check", str(tree / "comfy.yaml"), str(tree / "comfy-lock.yaml"))
+    assert out.exit_code == 1 and "not-published" in out.output
+
+
+def test_capability_naming_an_unpublished_profile_fails_comfyctl_check(tree):
+    p = tree / "models" / "capabilities.yaml"
+    doc = yaml.safe_load(p.read_text())
+    doc["image-t2i-flux1"]["profiles"] = ["not-published"]
+    p.write_text(yaml.safe_dump(doc, sort_keys=False))
+    assert comfyctl("build", str(tree / "models"), "-O", str(tree / "comfy.yaml")).exit_code == 0
+    out = comfyctl("check", str(tree / "comfy.yaml"), str(tree / "comfy-lock.yaml"))
+    assert out.exit_code == 1 and "not-published" in out.output

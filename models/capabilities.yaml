@@ -210,22 +210,22 @@ image-t2i-qwen:
     - qwen-gen
   requires:
     - diffusion_models
-    - text_encoders
+    - text_encoder
     - vae
 image-t2i-qwen-2512:
   profiles:
     - qwen-gen-2512
   requires:
-    - diffusion_models
-    - text_encoders
+    - diffusion_model
+    - text_encoder
     - vae
-    - loras
+    - lora
 image-control-qwen-diffsynth:
   profiles:
     - qwen-diffsynth
   requires:
     - diffusion_models
-    - text_encoders
+    - text_encoder
     - vae
     - loras
     - model_patches
@@ -234,7 +234,7 @@ image-control-qwen:
     - qwen-controlnet
   requires:
     - diffusion_models
-    - text_encoders
+    - text_encoder
     - vae
     - controlnet
 image-edit-qwen-2509:
@@ -242,14 +242,14 @@ image-edit-qwen-2509:
     - qwen-edit-2509
   requires:
     - diffusion_models
-    - text_encoders
+    - text_encoder
     - vae
 image-edit-qwen-2511:
   profiles:
     - qwen-edit-2511
   requires:
     - diffusion_models
-    - text_encoders
+    - text_encoder
     - vae
 video-generate-wan22:
   profiles:
@@ -386,7 +386,7 @@ image-edit-qwen:
     - qwen
   requires:
     - diffusion_models
-    - text_encoders
+    - text_encoder
     - vae
 utility-depth-marigold:
   profiles:
@@ -429,3 +429,51 @@ video-generate-minimax-h3-fast-int8:
     - diffusion_models
     - text_encoders
     - vae
+image-control-flux1:
+  profiles:
+    - flux1-controlnet
+  requires:
+    - checkpoints
+    - text_encoders
+    - vae
+    - loras
+video-generate-minimax-h3-fl2va-int8:
+  profiles:
+    - minimax-h3-int8
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+    - loras
+video-generate-minimax-h3-ref2va-int8:
+  profiles:
+    - minimax-h3-int8
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+    - loras
+utility-depth-anything3:
+  profiles:
+    - utility-depth-anything3
+  requires:
+    - geometry_estimation
+utility-geometry-moge3:
+  profiles:
+    - utility-moge3
+  requires:
+    - geometry_estimation
+utility-pose-sdpose:
+  profiles:
+    - utility-sdpose
+  requires:
+    - checkpoints
+    - diffusion_models
+utility-pose-sam3d-body:
+  profiles:
+    - utility-sam3d-body
+  requires:
+    - checkpoints
+    - detection
+    - diffusion_models
+    - geometry_estimation

@@ -13,14 +13,24 @@ What it refuses, and why each is here:
   may carry entries with no x-origin at all), because the scope is the files
   ComfyUI's own workflow templates load;
 - a Civitai source, an `nsfw` mention, any *.facts.yaml sidecar;
-- a link to anything but an allowlisted public host: a private repository is
-  refused by being absent from that list, so its name never has to be written
-  down in this public file;
+- a source, card link or lock URL naming a repository that is not on
+  sources.allowlist. Every repository name on a public host is checked, not only
+  the host, because a private repository sits on the same host as a public one;
+  a repository is approved by being listed, so no private name is ever written
+  down here;
+- a link to docs.comfy.org or the ComfyUI examples site outside those two prefixes;
 - homelab hosts, paths, budget and cache wording;
 - a group missing from, or extra to, the committed groups.allowlist;
-- a profile or capability that names a group or profile the tree does not
-  publish, and a lock file with no profile or a profile with no lock;
+- a file in the published tree that has no place there: only models/ sources,
+  comfy.yaml, comfy-lock.yaml and one locks/<profile>.yaml per profile;
 - a group without an x-license that names its source.
+
+Whether a profile or capability names something the tree does not publish is
+`comfyctl fetch check`'s job (tests/catalog/check.sh runs it over the published
+files alone), so it is not repeated here.
+
+A message names the file and the rule, never the rejected value: this runs in a
+public repository's logs, and the value is what was meant to stay out.
 
 An unknown licence is not an error: it is reported as a notice, because the
 catalog flags an unknown rather than guessing one.
@@ -38,17 +48,15 @@ import yaml
 
 HERE = pathlib.Path(__file__).resolve().parent
 RESERVED = ("profiles.yaml", "capabilities.yaml", "_meta.yaml")
+SIDE_FILES = ("header.txt", "lock-header.txt")
 
 ALLOWED_KINDS = {"native"}
 
-# The only places a published file may link to. A new public host is a reviewed
-# edit of this tuple.
-ALLOWED_URL_PREFIXES = (
-    "https://huggingface.co/",
+# Links to documentation, not to model repositories. A new public host is a
+# reviewed edit of this tuple.
+DOC_PREFIXES = (
     "https://docs.comfy.org/",
     "https://comfyanonymous.github.io/ComfyUI_examples/",
-    "https://github.com/xinntao/Real-ESRGAN",
-    "https://github.com/kijai/ComfyUI-KJNodes",
 )
 
 # Matched case-insensitively against every published file.
@@ -61,15 +69,66 @@ FORBIDDEN_TEXT = {
     "local path": r"(?<![\w.])/(?:mnt|home|srv|Users|volume\d*)/",
 }
 
-URL = re.compile(r"https?://[^\s'\"<>)\]]+")
+URL = re.compile(r"https?://[^\s'\"<>)\]]*[^\s'\"<>)\]:]")
+# `hf:owner/repo` and `gh:owner/repo@tag` are the manifest's source shorthands.
+SHORT = re.compile(r"(?<![\w/.:-])(hf|gh):([^\s'\"<>)\],@]+)")
+
+
+def read(path: pathlib.Path) -> str:
+    return path.read_text(errors="replace")
+
+
+def approved_sources() -> set[str]:
+    return {
+        line.strip() for line in (HERE / "sources.allowlist").read_text().splitlines()
+        if line.strip() and not line.startswith("#")
+    }
+
+
+def repo_keys(text: str) -> list[tuple[int, str]]:
+    """(line number, `hf:owner/repo` or `gh:owner/repo`) for every repository the text names."""
+    out = []
+    for n, line in enumerate(text.splitlines(), 1):
+        for kind, rest in SHORT.findall(line):
+            out.append((n, f"{kind}:" + "/".join(rest.split("/")[:2])))
+        for url in URL.findall(line):
+            if url.startswith(DOC_PREFIXES):
+                continue
+            m = re.match(r"https://(huggingface\.co|github\.com)/([^/?#]+)/([^/?#]+)", url)
+            if m:
+                kind = "hf" if m.group(1) == "huggingface.co" else "gh"
+                out.append((n, f"{kind}:{m.group(2)}/{m.group(3)}"))
+            else:
+                out.append((n, "other-host"))
+    return out
+
+
+def inventory_problems(root: pathlib.Path) -> list[str]:
+    """Nothing but the published files may sit where a consumer reads."""
+    out = []
+    for p in sorted((root / "models").rglob("*")) + sorted((root / "locks").rglob("*")):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(root)
+        if p.name.endswith(".facts.yaml"):
+            out.append(f"{rel}: a facts sidecar is never published")
+        elif rel.parts[0] == "locks":
+            # one lock per profile, directly under locks/
+            if p.parent != root / "locks" or p.suffix != ".yaml":
+                out.append(f"{rel}: not a published file")
+        elif not (p.suffix == ".yaml" or (p.parent == root / "models" and p.name in SIDE_FILES)):
+            out.append(f"{rel}: not a published file")
+    for p in sorted(root.glob("*.facts.yaml")):
+        out.append(f"{p.name}: a facts sidecar is never published")
+    return out
 
 
 def published_files(root: pathlib.Path) -> list[pathlib.Path]:
     out = [p for p in sorted((root / "models").rglob("*")) if p.is_file()]
+    out += [p for p in sorted((root / "locks").rglob("*")) if p.is_file()]
     for name in ("comfy.yaml", "comfy-lock.yaml"):
         if (root / name).is_file():
             out.append(root / name)
-    out += sorted((root / "locks").glob("*.yaml"))
     return out
 
 
@@ -88,13 +147,6 @@ def load_groups(root: pathlib.Path) -> list[tuple[pathlib.Path, dict]]:
     return out
 
 
-def facts_sidecars(root: pathlib.Path) -> list[str]:
-    """Sidecars in the published tree. comfyctl's own test fixtures keep theirs."""
-    found = [p for d in ("models", "locks") for p in (root / d).rglob("*.facts.yaml")]
-    found += root.glob("*.facts.yaml")
-    return sorted(str(p.relative_to(root)) for p in found)
-
-
 def origin_problems(root: pathlib.Path) -> list[str]:
     out = []
     starter = root / "models" / "starter"
@@ -109,26 +161,41 @@ def origin_problems(root: pathlib.Path) -> list[str]:
                 if starter not in path.parents:
                     out.append(f"{where}: no x-origin; only models/starter/ may carry entries without one")
             elif origin.get("kind") not in ALLOWED_KINDS:
-                out.append(f"{where}: x-origin.kind is {origin.get('kind')!r}, not native")
+                out.append(f"{where}: x-origin.kind is not native")
+    return out
+
+
+def source_problems(root: pathlib.Path) -> list[str]:
+    """Every repository a published file names must be one the allowlist approves."""
+    approved = approved_sources()
+    out = []
+    for p in published_files(root):
+        rel = p.relative_to(root)
+        text = read(p)
+        for n, key in repo_keys(text):
+            if key not in approved:
+                out.append(f"{rel}:{n}: names a repository or host that is not on sources.allowlist")
+        # A source written some other way than the shorthands is just as much a source.
+        for n, line in enumerate(text.splitlines(), 1):
+            m = re.match(r"\s*(?:-\s+)?source:\s*(\S+)", line)
+            if m and not (SHORT.match(m.group(1)) or URL.match(m.group(1))):
+                out.append(f"{rel}:{n}: source is neither hf:, gh: nor a link")
     return out
 
 
 def text_problems(root: pathlib.Path) -> list[str]:
     out = []
     for p in published_files(root):
-        text = p.read_text()
+        text = read(p)
         rel = p.relative_to(root)
         for what, pattern in FORBIDDEN_TEXT.items():
-            m = re.search(pattern, text, re.IGNORECASE)
-            if m:
-                out.append(f"{rel}: {what}: {m.group(0)!r}")
-        for url in URL.findall(text):
-            if not url.startswith(ALLOWED_URL_PREFIXES):
-                out.append(f"{rel}: link outside the allowed public hosts: {url}")
+            for m in re.finditer(pattern, text, re.IGNORECASE):
+                line = text.count("\n", 0, m.start()) + 1
+                out.append(f"{rel}:{line}: {what}")
     # `civitai` as a word is fine in the auth map (a host to credential
     # mapping), and nowhere else in a lineage file.
     for p in lineage_files(root):
-        if re.search(r"civitai", p.read_text(), re.IGNORECASE):
+        if re.search(r"civitai", read(p), re.IGNORECASE):
             out.append(f"{p.relative_to(root)}: mentions Civitai")
     return out
 
@@ -143,7 +210,7 @@ def license_problems(root: pathlib.Path) -> tuple[list[str], list[str]]:
             continue
         for entry in lic:
             if not entry.get("id") or not str(entry.get("source", "")).startswith("https://"):
-                errors.append(f"group {name!r}: x-license needs an id and an https source: {entry}")
+                errors.append(f"group {name!r}: x-license needs an id and an https source")
             elif entry["id"] == "unknown":
                 unknown.append(f"group {name!r}: licence unknown, source {entry['source']}")
     return errors, unknown
@@ -159,37 +226,24 @@ def allowlist_problems(root: pathlib.Path) -> list[str]:
             + "".join("\n    " + line for line in diff)]
 
 
-def boundary_problems(root: pathlib.Path) -> list[str]:
-    models = root / "models"
-    groups = {g["name"] for _, g in load_groups(root)}
-    profiles = yaml.safe_load((models / "profiles.yaml").read_text()) or {}
-    caps = yaml.safe_load((models / "capabilities.yaml").read_text()) or {}
-    out = []
-    for name, members in profiles.items():
-        for m in members:
-            if m not in groups and m not in profiles:
-                out.append(f"profile {name!r} names {m!r}, which this tree does not publish")
-    for name, spec in caps.items():
-        for p in spec.get("profiles") or []:
-            if p not in profiles and p not in groups:
-                out.append(f"capability {name!r} names {p!r}, which this tree does not publish")
+def lock_pairing_problems(root: pathlib.Path) -> list[str]:
+    """One lock per profile and one profile per lock; comfyctl checks their contents."""
+    profiles = set(yaml.safe_load((root / "models" / "profiles.yaml").read_text()) or {})
     locks = {p.stem for p in (root / "locks").glob("*.yaml")}
-    for p in sorted(locks - set(profiles)):
-        out.append(f"locks/{p}.yaml has no profile of that name")
-    for p in sorted(set(profiles) - locks):
-        out.append(f"profile {p!r} has no locks/{p}.yaml")
-    return out
+    return ([f"locks/{p}.yaml has no profile of that name" for p in sorted(locks - profiles)]
+            + [f"profile {p!r} has no locks/{p}.yaml" for p in sorted(profiles - locks)])
 
 
 def problems(root: pathlib.Path) -> tuple[list[str], list[str]]:
     """(problems, notices) for the tree at `root`."""
-    found = [f"{s}: a facts sidecar is never published" for s in facts_sidecars(root)]
+    found = inventory_problems(root)
     found += origin_problems(root)
+    found += source_problems(root)
     found += text_problems(root)
     lic_errors, unknown = license_problems(root)
     found += lic_errors
     found += allowlist_problems(root)
-    found += boundary_problems(root)
+    found += lock_pairing_problems(root)
     return found, unknown
 
 

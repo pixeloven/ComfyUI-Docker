@@ -1,0 +1,13 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: depth_anything_3_mono_large.safetensors
+    url: https://huggingface.co/Comfy-Org/Depth-Anything-3/resolve/248c0c2c1fca3cf3046db1d0d3d5256f2d078f41/geometry_estimation/depth_anything_3_mono_large.safetensors
+    paths:
+      - path: models/geometry_estimation/depth_anything_3_mono_large.safetensors
+    hashes:
+      - hash: 9b44eda5bedba5b4e125686fdb79d1db309c1b9785277576eb930f885b008f96
+        type: SHA256
+    type: geometry_estimation

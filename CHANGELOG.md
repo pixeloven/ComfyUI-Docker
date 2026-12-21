@@ -16,28 +16,27 @@ see `VERSIONING.md`.
 
 - **The model catalog now lists the 150 models ComfyUI's official workflow
   templates load.** The `comfyctl` image's `/catalog/` gains references to them
-  (source, pinned revision, file, size, sha256; never the weights): 79 profiles,
-  one per model family set, such as `flux1-image` or `wan22-5b`, and 57
+  (source, pinned revision, file, size, sha256; never the weights): 68 profiles,
+  one per model family set, such as `flux1` or `wan22-5b`, and 64
   capabilities named `<media>-<task>-<family>[-<variant>]` that say what a workflow
-  needs. Each file carries the templates and tutorial pages that use it. Each
+  needs. Each file carries the templates that load it, and the tutorial page
+  where Comfy publishes one. Each
   group carries an `x-license` copied from its upstream model card, and one
   group whose card states no licence (`flux2-loras`) is flagged `unknown`, not
   guessed. A minor change: models and profiles added, none removed. The four
   starter profiles keep their names and groups.
   The source is now `models/<family>/<lineage>.yaml`, built into `comfy.yaml` with
   `comfyctl fetch build`, and `docs/user-guides/model-catalog.md` describes it.
-  Two things a deployment may notice: the starter locks name the shared model
-  folders by their plural `type` (`diffusion_models`, `text_encoders`, `loras`;
-  the URLs, paths and hashes are unchanged), and the Lightning LoRA is pinned
-  to a revision instead of `main`. Nine groups (twelve files) belong to no
-  profile yet and are only in `comfy-lock.yaml`.
+  The default set's locks are unchanged, and its Lightning LoRA is now pinned to
+  the revision that `main` pointed at instead of following `main`. Every one of
+  the 150 files is in a profile a capability names, so none is reachable only
+  through the full lock (`comfy-lock.yaml`, about 1.2 TB).
 - **A publish gate for the catalog (`make catalog-gate`, CI's `validate-models`).**
   It fails a change that adds anything but an official-template reference,
-  a Civitai source, a link outside a short list of public hosts, a group missing
+  a Civitai source, a repository not on an approved list, a group missing
   from `tests/catalog/groups.allowlist`, a profile that names a group the
   tree does not publish, or a secret (gitleaks), and it runs `fetch check`
   over the published files alone.
-
 - **A Helm chart, `charts/comfyui` (#52).** `helm install comfyui
   oci://ghcr.io/pixeloven/charts/comfyui --version X.Y.Z` deploys the same
   ComfyUI as `examples/kubernetes/`: a `Recreate` Deployment running as UID/GID

@@ -17,7 +17,7 @@ groups:
         source: hf:Comfy-Org/Qwen-Image_ComfyUI
         revision: 7beb7b647f04469fbe64ba8adc2bb0d7e5e9f73f
         file: split_files/diffusion_models/qwen_image_2512_fp8_e4m3fn.safetensors
-        type: diffusion_models
+        type: diffusion_model
         x-bytes: 20430679144
         x-variant:
           of: qwen-image-2512
@@ -35,7 +35,7 @@ groups:
         source: hf:Comfy-Org/Qwen-Image_ComfyUI
         revision: 7beb7b647f04469fbe64ba8adc2bb0d7e5e9f73f
         file: split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors
-        type: text_encoders
+        type: text_encoder
         x-bytes: 9384670680
         x-variant:
           of: qwen-2.5-vl-7b
@@ -144,7 +144,7 @@ groups:
         source: hf:lightx2v/Qwen-Image-Lightning
         revision: e74da8d4e71a54b341de86aa9f8d2509165aa513
         file: Qwen-Image-Lightning-4steps-V1.0.safetensors
-        type: loras
+        type: lora
         x-bytes: 1698951104
         x-variant:
           of: qwen-image-lightning-4steps-v1.0
