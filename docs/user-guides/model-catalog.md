@@ -107,7 +107,7 @@ it can run. Where an entry serves several modes with no single Comfy tag it take
 | Capability | Modes the same files serve |
 |---|---|
 | `video-generate-ltx23-dev-fp8-distill-1-1` | text to video, image to video and image-plus-audio video |
-| `video-generate-wan22`, `video-generate-wan22-5b` | text to video, image to video and first/last frame |
+| `video-generate-wan22`, `video-generate-wan22-5b` | text to video and image to video; the Wan 2.2 14B first/last-frame workflow installs through `video-i2v-wan22-14b-fp8`, which holds the two 4-step LoRAs it loads |
 | `video-generate-wan22-conditioned` | audio-driven, control-video, camera-path and character motion transfer |
 | `video-generate-minimax-h3-fl2va-int8` | the int8 FL2VA checkpoint: text to video, image to video, and continuing a clip |
 | `video-generate-minimax-h3-ref2va-int8` | the int8 Ref2VA checkpoint: reference-to-video and multi-frame reference |

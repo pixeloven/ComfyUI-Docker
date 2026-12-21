@@ -351,7 +351,10 @@ def pin_misfits(lock_models, by_path):
             m = re.fullmatch(r"https://huggingface\.co/([^/]+/[^/]+)/resolve/([0-9a-f]{40})/(.*)", e["url"])
             pin = f.get("revision", "")
             ok = bool(m) and m.group(1) == source[3:] and m.group(3) == file
-            ok = ok and (m.group(2) == pin if re.fullmatch("[0-9a-f]{40}", pin) else True)
+            if "x-origin" in f:
+                ok = ok and m.group(2) == pin and bool(re.fullmatch("[0-9a-f]{40}", pin))
+            elif re.fullmatch("[0-9a-f]{40}", pin):
+                ok = ok and m.group(2) == pin
         elif source.startswith("gh:"):
             repo, _, tag = source[3:].rpartition("@")
             ok = e["url"] == f"https://github.com/{repo}/releases/download/{tag}/{file}"
@@ -377,6 +380,15 @@ def test_the_pin_check_rejects_a_stale_pin_and_a_substitution_between_approved_s
     a["url"], b["url"] = b["url"], a["url"]  # both URLs are approved, each at the other's path
     swapped = {e["paths"][0]["path"] for e in (a, b)}
     assert {p for p, _ in pin_misfits(models, by_path)} == swapped
+    # a native entry that loses its pin no longer accepts whichever commit the lock holds
+    unpinned = copy.deepcopy(by_path)
+    native = next(p for p, f in unpinned.items() if "x-origin" in f and f["source"].startswith("hf:"))
+    for lost in ({"revision": "main"}, None):
+        unpinned[native] = dict(unpinned[native])
+        unpinned[native].pop("revision", None)
+        if lost:
+            unpinned[native].update(lost)
+        assert [p for p, _ in pin_misfits(yml("comfy-lock.yaml")["models"], unpinned)] == [native]
     stale = copy.deepcopy(yml("comfy-lock.yaml")["models"])
     stale[0]["url"] = re.sub(r"/resolve/[0-9a-f]{40}/", "/resolve/" + "0" * 40 + "/", stale[0]["url"])
     assert [p for p, _ in pin_misfits(stale, by_path)] == [stale[0]["paths"][0]["path"]]
@@ -396,9 +408,14 @@ def loader_misfits(loaders, exceptions, locks):
         if template not in locks:
             continue
         for name, folders in names.items():
-            skipped = name in exceptions.get(template, {}).get("names", [])
             want = {f"models/{folder}/{name}" for folder in folders}
-            if not skipped and not want <= locks[template].get(name, set()):
+            have = locks[template].get(name, set())
+            # The exception names the exact paths the lock installs, so only the disclosed difference passes.
+            allowed = exceptions.get(template, {}).get("names", {}).get(name)
+            if allowed is not None:
+                if have != set(allowed):
+                    out.append((template, name))
+            elif not want <= have:
                 out.append((template, name))
     return out
 
@@ -425,21 +442,23 @@ def test_every_loader_input_is_installed_by_the_selected_lock_at_the_folder_the_
     assert loader_misfits(TAGS["loaders"], TAGS["directory_exceptions"], locks_by_template()) == []
 
 
-def test_the_loader_fixture_names_every_published_file_each_template_loads():
-    # A dropped fixture row would otherwise drop its coverage.
+def _fixture_covers(loaders):
     want = {t: set() for t in list(WORKFLOWS["workflows"]) + list(WORKFLOWS["outside"])}
     for f in files():
         name = f.get("as") or f["file"].rsplit("/", 1)[-1]
         for t in (f.get("x-origin") or {}).get("templates", []):
             want[t].add(name)
-    for template, names in want.items():
-        assert names <= set(TAGS["loaders"].get(template, {})), template
-    assert set(TAGS["loaders"]) <= set(want)
+    return all(names <= set(loaders.get(template, {})) for template, names in want.items()) and set(loaders) <= set(want)
+
+
+def test_the_loader_fixture_names_every_published_file_each_template_loads():
+    # A dropped fixture row would otherwise drop its coverage.
+    assert _fixture_covers(TAGS["loaders"])
 
 
 def test_the_only_folder_exception_is_the_disclosed_one():
     assert TAGS["directory_exceptions"] == {"flux_depth_lora_example": {
-        "names": ["flux1-dev-fp8.safetensors"], "reason": TAGS["directory_exceptions"]["flux_depth_lora_example"]["reason"]}}
+        "names": {"flux1-dev-fp8.safetensors": ["models/checkpoints/flux1-dev-fp8.safetensors"]}, "reason": TAGS["directory_exceptions"]["flux_depth_lora_example"]["reason"]}}
     assert TAGS["loaders"]["flux_depth_lora_example"]["flux1-dev-fp8.safetensors"] == ["diffusion_models"]
     assert "flux1-dev-fp8.safetensors" in DOC
 
@@ -459,3 +478,19 @@ def test_the_loader_check_rejects_a_file_installed_in_the_wrong_folder_and_a_los
     other = copy.deepcopy(locks)
     other["flux1_dev_uso_reference_image_gen"]["flux1-dev-fp8.safetensors"] = {"models/diffusion_models/flux1-dev-fp8.safetensors"}
     assert loader_misfits(TAGS["loaders"], TAGS["directory_exceptions"], other) == [("flux1_dev_uso_reference_image_gen", "flux1-dev-fp8.safetensors")]
+    # the exception covers only the disclosed path: any other install of the pair fails
+    depth = "flux_depth_lora_example"
+    for paths in ({"models/loras/flux1-dev-fp8.safetensors"},
+                  {"models/checkpoints/flux1-dev-fp8.safetensors", "models/loras/flux1-dev-fp8.safetensors"},
+                  set()):
+        broken = copy.deepcopy(locks)
+        broken[depth]["flux1-dev-fp8.safetensors"] = paths
+        assert loader_misfits(TAGS["loaders"], TAGS["directory_exceptions"], broken) == [(depth, "flux1-dev-fp8.safetensors")]
+
+
+def test_a_lost_fixture_row_fails_the_coverage_check():
+    template = "image_qwen_image_2_1_t2i"
+    loaders = copy.deepcopy(TAGS["loaders"])
+    name = next(iter(loaders[template]))
+    del loaders[template][name]
+    assert not _fixture_covers(loaders)

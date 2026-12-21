@@ -306,7 +306,8 @@ exceptions:
     reason: "Tagged FLF2V; the 4-step LoRAs it loads are held only by the Wan 2.2 14B image-to-video set, which this catalog names an i2v set."
 directory_exceptions:
   flux_depth_lora_example:
-    names: [flux1-dev-fp8.safetensors]
+    names:
+      flux1-dev-fp8.safetensors: [models/checkpoints/flux1-dev-fp8.safetensors]
     reason: "The template loads it with a diffusion-model loader; the catalog installs it under checkpoints, where the other FLUX.1 template that uses it loads it. The workflow's row in the doc says to place it there too."
 loaders:
   3d_moge_panorama_to_mesh:
