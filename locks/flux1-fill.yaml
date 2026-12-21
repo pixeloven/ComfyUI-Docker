@@ -1,0 +1,45 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: flux1-dev-kontext_fp8_scaled.safetensors
+    url: https://huggingface.co/Comfy-Org/flux1-kontext-dev_ComfyUI/resolve/6799032a16e9c37154e5474d4a308e378e3359a8/split_files/diffusion_models/flux1-dev-kontext_fp8_scaled.safetensors
+    paths:
+      - path: models/diffusion_models/flux1-dev-kontext_fp8_scaled.safetensors
+    hashes:
+      - hash: 630ba795ec64283b4230ea23cf79406c2c68b7c578229ed139f30043eadb30a2
+        type: SHA256
+    type: diffusion_models
+  - model: flux1-fill-dev.safetensors
+    url: https://huggingface.co/black-forest-labs/FLUX.1-Fill-dev/resolve/358293da0354175698b67ec8299acf928313a78a/flux1-fill-dev.safetensors
+    paths:
+      - path: models/diffusion_models/flux1-fill-dev.safetensors
+    hashes:
+      - hash: 03e289f530df51d014f48e675a9ffa2141bc003259bf5f25d75b957e920a41ca
+        type: SHA256
+    type: diffusion_models
+  - model: clip_l.safetensors
+    url: https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5/clip_l.safetensors
+    paths:
+      - path: models/text_encoders/clip_l.safetensors
+    hashes:
+      - hash: 660c6f5b1abae9dc498ac2d21e1347d2abdb0cf6c0c0c8576cd796491d9a6cdd
+        type: SHA256
+    type: text_encoders
+  - model: t5xxl_fp16.safetensors
+    url: https://huggingface.co/Comfy-Org/void-model/resolve/04f075155787f4176ae146ad37e92fef317be5cc/text_encoders/t5xxl_fp16.safetensors
+    paths:
+      - path: models/text_encoders/t5xxl_fp16.safetensors
+    hashes:
+      - hash: 6e480b09fae049a72d2a8c5fbccb8d3e92febeb233bbe9dfe7256958a9167635
+        type: SHA256
+    type: text_encoders
+  - model: ae.safetensors
+    url: https://huggingface.co/Comfy-Org/Lumina_Image_2.0_Repackaged/resolve/5b072540ef86570fecb8249c505f23d5bdeb88cd/split_files/vae/ae.safetensors
+    paths:
+      - path: models/vae/ae.safetensors
+    hashes:
+      - hash: afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38
+        type: SHA256
+    type: vae

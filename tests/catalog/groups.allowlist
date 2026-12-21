@@ -32,9 +32,11 @@ ltx23-text-encoders
 ltx23-union-lora
 ltx23-upscalers
 minimax-h3-audio-vae
-minimax-h3-diffusion
 minimax-h3-fast-int8-model
-minimax-h3-loras
+minimax-h3-fl2va-diffusion
+minimax-h3-fl2va-lora
+minimax-h3-ref2va-diffusion
+minimax-h3-ref2va-lora
 minimax-h3-text-encoders
 minimax-h3-video-vae-int8
 preview-decoders
@@ -50,6 +52,8 @@ qwen-image-generation-diffusion
 qwen-image-generation-loras
 qwen-image-instantx-controlnets
 qwen-image-lightning
+qwen-image-text-encoder
+qwen-image-vae
 qwen-image21-diffusion
 qwen-image21-pe-i2i-text-encoder
 qwen-image21-pe-t2i-text-encoder

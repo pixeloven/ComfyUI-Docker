@@ -6,7 +6,7 @@ summary: |-
   two Comfy-packaged turbo LoRAs. The two tasks share encoders and VAEs, not diffusion
   weights. The MiniMax H3 community license applies.
 groups:
-  - name: minimax-h3-diffusion
+  - name: minimax-h3-fl2va-diffusion
     x-license:
       - id: other
         name: minimax-h3-community-license-agreement
@@ -27,6 +27,12 @@ groups:
             - video_minimax_h3_i2v
             - video_minimax_h3_i2v_continuation
             - video_minimax_h3_t2v
+  - name: minimax-h3-ref2va-diffusion
+    x-license:
+      - id: other
+        name: minimax-h3-community-license-agreement
+        source: https://huggingface.co/Comfy-Org/MiniMax-H3
+    files:
       - install: models/diffusion_models/
         source: hf:Comfy-Org/MiniMax-H3
         revision: a98869194787969724c7425d95d0ed73ce9202af
@@ -94,14 +100,11 @@ groups:
             - video_minimax_h3_multiframe_reference
             - video_minimax_h3_r2v
             - video_minimax_h3_t2v
-  - name: minimax-h3-loras
+  - name: minimax-h3-fl2va-lora
     x-license:
       - id: other
         name: minimax-h3-community-license-agreement
         source: https://huggingface.co/lightx2v/Minimax-h3-Turbo
-      - id: other
-        name: minimax-h3-community-license-agreement
-        source: https://huggingface.co/Comfy-Org/MiniMax-H3
     files:
       - install: models/loras/
         source: hf:lightx2v/Minimax-h3-Turbo
@@ -118,6 +121,12 @@ groups:
             - video_minimax_h3_i2v
             - video_minimax_h3_i2v_continuation
             - video_minimax_h3_t2v
+  - name: minimax-h3-ref2va-lora
+    x-license:
+      - id: other
+        name: minimax-h3-community-license-agreement
+        source: https://huggingface.co/Comfy-Org/MiniMax-H3
+    files:
       - install: models/loras/
         source: hf:Comfy-Org/MiniMax-H3
         revision: a98869194787969724c7425d95d0ed73ce9202af

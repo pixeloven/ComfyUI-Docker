@@ -19,14 +19,6 @@ models:
       - hash: 8e4eeda70dd5037ab1ba2bef6b417f9f901e26093117cf397f741fc1fdaaf3f1
         type: SHA256
     type: diffusion_models
-  - model: qwen_image_2512_fp8_e4m3fn.safetensors
-    url: https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/7beb7b647f04469fbe64ba8adc2bb0d7e5e9f73f/split_files/diffusion_models/qwen_image_2512_fp8_e4m3fn.safetensors
-    paths:
-      - path: models/diffusion_models/qwen_image_2512_fp8_e4m3fn.safetensors
-    hashes:
-      - hash: 5dc80554d5d83390046a2f4a94ece06afb7700bf7b0aaf8bde9769793875876b
-        type: SHA256
-    type: diffusion_model
   - model: krea2_darkbrush.safetensors
     url: https://huggingface.co/krea/Krea-2-LoRA-darkbrush/resolve/af7645f3502694cfc9fd69b9c2dca113344df33d/darkbrush.safetensors
     paths:

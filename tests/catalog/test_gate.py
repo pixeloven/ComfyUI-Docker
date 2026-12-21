@@ -39,9 +39,9 @@ def test_published_tree_is_clean():
     assert run(REPO) == []
 
 
-def test_only_unknown_licence_is_flagged_as_a_notice():
+def test_only_unknown_licence_is_flagged_and_names_a_position_not_a_value():
     _, notices = gate.problems(REPO)
-    assert len(notices) == 1 and "flux2-loras" in notices[0]
+    assert notices == ["models/flux/flux2.yaml: group #1: licence unknown"]
 
 
 def test_non_native_kind_fails(tree):
@@ -80,19 +80,83 @@ def test_forbidden_text_is_never_echoed(tree):
     assert found and not any("bazzite" in p for p in found)
 
 
-@pytest.mark.parametrize("where,line", [
-    ("source", f"hf:{PRIVATE_REPO}"),
-    ("card link", f"https://huggingface.co/{PRIVATE_REPO}"),
-    ("lock url", f"https://huggingface.co/{PRIVATE_REPO}/resolve/abc/f.safetensors"),
-    ("github", f"https://github.com/{PRIVATE_REPO}"),
-    ("other host", "https://example.com/model"),
-    ("short github source", f"gh:{PRIVATE_REPO}@v1"),
-])
-def test_repository_off_the_allowlist_fails_and_is_not_named(tree, where, line):
-    path = edit_lineage(tree, lambda d: d.update(summary=d["summary"] + "\n" + line))
-    found = [p for p in run(tree) if "sources.allowlist" in p]
-    assert found, where
+def lineage_path(root):
+    return next(p for p in sorted((root / "models" / "qwen").glob("*.yaml")) if p.name not in gate.RESERVED)
+
+
+def edit_text(path, old, new):
+    text = path.read_text()
+    assert old in text, old
+    path.write_text(text.replace(old, new, 1))
+
+
+def assert_safe(found, location):
+    hits = [p for p in found if p.startswith(location)]
+    assert hits, (location, found)
     assert not any("acme" in p or "secret-model" in p for p in found)
+
+
+@pytest.mark.parametrize("prose", [
+    f"https://huggingface.co/{PRIVATE_REPO}", f"https://github.com/{PRIVATE_REPO}",
+    "https://example.com/model", f"gh:{PRIVATE_REPO}@v1",
+])
+def test_repository_off_the_allowlist_in_prose_fails_with_its_line(tree, prose):
+    path = edit_lineage(tree, lambda d: d.update(summary=d["summary"] + "\n" + prose))
+    assert_safe(run(tree), f"{path.relative_to(tree)}:")
+
+
+def test_source_field_off_the_allowlist_fails_at_its_field_even_when_quoted(tree):
+    path = lineage_path(tree)
+    first = yaml.safe_load(path.read_text())["groups"][0]["files"][0]["source"]
+    edit_text(path, f"source: {first}", f'source: "hf:{PRIVATE_REPO}"')
+    assert_safe(run(tree), f"{path.relative_to(tree)}: groups[0].files[0].source: names a repository")
+
+
+def test_a_quoted_source_on_the_allowlist_passes(tree):
+    path = lineage_path(tree)
+    first = yaml.safe_load(path.read_text())["groups"][0]["files"][0]["source"]
+    edit_text(path, f"source: {first}", f'source: "{first}"')
+    assert run(tree) == []
+
+
+def test_licence_link_off_the_allowlist_fails_at_its_field(tree):
+    path = lineage_path(tree)
+    first = yaml.safe_load(path.read_text())["groups"][0]["x-license"][0]["source"]
+    edit_text(path, f"source: {first}", f"source: https://huggingface.co/{PRIVATE_REPO}")
+    assert_safe(run(tree), f"{path.relative_to(tree)}: groups[0].x-license[0].source: names a repository")
+
+
+@pytest.mark.parametrize("name", ["locks/qwen.yaml", "comfy-lock.yaml"])
+def test_lock_url_off_the_allowlist_fails_at_its_field(tree, name):
+    path = tree / name
+    first = yaml.safe_load(path.read_text())["models"][0]["url"]
+    edit_text(path, first, f"https://huggingface.co/{PRIVATE_REPO}/resolve/abc/f.safetensors")
+    assert_safe(run(tree), f"{name}: models[0].url: names a repository")
+
+
+def test_manifest_source_off_the_allowlist_fails_at_its_field(tree):
+    path = tree / "comfy.yaml"
+    first = yaml.safe_load(path.read_text())["models"][0]["files"][0]["source"]
+    edit_text(path, f"source: {first}", f"source: gh:{PRIVATE_REPO}@v1")
+    assert_safe(run(tree), "comfy.yaml: models[0].files[0].source: names a repository")
+
+
+def test_source_in_no_known_form_fails(tree):
+    path = lineage_path(tree)
+    first = yaml.safe_load(path.read_text())["groups"][0]["files"][0]["source"]
+    edit_text(path, f"source: {first}", "source: civitai-ish-thing")
+    assert_safe(run(tree), f"{path.relative_to(tree)}: groups[0].files[0].source: not an hf:")
+
+
+def test_messages_name_positions_not_catalog_values(tree):
+    path = lineage_path(tree)
+    doc = yaml.safe_load(path.read_text())
+    group = doc["groups"][0]["name"]
+    doc["groups"][0]["files"][0]["x-origin"]["kind"] = "custom"
+    doc["groups"][0].pop("x-license")
+    path.write_text(yaml.safe_dump(doc, sort_keys=False))
+    found = run(tree)
+    assert found and not any(group in p or doc["groups"][0]["files"][0]["file"] in p for p in found)
 
 
 def test_allowed_repository_with_a_different_name_on_the_same_host_fails(tree):

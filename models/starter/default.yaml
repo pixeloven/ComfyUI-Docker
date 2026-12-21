@@ -2,13 +2,14 @@ family: starter
 lineage: default
 summary: |-
   The default set the ComfyUI images fetch: a 9.5 MB preview profile for quick checks,
-  Qwen-Image text-to-image (fp8) with its text encoder and VAE, an optional 4-step
+  Qwen-Image text-to-image (fp8), its text encoder and VAE as groups other Qwen
+  profiles reuse, an optional 4-step
   Lightning LoRA, and the Real-ESRGAN x4 upscaler. The four starter profiles are
   preview, image, image-fast and everything. A file that is also a tutorial-native
   reference is defined here once, with its x-origin, and nowhere else.
 groups:
   - name: qwen-image
-    description: Qwen-Image 20B text-to-image, fp8, with its text encoder and VAE.
+    description: Qwen-Image 20B text-to-image checkpoint, fp8 (the 2512 release).
     x-license:
       - id: apache-2.0
         source: https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI
@@ -31,6 +32,12 @@ groups:
             - template_qwen_Image_2512_360_lora
           tutorials:
             - https://docs.comfy.org/tutorials/image/qwen/qwen-image-2512
+  - name: qwen-image-text-encoder
+    description: The Qwen2.5-VL text encoder Qwen-Image models share.
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI
+    files:
       - install: models/text_encoders/
         source: hf:Comfy-Org/Qwen-Image_ComfyUI
         revision: 7beb7b647f04469fbe64ba8adc2bb0d7e5e9f73f
@@ -83,6 +90,12 @@ groups:
             - https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit
             - https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit-2511
             - https://docs.comfy.org/tutorials/image/qwen/qwen-image-layered
+  - name: qwen-image-vae
+    description: The VAE Qwen-Image models share.
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI
+    files:
       - install: models/vae/
         source: hf:Comfy-Org/Qwen-Image_ComfyUI
         revision: 7beb7b647f04469fbe64ba8adc2bb0d7e5e9f73f

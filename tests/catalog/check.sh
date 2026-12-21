@@ -20,20 +20,35 @@ GITLEAKS_IMAGE=ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-comfyctl fetch build ../models -O "$work/comfy.yaml" --header ../models/header.txt --output plain
+# Run one named check. comfyctl's messages quote catalog values, and this runs in
+# a public log, so in CI a failure names the check and leaves the detail to a
+# local run; locally the detail is printed.
+step() {
+  local name="$1"; shift
+  if ! "$@" > "$work/out.log" 2>&1; then
+    echo "::error::catalog check failed: ${name}" >&2
+    [ -n "${CI:-}" ] || cat "$work/out.log" >&2
+    [ -z "${CI:-}" ] || echo "Rerun 'make catalog-gate' locally for the detail." >&2
+    exit 1
+  fi
+}
+
+step "comfy.yaml builds from models/" comfyctl fetch build ../models -O "$work/comfy.yaml" --header ../models/header.txt --output plain
 cmp -s "$work/comfy.yaml" comfy.yaml || {
   echo "comfy.yaml is not what 'comfyctl fetch build models/' makes: rebuild it (see models/header.txt)" >&2
   exit 1
 }
 
+# The gate's own messages carry no catalog values, so they print as they are.
 (cd services && uv run --locked python ../tests/catalog/gate.py ..)
 
 mkdir "$work/pub"
 cp -r models locks comfy.yaml comfy-lock.yaml "$work/pub/"
-comfyctl fetch check "$work/pub/comfy.yaml" "$work/pub/comfy-lock.yaml" --output plain
+step "manifest and lock agree" comfyctl fetch check "$work/pub/comfy.yaml" "$work/pub/comfy-lock.yaml" --output plain
 for lock in "$work"/pub/locks/*.yaml; do
-  comfyctl fetch check "$work/pub/comfy.yaml" "$lock" \
-    --profile "$(basename "${lock%.yaml}")" --parent "$work/pub/comfy-lock.yaml" --output plain > /dev/null
+  profile="$(basename "${lock%.yaml}")"
+  step "profile ${profile}: lock matches the full lock" comfyctl fetch check "$work/pub/comfy.yaml" "$lock" \
+    --profile "$profile" --parent "$work/pub/comfy-lock.yaml" --output plain
 done
 
 # One scanned root, stated: `gitleaks dir` takes a single path and quietly

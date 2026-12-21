@@ -147,12 +147,21 @@ def load_groups(root: pathlib.Path) -> list[tuple[pathlib.Path, dict]]:
     return out
 
 
+def indexed_groups(root: pathlib.Path) -> list[tuple[pathlib.Path, int, dict]]:
+    """Groups with their position in their file: a message names a position, never a catalog value."""
+    out = []
+    for p in lineage_files(root):
+        for i, g in enumerate((yaml.safe_load(p.read_text()) or {}).get("groups") or []):
+            out.append((p, i, g))
+    return out
+
+
 def origin_problems(root: pathlib.Path) -> list[str]:
     out = []
     starter = root / "models" / "starter"
-    for path, group in load_groups(root):
-        for f in group.get("files") or []:
-            where = f"{path.relative_to(root)}: group {group.get('name')!r}, {f.get('file')}"
+    for path, gi, group in indexed_groups(root):
+        for fi, f in enumerate(group.get("files") or []):
+            where = f"{path.relative_to(root)}: group #{gi}, file #{fi}"
             source = str(f.get("source", ""))
             if source.startswith("civitai:") or "civitai.com" in source:
                 out.append(f"{where}: Civitai source")
@@ -165,22 +174,60 @@ def origin_problems(root: pathlib.Path) -> list[str]:
     return out
 
 
+def source_key(value: str) -> str | None:
+    """`hf:owner/repo`, `gh:owner/repo` or `other-host` for a decoded source or URL; None when it is neither."""
+    keys = repo_keys(value)
+    if len(keys) == 1 and (SHORT.fullmatch(value.split("@")[0]) or URL.fullmatch(value)):
+        return keys[0][1]
+    return None
+
+
+def walk(node, path=""):
+    """(location, key, value) for every string under a `source` or `url` key, and every URL used as a key."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            here = f"{path}.{k}" if path else str(k)
+            if k in ("source", "url") and isinstance(v, str):
+                yield here, k, v
+            elif isinstance(k, str) and URL.match(k):
+                yield here, "key", k
+            yield from walk(v, here)
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from walk(v, f"{path}[{i}]")
+
+
 def source_problems(root: pathlib.Path) -> list[str]:
-    """Every repository a published file names must be one the allowlist approves."""
+    """Every repository a published file names must be one the allowlist approves.
+
+    Checked twice: on the decoded fields (so quoting and escaping cannot hide a
+    source), and on the text (so a link in prose cannot).
+    """
     approved = approved_sources()
     out = []
     for p in published_files(root):
+        if p.suffix != ".yaml":
+            continue
         rel = p.relative_to(root)
-        text = read(p)
-        for n, key in repo_keys(text):
+        try:
+            doc = yaml.safe_load(read(p))
+        except yaml.YAMLError:
+            out.append(f"{rel}: not valid YAML")
+            continue
+        for where, kind, value in walk(doc):
+            if value.startswith(DOC_PREFIXES):
+                continue
+            key = source_key(value)
+            if key is None:
+                out.append(f"{rel}: {where}: not an hf:, gh: or https source")
+            elif key not in approved:
+                out.append(f"{rel}: {where}: names a repository or host that is not on sources.allowlist")
+    for p in published_files(root):
+        rel = p.relative_to(root)
+        for n, key in repo_keys(read(p)):
             if key not in approved:
                 out.append(f"{rel}:{n}: names a repository or host that is not on sources.allowlist")
-        # A source written some other way than the shorthands is just as much a source.
-        for n, line in enumerate(text.splitlines(), 1):
-            m = re.match(r"\s*(?:-\s+)?source:\s*(\S+)", line)
-            if m and not (SHORT.match(m.group(1)) or URL.match(m.group(1))):
-                out.append(f"{rel}:{n}: source is neither hf:, gh: nor a link")
-    return out
+    return sorted(set(out))
 
 
 def text_problems(root: pathlib.Path) -> list[str]:
@@ -202,28 +249,32 @@ def text_problems(root: pathlib.Path) -> list[str]:
 
 def license_problems(root: pathlib.Path) -> tuple[list[str], list[str]]:
     errors, unknown = [], []
-    for path, group in load_groups(root):
-        name = group.get("name")
+    for path, gi, group in indexed_groups(root):
+        where = f"{path.relative_to(root)}: group #{gi}"
         lic = group.get("x-license")
         if not lic:
-            errors.append(f"{path.relative_to(root)}: group {name!r} has no x-license")
+            errors.append(f"{where}: no x-license")
             continue
         for entry in lic:
             if not entry.get("id") or not str(entry.get("source", "")).startswith("https://"):
-                errors.append(f"group {name!r}: x-license needs an id and an https source")
+                errors.append(f"{where}: x-license needs an id and an https source")
             elif entry["id"] == "unknown":
-                unknown.append(f"group {name!r}: licence unknown, source {entry['source']}")
+                unknown.append(f"{where}: licence unknown")
     return errors, unknown
 
 
 def allowlist_problems(root: pathlib.Path) -> list[str]:
-    committed = (HERE / "groups.allowlist").read_text().split()
-    actual = sorted(g["name"] for _, g in load_groups(root))
-    if committed == actual:
-        return []
-    diff = difflib.unified_diff(committed, actual, "groups.allowlist", "models/", lineterm="", n=0)
-    return ["group names differ from tests/catalog/groups.allowlist (edit it in the same change):"
-            + "".join("\n    " + line for line in diff)]
+    committed = set((HERE / "groups.allowlist").read_text().split())
+    actual = [g["name"] for _, g in load_groups(root)]
+    out = []
+    if len(actual) != len(set(actual)):
+        out.append("a group name is used twice")
+    extra = len(set(actual) - committed)
+    missing = len(committed - set(actual))
+    if extra or missing:
+        out.append(f"groups differ from tests/catalog/groups.allowlist: {extra} not listed, {missing} listed but absent "
+                   "(compare locally; edit the allowlist in the same change)")
+    return out
 
 
 def lock_pairing_problems(root: pathlib.Path) -> list[str]:

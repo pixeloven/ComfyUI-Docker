@@ -8,9 +8,13 @@ preview:
   - preview-decoders
 image:
   - qwen-image
+  - qwen-image-text-encoder
+  - qwen-image-vae
   - real-esrgan
 image-fast:
   - qwen-image
+  - qwen-image-text-encoder
+  - qwen-image-vae
   - qwen-image-lightning
   - real-esrgan
 everything:
@@ -26,7 +30,8 @@ anima-lllite-v2:
 anima-base-v10:
   - anima-base-v10-diffusion
   - anima-qwen3-text-encoder
-  - qwen-image
+  - qwen-image-text-encoder
+  - qwen-image-vae
 wan-shared:
   - wan-shared-text-encoders
   - wan-shared-vae
@@ -61,10 +66,8 @@ utility-restoration:
   - utility-seedvr2-vae
 utility-void:
   - utility-video-inpaint
-  - shared-t5xxl-fp8-text-encoder
-  - utility-segmentation
-utility-void-fp16-fallback:
   - utility-void-fp16-text-encoder
+  - utility-segmentation
 utility-frame-interpolation:
   - utility-film-model
 utility-marigold-depth:
@@ -100,40 +103,49 @@ flux1-edit:
 krea2:
   - krea2-diffusion
   - krea2-text-encoders
-  - qwen-image
+  - qwen-image-text-encoder
+  - qwen-image-vae
   - krea2-official-style-loras
   - krea2-community-reference-lora
 qwen-gen:
-  - qwen-image
+  - qwen-image-text-encoder
+  - qwen-image-vae
   - qwen-image-generation-diffusion
   - qwen-image-generation-loras
 qwen-gen-2512:
   - qwen-image
+  - qwen-image-text-encoder
+  - qwen-image-vae
   - qwen-image-lightning
 qwen-image-21:
   - qwen-image21-diffusion
   - qwen-image21-text-encoders
   - qwen-image21-vae
+  - qwen-image21-pe-t2i-text-encoder
 qwen-image21-pe-i2i:
   - qwen-image21-pe-i2i-text-encoder
 qwen-image21-pe-t2i:
   - qwen-image21-pe-t2i-text-encoder
 qwen-controlnet:
-  - qwen-image
+  - qwen-image-text-encoder
+  - qwen-image-vae
   - qwen-image-generation-diffusion
-  - qwen-image-2512-fun-controlnet
+  - qwen-image-lightning
   - qwen-image-instantx-controlnets
 qwen-diffsynth:
-  - qwen-image
+  - qwen-image-text-encoder
+  - qwen-image-vae
   - qwen-image-generation-diffusion
   - qwen-image-lightning
   - qwen-image-diffsynth-controls
 qwen-edit-2509:
-  - qwen-image
+  - qwen-image-text-encoder
+  - qwen-image-vae
   - qwen-image-edit-2509
   - qwen-image-edit-2509-loras
 qwen-edit-2511:
-  - qwen-image
+  - qwen-image-text-encoder
+  - qwen-image-vae
   - qwen-image-edit-2511
   - qwen-image-edit-2511-loras
 wan22:
@@ -230,7 +242,8 @@ wan21-flf2v-720p-14b-fp16:
   - wan-shared-vae
   - wan-shared-clip-vision
 qwen:
-  - qwen-image
+  - qwen-image-text-encoder
+  - qwen-image-vae
   - qwen-image-diffusion
 wan22-s2v:
   - wan22-s2v-fp8-models
@@ -245,6 +258,7 @@ wan22-s2v-fp8:
   - wan22-s2v-audio-encoder
   - wan-shared-text-encoders
   - wan-shared-vae
+  - wan22-t2v-4step-loras
 wan-animate-2-base-int8:
   - wan-animate-2-base-int8-models
   - wan-shared-text-encoders
@@ -296,12 +310,6 @@ minimax-h3-fast-int8:
   - minimax-h3-text-encoders
   - minimax-h3-video-vae-int8
   - minimax-h3-audio-vae
-minimax-h3-int8:
-  - minimax-h3-diffusion
-  - minimax-h3-loras
-  - minimax-h3-text-encoders
-  - minimax-h3-video-vae-int8
-  - minimax-h3-audio-vae
 flux1-controlnet:
   - flux1-shared
   - utility-void-fp16-text-encoder
@@ -318,3 +326,35 @@ utility-sam3d-body:
   - utility-detection
   - utility-pose-alternative-models
   - utility-segmentation
+qwen-control-2512:
+  - qwen-image
+  - qwen-image-text-encoder
+  - qwen-image-vae
+  - qwen-image-lightning
+  - qwen-image-2512-fun-controlnet
+qwen-image-21-edit:
+  - qwen-image21-diffusion
+  - qwen-image21-text-encoders
+  - qwen-image21-vae
+  - qwen-image21-pe-i2i-text-encoder
+minimax-h3-fl2va-int8:
+  - minimax-h3-fl2va-diffusion
+  - minimax-h3-fl2va-lora
+  - minimax-h3-text-encoders
+  - minimax-h3-video-vae-int8
+  - minimax-h3-audio-vae
+minimax-h3-ref2va-int8:
+  - minimax-h3-ref2va-diffusion
+  - minimax-h3-ref2va-lora
+  - minimax-h3-text-encoders
+  - minimax-h3-video-vae-int8
+  - minimax-h3-audio-vae
+flux1-fill:
+  - flux1-shared
+  - utility-void-fp16-text-encoder
+  - flux1-edit-models
+wan21-vace-flf2v-14b-fp16:
+  - wan21-vace-14b-fp16-models
+  - wan-shared-text-encoders
+  - wan-shared-vae
+  - wan-lightx2v-i2v-lora

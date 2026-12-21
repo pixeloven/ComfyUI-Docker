@@ -3,14 +3,6 @@ auth:
   huggingface.co: ${HF_TOKEN}
   github.com: ${GITHUB_TOKEN}
 models:
-  - model: minimax_h3_fl2va_pruned_int8_convrot.safetensors
-    url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/a98869194787969724c7425d95d0ed73ce9202af/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors
-    paths:
-      - path: models/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors
-    hashes:
-      - hash: e889202c41dafb67b10d67b97f0d8541508036a6090af23425a5c2615d03c47a
-        type: SHA256
-    type: diffusion_models
   - model: minimax_h3_ref2va_pruned_int8_convrot.safetensors
     url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/a98869194787969724c7425d95d0ed73ce9202af/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors
     paths:
@@ -19,14 +11,6 @@ models:
       - hash: 9255f52b6677845ad238f20dfaafa94727053694127ab7f255c048f0f9365779
         type: SHA256
     type: diffusion_models
-  - model: minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors
-    url: https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/3ec17a324ced54151364f24f8b5fb6bf7e26414f/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors
-    paths:
-      - path: models/loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors
-    hashes:
-      - hash: 2339acdf19bfe123f46b971ea35d367a84adb85de43627e1eceafa5a5b2b111e
-        type: SHA256
-    type: loras
   - model: minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors
     url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/a98869194787969724c7425d95d0ed73ce9202af/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors
     paths:

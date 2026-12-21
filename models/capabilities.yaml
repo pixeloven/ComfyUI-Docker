@@ -166,11 +166,6 @@ utility-inpaint-void:
     - optical_flow
     - text_encoders
     - checkpoints
-utility-inpaint-void-fp16-fallback:
-  profiles:
-    - utility-void-fp16-fallback
-  requires:
-    - text_encoders
 3d-i23d-triposplat:
   profiles:
     - triposplat
@@ -439,7 +434,7 @@ image-control-flux1:
     - loras
 video-generate-minimax-h3-fl2va-int8:
   profiles:
-    - minimax-h3-int8
+    - minimax-h3-fl2va-int8
   requires:
     - diffusion_models
     - text_encoders
@@ -447,7 +442,7 @@ video-generate-minimax-h3-fl2va-int8:
     - loras
 video-generate-minimax-h3-ref2va-int8:
   profiles:
-    - minimax-h3-int8
+    - minimax-h3-ref2va-int8
   requires:
     - diffusion_models
     - text_encoders
@@ -477,3 +472,34 @@ utility-pose-sam3d-body:
     - detection
     - diffusion_models
     - geometry_estimation
+image-control-qwen-2512:
+  profiles:
+    - qwen-control-2512
+  requires:
+    - diffusion_model
+    - text_encoder
+    - vae
+    - lora
+    - controlnet
+image-edit-qwen-2.1:
+  profiles:
+    - qwen-image-21-edit
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+image-inpaint-flux1-fill:
+  profiles:
+    - flux1-fill
+  requires:
+    - text_encoders
+    - vae
+    - diffusion_models
+video-flf2v-wan21-vace-14b-fp16:
+  profiles:
+    - wan21-vace-flf2v-14b-fp16
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+    - loras

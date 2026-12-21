@@ -10,7 +10,8 @@ image. `fetch` downloads them from the host when you ask.
 
 - **The default set.** Four profiles, `preview`, `image`, `image-fast` and
   `everything`, built from the groups `preview-decoders`, `qwen-image`,
-  `qwen-image-lightning` and `real-esrgan`. Their names and members change only
+  `qwen-image-text-encoder`, `qwen-image-vae`, `qwen-image-lightning` and
+  `real-esrgan`. Their names and the files each downloads change only
   in a major version (`VERSIONING.md` → *The model catalog*).
 - **Official-template models.** 150 files that Comfy's own workflow templates
   load, grouped by model family. Each carries `x-origin.kind: native`, the
@@ -40,7 +41,7 @@ Pick a profile from `models/profiles.yaml`, or a workflow from
 | Path | What it is |
 |---|---|
 | `models/<family>/<lineage>.yaml` | One file per lineage: groups of files, a `summary` and an `x-license` per group. This is the source you edit. |
-| `models/starter/default.yaml` | The default set's four groups |
+| `models/starter/default.yaml` | The default set's groups |
 | `models/profiles.yaml`, `models/capabilities.yaml`, `models/_meta.yaml` | Profiles, capabilities, and the manifest's name and `auth` map |
 | `comfy.yaml` | The manifest, generated from `models/` with `comfyctl fetch build` |
 | `comfy-lock.yaml`, `locks/<profile>.yaml` | The resolution: exact URLs and sha256 hashes, one lock per profile |
@@ -107,19 +108,30 @@ it can run. Where an entry serves several modes with no single Comfy tag it take
 | `video-generate-ltx23-dev-fp8-distill-1-1` | text to video, image to video and image-plus-audio video |
 | `video-generate-wan22`, `video-generate-wan22-5b` | text to video, image to video and first/last frame |
 | `video-generate-wan22-conditioned` | audio-driven, control-video, camera-path and character motion transfer |
-| `video-generate-minimax-h3-fl2va-int8` | the int8 FL2VA checkpoint: text to video, image to video, and continuing a clip; the profile also carries the Ref2VA checkpoint, which the next row uses |
+| `video-generate-minimax-h3-fl2va-int8` | the int8 FL2VA checkpoint: text to video, image to video, and continuing a clip |
 | `video-generate-minimax-h3-ref2va-int8` | the int8 Ref2VA checkpoint: reference-to-video and multi-frame reference |
 | `video-generate-minimax-h3-fast-int8` | the eight-step distilled FL2VA (first/last-frame video with audio) checkpoint; its templates are tagged both Text to Video and Image to Video, so it serves both |
 
 A capability's profile is the install set for the workflows it names. Two
 things to know about the sets, because a group is the unit a profile can add:
 
-- The `qwen-image` group is the default set's, and it holds the 2512 text-to-image
-  checkpoint (20.4 GB) with the shared text encoder and VAE. Every Qwen profile
-  that needs the encoder or VAE fetches that checkpoint too, including
-  `image-edit-qwen`, which loads the original Qwen-Image-Edit checkpoint beside it.
-- The two MiniMax H3 int8 capabilities share one profile, so fetching it gets
-  both checkpoints (about 42 GB) though each workflow loads one.
+- The default set's Qwen-Image files are three groups, `qwen-image` (the 2512
+  checkpoint), `qwen-image-text-encoder` and `qwen-image-vae`, so a Qwen,
+  Krea 2 or Anima profile that needs only the encoder or VAE does not fetch the
+  20.4 GB checkpoint. `image` and `image-fast` list all three and download exactly
+  what they always did.
+- The two MiniMax H3 int8 capabilities have a profile each, sharing the text
+  encoder and both VAEs, so each fetches only its own checkpoint and adapter.
+
+Some official templates also load files that are not in this catalog, because
+they are not official-template models. The catalog installs the files it has and
+does not add the rest, so the workflow needs them from you:
+
+| Workflow | Files it loads that are not in the catalog |
+|---|---|
+| `image-edit-qwen` (template `image_qwen_image_edit`) | `Qwen-Image-Edit-Lightning-4steps-V1.0-bf16.safetensors` |
+| `image-control-flux1` (template `flux_depth_lora_example`) | `lotus-depth-d-v1-1.safetensors`, `vae-ft-mse-840000-ema-pruned.safetensors` |
+| `image-control-qwen` (template `image_qwen_image_instantx_controlnet`) | `Qwen-Image-InstantX-ControlNet-Union.safetensors`, `lotus-depth-d-v1-1.safetensors`, `vae-ft-mse-840000-ema-pruned.safetensors` |
 
 A published capability describes only published files. A model that is not in
 this catalog is not part of a capability that carries its name, so a profile
@@ -138,14 +150,22 @@ here can be a subset of the same-named profile elsewhere.
    - **A group, profile or capability changed, no file added.** Offline: derive
      each profile's lock from the full one, with
      `comfyctl fetch resolve comfy.yaml --profile <name> --from-lock comfy-lock.yaml -O locks/<name>.yaml`.
-   - **A file added.** `comfyctl fetch resolve` reads each file's hash and size from the
-     host's response headers and downloads no weights, but it follows only the first
-     hop and needs `HF_TOKEN` for a gated repository. A repository that was renamed
-     upstream answers with a redirect and is reported as gated even with the token
-     set, so for those, and for a gated file you have no access to, take the hash from a
-     lock you already trust. The host's public file listing confirms a gated file's
-     size but masks its hash, so say in the change that the hash is carried, not
-     re-read. Do not guess one. Then re-derive every profile that contains the file, as above.
+   - **A file added.** Give the file its `revision:` (a commit, so the lock
+     pins the exact revision) and its `x-bytes`, which `resolve` does not report:
+     read the size from the host's file listing. Then update the full lock:
+     `comfyctl fetch resolve comfy.yaml -O comfy-lock.yaml --header models/lock-header.txt`.
+     It re-resolves every file. For a file the host serves through its large-file
+     store that is one `HEAD` request that returns the sha256 and the commit; for
+     any other file, and for a GitHub asset with no `sha256:` in the manifest, it
+     streams the whole body to hash it. It needs `HF_TOKEN` for a gated
+     repository, and it follows only the first hop, so a repository renamed
+     upstream is reported as gated even with the token set. With every revision
+     pinned, the diff of `comfy-lock.yaml` should show only your new entry; any
+     other change is a moved pin to look into. For a renamed repository or a
+     gated file you cannot reach, carry the hash from a lock you already trust
+     and say so in the change: the host's public file listing confirms a gated
+     file's size but masks its hash. Do not guess one. Then derive the lock of
+     every profile that contains the file, as above.
    - **A pin moved (`revision:` or a hash).** Re-resolve the file, then re-derive
      the profile locks that contain it from the new full lock. The parent lock is
      the source of truth: `fetch check --parent` fails a profile lock that differs

@@ -11,6 +11,14 @@ models:
       - hash: cb74113cb03faecd79611b01fd7fd642f0aa60d6f0b95086abee214d75eaa57d
         type: SHA256
     type: diffusion_models
+  - model: qwen3.5_9b_qwen_image_2.1_pe_t2i.int8_convrot.safetensors
+    url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/cb504a4090723e43f17ad01cec0359490e2de613/text_encoders/qwen3.5_9b_qwen_image_2.1_pe_t2i.int8_convrot.safetensors
+    paths:
+      - path: models/text_encoders/qwen3.5_9b_qwen_image_2.1_pe_t2i.int8_convrot.safetensors
+    hashes:
+      - hash: 9182abae56fe05459840a86d22abd21f972061c92fce032630af680c8c5178d3
+        type: SHA256
+    type: text_encoders
   - model: qwen3vl_8b_int8_convrot.safetensors
     url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/ace0edeb3791a594ddfa36ed5f41a178a394e921/text_encoders/qwen3vl_8b_int8_convrot.safetensors
     paths:

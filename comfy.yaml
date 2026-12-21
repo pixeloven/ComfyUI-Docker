@@ -983,7 +983,7 @@ models:
   # (multimodal-reference) diffusion models, a shared Qwen3-VL encoder and audio VAE, and
   # two Comfy-packaged turbo LoRAs. The two tasks share encoders and VAEs, not diffusion
   # weights. The MiniMax H3 community license applies.
-  - name: minimax-h3-diffusion
+  - name: minimax-h3-fl2va-diffusion
     x-license:
       - id: other
         name: minimax-h3-community-license-agreement
@@ -1004,6 +1004,12 @@ models:
             - video_minimax_h3_i2v
             - video_minimax_h3_i2v_continuation
             - video_minimax_h3_t2v
+  - name: minimax-h3-ref2va-diffusion
+    x-license:
+      - id: other
+        name: minimax-h3-community-license-agreement
+        source: https://huggingface.co/Comfy-Org/MiniMax-H3
+    files:
       - install: models/diffusion_models/
         source: hf:Comfy-Org/MiniMax-H3
         revision: a98869194787969724c7425d95d0ed73ce9202af
@@ -1071,14 +1077,11 @@ models:
             - video_minimax_h3_multiframe_reference
             - video_minimax_h3_r2v
             - video_minimax_h3_t2v
-  - name: minimax-h3-loras
+  - name: minimax-h3-fl2va-lora
     x-license:
       - id: other
         name: minimax-h3-community-license-agreement
         source: https://huggingface.co/lightx2v/Minimax-h3-Turbo
-      - id: other
-        name: minimax-h3-community-license-agreement
-        source: https://huggingface.co/Comfy-Org/MiniMax-H3
     files:
       - install: models/loras/
         source: hf:lightx2v/Minimax-h3-Turbo
@@ -1095,6 +1098,12 @@ models:
             - video_minimax_h3_i2v
             - video_minimax_h3_i2v_continuation
             - video_minimax_h3_t2v
+  - name: minimax-h3-ref2va-lora
+    x-license:
+      - id: other
+        name: minimax-h3-community-license-agreement
+        source: https://huggingface.co/Comfy-Org/MiniMax-H3
+    files:
       - install: models/loras/
         source: hf:Comfy-Org/MiniMax-H3
         revision: a98869194787969724c7425d95d0ed73ce9202af
@@ -1485,12 +1494,13 @@ models:
             - image_qwen_image_2_1_image_edit
             - image_qwen_image_2_1_t2i
   # The default set the ComfyUI images fetch: a 9.5 MB preview profile for quick checks,
-  # Qwen-Image text-to-image (fp8) with its text encoder and VAE, an optional 4-step
+  # Qwen-Image text-to-image (fp8), its text encoder and VAE as groups other Qwen
+  # profiles reuse, an optional 4-step
   # Lightning LoRA, and the Real-ESRGAN x4 upscaler. The four starter profiles are
   # preview, image, image-fast and everything. A file that is also a tutorial-native
   # reference is defined here once, with its x-origin, and nowhere else.
   - name: qwen-image
-    description: Qwen-Image 20B text-to-image, fp8, with its text encoder and VAE.
+    description: Qwen-Image 20B text-to-image checkpoint, fp8 (the 2512 release).
     x-license:
       - id: apache-2.0
         source: https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI
@@ -1513,6 +1523,12 @@ models:
             - template_qwen_Image_2512_360_lora
           tutorials:
             - https://docs.comfy.org/tutorials/image/qwen/qwen-image-2512
+  - name: qwen-image-text-encoder
+    description: The Qwen2.5-VL text encoder Qwen-Image models share.
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI
+    files:
       - install: models/text_encoders/
         source: hf:Comfy-Org/Qwen-Image_ComfyUI
         revision: 7beb7b647f04469fbe64ba8adc2bb0d7e5e9f73f
@@ -1565,6 +1581,12 @@ models:
             - https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit
             - https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit-2511
             - https://docs.comfy.org/tutorials/image/qwen/qwen-image-layered
+  - name: qwen-image-vae
+    description: The VAE Qwen-Image models share.
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI
+    files:
       - install: models/vae/
         source: hf:Comfy-Org/Qwen-Image_ComfyUI
         revision: 7beb7b647f04469fbe64ba8adc2bb0d7e5e9f73f
@@ -3408,9 +3430,13 @@ profiles:
     - preview-decoders
   image:
     - qwen-image
+    - qwen-image-text-encoder
+    - qwen-image-vae
     - real-esrgan
   image-fast:
     - qwen-image
+    - qwen-image-text-encoder
+    - qwen-image-vae
     - qwen-image-lightning
     - real-esrgan
   everything:
@@ -3426,7 +3452,8 @@ profiles:
   anima-base-v10:
     - anima-base-v10-diffusion
     - anima-qwen3-text-encoder
-    - qwen-image
+    - qwen-image-text-encoder
+    - qwen-image-vae
   wan-shared:
     - wan-shared-text-encoders
     - wan-shared-vae
@@ -3461,10 +3488,8 @@ profiles:
     - utility-seedvr2-vae
   utility-void:
     - utility-video-inpaint
-    - shared-t5xxl-fp8-text-encoder
-    - utility-segmentation
-  utility-void-fp16-fallback:
     - utility-void-fp16-text-encoder
+    - utility-segmentation
   utility-frame-interpolation:
     - utility-film-model
   utility-marigold-depth:
@@ -3500,40 +3525,49 @@ profiles:
   krea2:
     - krea2-diffusion
     - krea2-text-encoders
-    - qwen-image
+    - qwen-image-text-encoder
+    - qwen-image-vae
     - krea2-official-style-loras
     - krea2-community-reference-lora
   qwen-gen:
-    - qwen-image
+    - qwen-image-text-encoder
+    - qwen-image-vae
     - qwen-image-generation-diffusion
     - qwen-image-generation-loras
   qwen-gen-2512:
     - qwen-image
+    - qwen-image-text-encoder
+    - qwen-image-vae
     - qwen-image-lightning
   qwen-image-21:
     - qwen-image21-diffusion
     - qwen-image21-text-encoders
     - qwen-image21-vae
+    - qwen-image21-pe-t2i-text-encoder
   qwen-image21-pe-i2i:
     - qwen-image21-pe-i2i-text-encoder
   qwen-image21-pe-t2i:
     - qwen-image21-pe-t2i-text-encoder
   qwen-controlnet:
-    - qwen-image
+    - qwen-image-text-encoder
+    - qwen-image-vae
     - qwen-image-generation-diffusion
-    - qwen-image-2512-fun-controlnet
+    - qwen-image-lightning
     - qwen-image-instantx-controlnets
   qwen-diffsynth:
-    - qwen-image
+    - qwen-image-text-encoder
+    - qwen-image-vae
     - qwen-image-generation-diffusion
     - qwen-image-lightning
     - qwen-image-diffsynth-controls
   qwen-edit-2509:
-    - qwen-image
+    - qwen-image-text-encoder
+    - qwen-image-vae
     - qwen-image-edit-2509
     - qwen-image-edit-2509-loras
   qwen-edit-2511:
-    - qwen-image
+    - qwen-image-text-encoder
+    - qwen-image-vae
     - qwen-image-edit-2511
     - qwen-image-edit-2511-loras
   wan22:
@@ -3630,7 +3664,8 @@ profiles:
     - wan-shared-vae
     - wan-shared-clip-vision
   qwen:
-    - qwen-image
+    - qwen-image-text-encoder
+    - qwen-image-vae
     - qwen-image-diffusion
   wan22-s2v:
     - wan22-s2v-fp8-models
@@ -3645,6 +3680,7 @@ profiles:
     - wan22-s2v-audio-encoder
     - wan-shared-text-encoders
     - wan-shared-vae
+    - wan22-t2v-4step-loras
   wan-animate-2-base-int8:
     - wan-animate-2-base-int8-models
     - wan-shared-text-encoders
@@ -3696,12 +3732,6 @@ profiles:
     - minimax-h3-text-encoders
     - minimax-h3-video-vae-int8
     - minimax-h3-audio-vae
-  minimax-h3-int8:
-    - minimax-h3-diffusion
-    - minimax-h3-loras
-    - minimax-h3-text-encoders
-    - minimax-h3-video-vae-int8
-    - minimax-h3-audio-vae
   flux1-controlnet:
     - flux1-shared
     - utility-void-fp16-text-encoder
@@ -3718,6 +3748,38 @@ profiles:
     - utility-detection
     - utility-pose-alternative-models
     - utility-segmentation
+  qwen-control-2512:
+    - qwen-image
+    - qwen-image-text-encoder
+    - qwen-image-vae
+    - qwen-image-lightning
+    - qwen-image-2512-fun-controlnet
+  qwen-image-21-edit:
+    - qwen-image21-diffusion
+    - qwen-image21-text-encoders
+    - qwen-image21-vae
+    - qwen-image21-pe-i2i-text-encoder
+  minimax-h3-fl2va-int8:
+    - minimax-h3-fl2va-diffusion
+    - minimax-h3-fl2va-lora
+    - minimax-h3-text-encoders
+    - minimax-h3-video-vae-int8
+    - minimax-h3-audio-vae
+  minimax-h3-ref2va-int8:
+    - minimax-h3-ref2va-diffusion
+    - minimax-h3-ref2va-lora
+    - minimax-h3-text-encoders
+    - minimax-h3-video-vae-int8
+    - minimax-h3-audio-vae
+  flux1-fill:
+    - flux1-shared
+    - utility-void-fp16-text-encoder
+    - flux1-edit-models
+  wan21-vace-flf2v-14b-fp16:
+    - wan21-vace-14b-fp16-models
+    - wan-shared-text-encoders
+    - wan-shared-vae
+    - wan-lightx2v-i2v-lora
 capabilities:
   video-a2v-wan22-s2v-fp8:
     profiles:
@@ -3884,11 +3946,6 @@ capabilities:
       - optical_flow
       - text_encoders
       - checkpoints
-  utility-inpaint-void-fp16-fallback:
-    profiles:
-      - utility-void-fp16-fallback
-    requires:
-      - text_encoders
   3d-i23d-triposplat:
     profiles:
       - triposplat
@@ -4157,7 +4214,7 @@ capabilities:
       - loras
   video-generate-minimax-h3-fl2va-int8:
     profiles:
-      - minimax-h3-int8
+      - minimax-h3-fl2va-int8
     requires:
       - diffusion_models
       - text_encoders
@@ -4165,7 +4222,7 @@ capabilities:
       - loras
   video-generate-minimax-h3-ref2va-int8:
     profiles:
-      - minimax-h3-int8
+      - minimax-h3-ref2va-int8
     requires:
       - diffusion_models
       - text_encoders
@@ -4195,3 +4252,34 @@ capabilities:
       - detection
       - diffusion_models
       - geometry_estimation
+  image-control-qwen-2512:
+    profiles:
+      - qwen-control-2512
+    requires:
+      - diffusion_model
+      - text_encoder
+      - vae
+      - lora
+      - controlnet
+  image-edit-qwen-2.1:
+    profiles:
+      - qwen-image-21-edit
+    requires:
+      - diffusion_models
+      - text_encoders
+      - vae
+  image-inpaint-flux1-fill:
+    profiles:
+      - flux1-fill
+    requires:
+      - text_encoders
+      - vae
+      - diffusion_models
+  video-flf2v-wan21-vace-14b-fp16:
+    profiles:
+      - wan21-vace-flf2v-14b-fp16
+    requires:
+      - diffusion_models
+      - text_encoders
+      - vae
+      - loras
