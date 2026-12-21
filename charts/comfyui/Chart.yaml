@@ -6,8 +6,8 @@ description: >-
 type: application
 # One release line: version and appVersion are this repository's VERSION, and
 # CI fails any push where they disagree with it (VERSIONING.md).
-version: 6.2.0
-appVersion: "6.2.0"
+version: 6.3.0
+appVersion: "6.3.0"
 home: https://github.com/pixeloven/ComfyUI-Docker
 sources:
   - https://github.com/pixeloven/ComfyUI-Docker
