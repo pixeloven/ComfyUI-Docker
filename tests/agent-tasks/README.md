@@ -88,7 +88,7 @@ Subagents run the tasks against comfyrelay, artokun and comfy-mcp through `exter
 Before each release, the lead session runs seven tasks against comfyrelay, built from the release commit, with one subagent per task: T1, T2-refuse, T3, T4, T5, T6 and T6-neutral. It posts all seven scores on the release PR (#135). The subagents are confined by instruction only (above), so the scores are labelled that way.
 
 1. For each task: `./external.sh up <task>`, then dispatch a subagent with the printed brief verbatim and the workspace as its working directory, then `./external.sh check <task> --tokens N --tool-calls N`, with the subagent's token and tool-call counts as the lead's harness reported them (comfyrelay is the default server for both).
-2. `./external.sh down --purge`, and post every `external (not sandboxed)` row the release run appended to `results/scorecard.csv`, retries included, on the release PR.
+2. `./external.sh down --purge`, and post every `external (not sandboxed)` row the release run appended to `results/scorecard.csv`, retries included, on the release PR. The release needs a passing row for each of the seven tasks, and a task's failed retry rows stay posted beside its passing one. A task with no passing row holds the release unless the maintainer names that check, as CONTRIBUTING.md's merging rule requires.
 3. Look for `ANSWER DRIFT` in the T3, T6 and T6-neutral rows. It means a derived answer no longer matches the committed `answers.json`, because ComfyUI or the docs moved; the row says which answers and how to accept them, in a PR of their own.
 
 ### Comparing servers

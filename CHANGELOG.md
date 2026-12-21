@@ -75,10 +75,9 @@ see `VERSIONING.md`.
   an opt-in patch that adds an init container fetching the `preview` profile
   into the models volume on every pod start, with `HF_TOKEN` and
   `CIVITAI_TOKEN` from an optional Secret; `make validate` and CI validate the
-  Deployment it makes. The root catalog files and the Compose examples'
-  `COMFY_LOCK` default is unchanged. The root catalog files gain the new
-  references and locks; the starter downloads they pin are preserved. Additive,
-  so a minor change.
+  Deployment it makes. The Compose examples' `COMFY_LOCK` default is
+  unchanged. The root catalog files gain the new references and locks; the
+  starter downloads they pin are preserved. Additive, so a minor change.
 
 - **The image as a runtime for developing a node pack (#180).** The runtime
   contract has a new section, *Developing a Node Pack*: mounting a pack's

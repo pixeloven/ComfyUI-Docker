@@ -191,7 +191,7 @@ published files are gated (`make catalog-gate`, see
 
 ## Releasing
 
-Before tagging, the lead session runs the seven agent tasks (T1, T2-refuse, T3, T4, T5, T6 and T6-neutral) against comfyrelay and posts all seven scores on the release PR: see [`tests/agent-tasks/README.md`](tests/agent-tasks/README.md) → *Before each release*.
+Before tagging, the lead session runs the seven agent tasks (T1, T2-refuse, T3, T4, T5, T6 and T6-neutral) against comfyrelay, posts every row on the release PR, and needs a passing row for each task: see [`tests/agent-tasks/README.md`](tests/agent-tasks/README.md) → *Before each release*.
 
 The bump goes through a release PR like any other change; only the tag is
 pushed by hand, and only after that PR merges:
