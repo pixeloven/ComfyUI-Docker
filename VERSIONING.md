@@ -179,6 +179,10 @@ The `comfyctl` image carries the model catalog at `/catalog/`: `comfy.yaml`,
 its own. It rides this one release line, so the image version a consumer pins
 also pins the catalog, and `CHANGELOG.md` says what changed in it.
 
+The model sources live under `models/`; `comfy.yaml` is built from them, and the
+published files are gated (`make catalog-gate`, see
+[the model catalog guide](docs/user-guides/model-catalog.md)).
+
 - **Patch:** a re-pin, the same files at a new commit or hash.
 - **Minor:** a model added, to the catalog or to a profile, or a new profile.
 - **Major:** a profile removed or renamed, or a model removed from a profile. A

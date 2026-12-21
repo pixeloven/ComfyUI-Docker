@@ -1,0 +1,135 @@
+family: minimax
+lineage: h3
+summary: |-
+  MiniMax H3 inference files: pruned INT8 FL2VA (first/last-frame) and Ref2VA
+  (multimodal-reference) diffusion models, a shared Qwen3-VL encoder and audio VAE, and
+  two Comfy-packaged turbo LoRAs. The two tasks share encoders and VAEs, not diffusion
+  weights. The MiniMax H3 community license applies.
+groups:
+  - name: minimax-h3-diffusion
+    x-license:
+      - id: other
+        name: minimax-h3-community-license-agreement
+        source: https://huggingface.co/Comfy-Org/MiniMax-H3
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/MiniMax-H3
+        revision: a98869194787969724c7425d95d0ed73ce9202af
+        file: diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors
+        type: diffusion_models
+        x-bytes: 20970379616
+        x-variant:
+          of: minimax-h3-fl2va-pruned
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_minimax_h3_i2v
+            - video_minimax_h3_i2v_continuation
+            - video_minimax_h3_t2v
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/MiniMax-H3
+        revision: a98869194787969724c7425d95d0ed73ce9202af
+        file: diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors
+        type: diffusion_models
+        x-bytes: 20970379616
+        x-variant:
+          of: minimax-h3-ref2va-pruned
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_minimax_h3_fun_controlnet_union
+            - video_minimax_h3_multiframe_reference
+            - video_minimax_h3_r2v
+  - name: minimax-h3-text-encoders
+    x-license:
+      - id: other
+        name: minimax-h3-community-license-agreement
+        source: https://huggingface.co/Comfy-Org/MiniMax-H3
+    files:
+      - install: models/text_encoders/
+        source: hf:Comfy-Org/MiniMax-H3
+        revision: a98869194787969724c7425d95d0ed73ce9202af
+        file: text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors
+        type: text_encoders
+        x-bytes: 15687142551
+        x-variant:
+          of: qwen3vl-32b-minimax-h3
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_fastvideo_fasth3_i2v
+            - video_fastvideo_fasth3_t2v
+            - video_minimax_h3_fun_controlnet_union
+            - video_minimax_h3_i2v
+            - video_minimax_h3_i2v_continuation
+            - video_minimax_h3_multiframe_reference
+            - video_minimax_h3_r2v
+            - video_minimax_h3_t2v
+  - name: minimax-h3-audio-vae
+    x-license:
+      - id: other
+        name: minimax-h3-community-license-agreement
+        source: https://huggingface.co/Comfy-Org/MiniMax-H3
+    files:
+      - install: models/vae/
+        source: hf:Comfy-Org/MiniMax-H3
+        revision: a98869194787969724c7425d95d0ed73ce9202af
+        file: vae/minimax_h3_audio_vae_fp32.safetensors
+        type: vae
+        x-bytes: 605254808
+        x-variant:
+          of: minimax-h3-audio-vae
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_fastvideo_fasth3_i2v
+            - video_fastvideo_fasth3_t2v
+            - video_minimax_h3_fun_controlnet_union
+            - video_minimax_h3_i2v
+            - video_minimax_h3_i2v_continuation
+            - video_minimax_h3_multiframe_reference
+            - video_minimax_h3_r2v
+            - video_minimax_h3_t2v
+  - name: minimax-h3-loras
+    x-license:
+      - id: other
+        name: minimax-h3-community-license-agreement
+        source: https://huggingface.co/lightx2v/Minimax-h3-Turbo
+      - id: other
+        name: minimax-h3-community-license-agreement
+        source: https://huggingface.co/Comfy-Org/MiniMax-H3
+    files:
+      - install: models/loras/
+        source: hf:lightx2v/Minimax-h3-Turbo
+        revision: 3ec17a324ced54151364f24f8b5fb6bf7e26414f
+        file: minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors
+        type: loras
+        x-bytes: 1956193000
+        x-variant:
+          of: minimax-h3-fl2v-turbo-8step-v1.0-comfyui
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_minimax_h3_i2v
+            - video_minimax_h3_i2v_continuation
+            - video_minimax_h3_t2v
+      - install: models/loras/
+        source: hf:Comfy-Org/MiniMax-H3
+        revision: a98869194787969724c7425d95d0ed73ce9202af
+        file: loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors
+        type: loras
+        x-bytes: 1956193000
+        x-variant:
+          of: minimax-h3-ref2v-turbo-4step-v0.1-comfyui
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_minimax_h3_fun_controlnet_union
+            - video_minimax_h3_multiframe_reference
+            - video_minimax_h3_r2v

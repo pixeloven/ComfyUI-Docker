@@ -101,6 +101,8 @@ jobs:
             - 'comfy.yaml'
             - 'comfy-lock.yaml'
             - 'locks/**'
+            - 'models/**'
+            - 'tests/catalog/**'
           # The mcp image (comfyrelay, since 5.0.0) installs both workspace
           # members from the one lock, so a change to either can break it. It
           # also indexes the guides in skills/ into its docs index (#134).
@@ -555,6 +557,19 @@ jobs:
       run: |
         uv run --locked comfyctl fetch check ../comfy.yaml ../comfy-lock.yaml
         uv run --locked comfyctl fetch check ../comfy.yaml ../locks/preview.yaml --profile preview
+
+    # The catalog is the public half of a larger private one, so this is the
+    # gate on what may be published: comfy.yaml is built from models/, only
+    # tutorial-native references are in it, nothing private is named, and the
+    # published files check on their own (tests/catalog/gate.py says what it refuses).
+    - name: Catalog publish gate
+      run: tests/catalog/check.sh
+
+    - name: Scan the catalog for secrets
+      run: |
+        docker run --rm -v "$PWD":/repo:ro -w /repo \
+          ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+          dir --no-banner models comfy.yaml comfy-lock.yaml locks
 
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v4.4.1

@@ -1,0 +1,21 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: wav2vec2_large_english_fp16.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/c4f60d30c55a624e35427060fdd217579a6c1d77/split_files/audio_encoders/wav2vec2_large_english_fp16.safetensors
+    paths:
+      - path: models/audio_encoders/wav2vec2_large_english_fp16.safetensors
+    hashes:
+      - hash: f0017a43ea57ef6b3d4866be607844bbd8cada6d30966f7d70044ed0d63d3f9e
+        type: SHA256
+    type: audio_encoders
+  - model: wan2.2_s2v_14B_fp8_scaled.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/c4f60d30c55a624e35427060fdd217579a6c1d77/split_files/diffusion_models/wan2.2_s2v_14B_fp8_scaled.safetensors
+    paths:
+      - path: models/diffusion_models/wan2.2_s2v_14B_fp8_scaled.safetensors
+    hashes:
+      - hash: 140e75af5534ac3d91e710d9df756f7032addd64b341ba2c1c70e3e6da9aa216
+        type: SHA256
+    type: diffusion_models

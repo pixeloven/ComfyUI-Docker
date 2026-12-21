@@ -1,0 +1,61 @@
+family: threed
+lineage: triposplat
+summary: |-
+  VAST-AI's TripoSplat in native Comfy format: single image to Gaussian splats, not a
+  textured polygon mesh. The stock graph samples for 20 steps, and its encoder is DINOv3
+  ViT-H/16+. Fp16 diffusion model, splat decoder and encoder.
+groups:
+  - name: triposplat-diffusion
+    x-license:
+      - id: mit
+        source: https://huggingface.co/VAST-AI/TripoSplat
+    files:
+      - install: models/diffusion_models/
+        source: hf:VAST-AI/TripoSplat
+        revision: 56a96e603204ec410c4da60c13ea4fa09a2169a9
+        file: diffusion_models/triposplat_fp16.safetensors
+        type: diffusion_models
+        x-bytes: 741106994
+        x-variant:
+          of: triposplat
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - 3d_triposplat_image_to_gaussian_splat
+  - name: triposplat-decoder
+    x-license:
+      - id: mit
+        source: https://huggingface.co/VAST-AI/TripoSplat
+    files:
+      - install: models/vae/
+        source: hf:VAST-AI/TripoSplat
+        revision: 56a96e603204ec410c4da60c13ea4fa09a2169a9
+        file: vae/triposplat_vae_decoder_fp16.safetensors
+        type: vae
+        x-bytes: 576148442
+        x-variant:
+          of: triposplat-decoder
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - 3d_triposplat_image_to_gaussian_splat
+  - name: triposplat-clip-vision
+    x-license:
+      - id: mit
+        source: https://huggingface.co/VAST-AI/TripoSplat
+    files:
+      - install: models/clip_vision/
+        source: hf:VAST-AI/TripoSplat
+        revision: 56a96e603204ec410c4da60c13ea4fa09a2169a9
+        file: clip_vision/dino_v3_vit_h.safetensors
+        type: clip_vision
+        x-bytes: 1681247696
+        x-variant:
+          of: dino-v3-vit-h
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - 3d_triposplat_image_to_gaussian_splat

@@ -1,0 +1,29 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: seedvr2_3b_int8_convrot.safetensors
+    url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/673340c8a66db62b84e4099def7d01d337ae12dc/diffusion_models/seedvr2_3b_int8_convrot.safetensors
+    paths:
+      - path: models/diffusion_models/seedvr2_3b_int8_convrot.safetensors
+    hashes:
+      - hash: c3dec8bcc5916843a8a858572970597462e1f2dc598d6dfd818f6cd40f53a157
+        type: SHA256
+    type: diffusion_models
+  - model: seedvr2_7b_int8_convrot.safetensors
+    url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/673340c8a66db62b84e4099def7d01d337ae12dc/diffusion_models/seedvr2_7b_int8_convrot.safetensors
+    paths:
+      - path: models/diffusion_models/seedvr2_7b_int8_convrot.safetensors
+    hashes:
+      - hash: 5aa0d25fc9d35e449b659d0c9a5dcb22e2a4fa04032101b95a39da42b32c1be6
+        type: SHA256
+    type: diffusion_models
+  - model: seedvr2_ema_vae_fp16.safetensors
+    url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/673340c8a66db62b84e4099def7d01d337ae12dc/vae/seedvr2_ema_vae_fp16.safetensors
+    paths:
+      - path: models/vae/seedvr2_ema_vae_fp16.safetensors
+    hashes:
+      - hash: 20678548f420d98d26f11442d3528f8b8c94e57ee046ef93dbb7633da8612ca1
+        type: SHA256
+    type: vae

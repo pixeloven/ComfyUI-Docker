@@ -1,0 +1,98 @@
+family: qwen
+lineage: edit
+summary: |-
+  Qwen-Image-Edit. The 2509 and 2511 releases are generations, not alternatives: each
+  has its own Lightning LoRA and the two are not interchangeable.
+groups:
+  - name: qwen-image-edit-2509
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Qwen-Image-Edit_ComfyUI
+        revision: 7d41107b653d3039be20972fb82398b01b3213eb
+        file: split_files/diffusion_models/qwen_image_edit_2509_fp8_e4m3fn.safetensors
+        type: diffusion_models
+        x-bytes: 20430698424
+        x-variant:
+          of: qwen-image-edit-2509
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_qwen_image_edit_2509
+            - image_qwen_image_edit_2509_relight
+            - templates-1_click_multiple_scene_angles-v1.0
+            - templates-image_to_real
+            - templates-portrait_light_migration
+            - templates_rob_portrait_light_migration.app
+          tutorials:
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit
+  - name: qwen-image-edit-2509-loras
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/lightx2v/Qwen-Image-Lightning
+    files:
+      - install: models/loras/
+        source: hf:lightx2v/Qwen-Image-Lightning
+        revision: e74da8d4e71a54b341de86aa9f8d2509165aa513
+        file: Qwen-Image-Edit-2509/Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors
+        type: loras
+        x-bytes: 849608296
+        x-variant:
+          of: qwen-image-edit-2509-lightning-4steps-v1.0
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_qwen_image_edit_2509
+            - image_qwen_image_edit_2509_relight
+            - templates-1_click_multiple_scene_angles-v1.0
+            - templates-portrait_light_migration
+            - templates_rob_portrait_light_migration.app
+          tutorials:
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit
+  - name: qwen-image-edit-2511
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Qwen-Image-Edit_ComfyUI
+        revision: 7d41107b653d3039be20972fb82398b01b3213eb
+        file: split_files/diffusion_models/qwen_image_edit_2511_fp8mixed.safetensors
+        type: diffusion_models
+        x-bytes: 20533762817
+        x-variant:
+          of: qwen-image-edit-2511
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_qwen_image_edit_2511
+          tutorials:
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit-2511
+  - name: qwen-image-edit-2511-loras
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning
+    files:
+      - install: models/loras/
+        source: hf:lightx2v/Qwen-Image-Edit-2511-Lightning
+        revision: d74eba145674fd7e31b949324e148e21e7118abd
+        file: Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors
+        type: loras
+        x-bytes: 849608296
+        x-variant:
+          of: qwen-image-edit-2511-lightning-4steps-v1.0
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_qwen_image_edit_2511
+            - image_qwen_image_edit_2511_int8
+            - template_qwen_image_edit_2511_systms_action
+            - templates-1_click_multiple_character_angles-v1.0
+          tutorials:
+            - https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit-2511

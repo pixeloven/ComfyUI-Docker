@@ -1,0 +1,431 @@
+# Capabilities: what a workflow needs. A capability names the profiles that provide
+# it and the model types a graph must find to render. Names follow
+# <media>-<task>-<family>[-<variant>]; docs/user-guides/model-catalog.md lists the vocabulary.
+video-a2v-wan22-s2v-fp8:
+  profiles:
+    - wan22-s2v-fp8
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+    - audio_encoders
+video-motion-wan-animate-2-base-int8:
+  profiles:
+    - wan-animate-2-base-int8
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+    - clip_vision
+    - loras
+video-motion-wan-animate-2-distill-int8:
+  profiles:
+    - wan-animate-2-distill-int8
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+    - clip_vision
+video-a2v-wan-dancer-fp8:
+  profiles:
+    - wan-dancer-fp8
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+    - clip_vision
+    - loras
+video-t2v-humo-17b-fp8:
+  profiles:
+    - humo-17b-fp8
+  requires:
+    - diffusion_models
+    - audio_encoders
+    - text_encoders
+    - vae
+video-lipsync-infinitetalk-multi-fp16:
+  profiles:
+    - infinitetalk-multi-fp16
+  requires:
+    - model_patches
+    - diffusion_models
+    - audio_encoders
+    - text_encoders
+    - vae
+    - loras
+video-animate-scail2-fp16:
+  profiles:
+    - scail2-fp16
+  requires:
+    - diffusion_models
+    - loras
+    - text_encoders
+    - clip_vision
+    - vae
+    - checkpoints
+video-animate-scail2-int8:
+  profiles:
+    - scail2-int8
+  requires:
+    - diffusion_models
+    - loras
+    - text_encoders
+    - clip_vision
+    - vae
+    - checkpoints
+image-control-anima-lllite:
+  profiles:
+    - anima-lllite-v2
+  requires:
+    - model_patches
+image-t2i-anima-base:
+  profiles:
+    - anima-base-v10
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+image-t2i-flux2:
+  profiles:
+    - flux2
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+image-t2i-flux2-klein:
+  profiles:
+    - flux2-klein
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+image-edit-flux2-klein-kv:
+  profiles:
+    - flux2-klein-kv
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+image-t2i-flux1:
+  profiles:
+    - flux1
+  requires:
+    - checkpoints
+    - text_encoders
+    - vae
+image-edit-flux1:
+  profiles:
+    - flux1-edit
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+    - clip_vision
+    - loras
+image-t2i-krea2:
+  profiles:
+    - krea2
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+    - loras
+video-generate-ltx23-dev-fp8-distill-1-1:
+  profiles:
+    - ltx23-dev-fp8-distill-1-1
+  requires:
+    - checkpoints
+    - text_encoders
+    - loras
+    - latent_upscale_models
+video-control-ltx23-union:
+  profiles:
+    - ltx23-union-control
+  requires:
+    - checkpoints
+    - text_encoders
+    - loras
+    - geometry_estimation
+utility-interpolate-film:
+  profiles:
+    - utility-frame-interpolation
+  requires:
+    - frame_interpolation
+utility-upscale-seedvr2:
+  profiles:
+    - utility-restoration
+  requires:
+    - diffusion_models
+    - vae
+utility-inpaint-void:
+  profiles:
+    - utility-void
+  requires:
+    - diffusion_models
+    - vae
+    - optical_flow
+    - text_encoders
+    - checkpoints
+utility-inpaint-void-fp16-fallback:
+  profiles:
+    - utility-void-fp16-fallback
+  requires:
+    - text_encoders
+3d-i23d-triposplat:
+  profiles:
+    - triposplat
+  requires:
+    - diffusion_models
+    - vae
+    - clip_vision
+    - background_removal
+3d-i23d-threed:
+  profiles:
+    - threed
+  requires:
+    - diffusion_models
+    - vae
+    - clip_vision
+    - background_removal
+    - geometry_estimation
+image-t2i-qwen-2.1:
+  profiles:
+    - qwen-image-21
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+utility-prompt-qwen-2.1-edit:
+  profiles:
+    - qwen-image21-pe-i2i
+  requires:
+    - text_encoders
+utility-prompt-qwen-2.1-t2i:
+  profiles:
+    - qwen-image21-pe-t2i
+  requires:
+    - text_encoders
+image-t2i-qwen:
+  profiles:
+    - qwen-gen
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+image-t2i-qwen-2512:
+  profiles:
+    - qwen-gen-2512
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+    - loras
+image-control-qwen-diffsynth:
+  profiles:
+    - qwen-diffsynth
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+    - loras
+    - model_patches
+image-control-qwen:
+  profiles:
+    - qwen-controlnet
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+    - controlnet
+image-edit-qwen-2509:
+  profiles:
+    - qwen-edit-2509
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+image-edit-qwen-2511:
+  profiles:
+    - qwen-edit-2511
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+video-generate-wan22:
+  profiles:
+    - wan22
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+video-control-wan21-fun-control-1-3b-bf16:
+  profiles:
+    - wan21-fun-control-1-3b-bf16
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+    - clip_vision
+video-flf2v-wan21-fun-inp-1-3b-bf16:
+  profiles:
+    - wan21-fun-inp-1-3b-bf16
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+    - clip_vision
+video-control-wan21-fun-camera-v1-1-1-3b-bf16:
+  profiles:
+    - wan21-fun-camera-v1-1-1-3b-bf16
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+    - clip_vision
+video-control-wan21-fun-camera-v1-1-14b-bf16:
+  profiles:
+    - wan21-fun-camera-v1-1-14b-bf16
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+    - clip_vision
+video-edit-wan21-vace-14b-fp16:
+  profiles:
+    - wan21-vace-14b-fp16
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+video-control-wan22-fun-control-5b-bf16:
+  profiles:
+    - wan22-fun-control-5b-bf16
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+video-flf2v-wan22-fun-inp-5b-bf16:
+  profiles:
+    - wan22-fun-inp-5b-bf16
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+video-flf2v-wan22-fun-inp-14b-fp8:
+  profiles:
+    - wan22-fun-inp-14b-fp8
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+video-control-wan22-fun-control-14b-fp8:
+  profiles:
+    - wan22-fun-control-14b-fp8
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+video-control-wan22-fun-camera-14b-fp8:
+  profiles:
+    - wan22-fun-camera-14b-fp8
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+video-generate-wan22-5b:
+  profiles:
+    - wan22-5b
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+video-t2v-wan22-14b-fp8:
+  profiles:
+    - wan22-t2v-14b-fp8
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+video-i2v-wan22-14b-fp8:
+  profiles:
+    - wan22-i2v-14b-fp8
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+video-t2v-wan21-1-3b-fp16:
+  profiles:
+    - wan21-t2v-1-3b-fp16
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+video-t2v-wan21-14b-fp8-scaled:
+  profiles:
+    - wan21-t2v-14b-fp8-scaled
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+video-i2v-wan21-480p-14b-fp16:
+  profiles:
+    - wan21-i2v-480p-14b-fp16
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+video-flf2v-wan21-720p-14b-fp16:
+  profiles:
+    - wan21-flf2v-720p-14b-fp16
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+image-edit-qwen:
+  profiles:
+    - qwen
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+utility-depth-marigold:
+  profiles:
+    - utility-marigold-depth
+  requires:
+    - diffusion_models
+    - loras
+    - embeddings
+    - vae
+utility-normal-marigold:
+  profiles:
+    - utility-marigold-normals
+  requires:
+    - diffusion_models
+    - loras
+    - embeddings
+    - vae
+utility-albedo-marigold:
+  profiles:
+    - utility-marigold-albedo
+  requires:
+    - diffusion_models
+    - loras
+    - embeddings
+    - vae
+video-generate-wan22-conditioned:
+  profiles:
+    - wan22-conditioned
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+    - clip_vision
+    - audio_encoders
+    - loras
+video-generate-minimax-h3-fast-int8:
+  profiles:
+    - minimax-h3-fast-int8
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae

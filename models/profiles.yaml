@@ -1,0 +1,331 @@
+# Profiles: named sets of model groups (and other profiles) fetched together.
+#
+# The first four are the default set the ComfyUI images and examples use. Their
+# names and members do not change without a major version (VERSIONING.md).
+# The rest are model profiles, one per published model family; each lists only the
+# groups published in this catalog.
+preview:
+  - preview-decoders
+image:
+  - qwen-image
+  - real-esrgan
+image-fast:
+  - qwen-image
+  - qwen-image-lightning
+  - real-esrgan
+everything:
+  - image-fast
+threed-preprocessing:
+  - threed-background-removal
+  - shared-moge2
+flux2-vae:
+  - flux2-vae-full
+  - flux2-small-decoder
+flux2-image:
+  - flux2-diffusion
+  - flux2-text-encoders
+  - flux2-vae
+  - flux2-loras
+utility-restoration-groups:
+  - utility-restoration-models
+  - utility-seedvr2-vae
+utility-void-groups:
+  - utility-video-inpaint
+  - shared-t5xxl-fp8-text-encoder
+  - utility-segmentation
+threed-groups:
+  - threed-diffusion
+  - threed-vae
+  - threed-clip-vision
+  - threed-preprocessing
+flux1-image:
+  - flux1-shared
+  - shared-t5xxl-fp8-text-encoder
+  - flux1-checkpoints
+flux1-edit-groups:
+  - flux1-shared
+  - shared-t5xxl-fp8-text-encoder
+  - flux1-checkpoints
+  - flux1-edit-models
+  - flux1-uso
+krea2-groups:
+  - krea2-diffusion
+  - krea2-text-encoders
+  - qwen-image
+  - krea2-official-style-loras
+  - krea2-community-reference-lora
+anima-lllite-v2:
+  - anima-lllite-v2-patches
+anima-base-v10:
+  - anima-base-v10-diffusion
+  - anima-qwen3-text-encoder
+  - qwen-image
+flux2-klein-image:
+  - flux2-klein-diffusion
+  - flux2-klein-text-encoders
+  - flux2-vae
+flux2-klein-kv-image:
+  - flux2-klein-kv-diffusion
+  - flux2-klein-kv-text-encoders
+  - flux2-vae
+qwen-image21-groups:
+  - qwen-image21-diffusion
+  - qwen-image21-text-encoders
+  - qwen-image21-vae
+qwen-image-gen:
+  - qwen-image
+  - qwen-image-generation-diffusion
+  - qwen-image-generation-loras
+qwen-image-2512-groups:
+  - qwen-image
+  - qwen-image-lightning
+qwen-control-groups:
+  - qwen-image
+  - qwen-image-generation-diffusion
+  - qwen-image-2512-fun-controlnet
+  - qwen-image-instantx-controlnets
+qwen-edit-2509-groups:
+  - qwen-image
+  - qwen-image-edit-2509
+  - qwen-image-edit-2509-loras
+qwen-edit-2511-groups:
+  - qwen-image
+  - qwen-image-edit-2511
+  - qwen-image-edit-2511-loras
+wan-shared:
+  - wan-shared-text-encoders
+  - wan-shared-vae
+  - wan-shared-clip-vision
+wan22-conditioned-groups:
+  - wan-shared
+  - wan22-vae
+  - wan22-s2v
+  - wan22-fun-control
+  - wan22-i2v-4step-loras
+  - wan22-fun-camera
+  - wan-animate-2
+wan22-video:
+  - wan-shared
+  - wan22-vae
+  - wan22-ti2v-5b
+  - wan22-t2v-14b
+  - wan22-i2v-14b
+flux2:
+  - flux2-image
+flux2-klein:
+  - flux2-klein-image
+flux2-klein-kv:
+  - flux2-klein-kv-image
+ltx23-dev-fp8-distill-1-1:
+  - ltx23-dev-checkpoint
+  - ltx23-distill-1-1-lora
+  - ltx23-gemma-adapter
+  - ltx23-text-encoders
+  - ltx23-upscalers
+ltx23-union-control:
+  - ltx23-diffusion
+  - ltx23-union-lora
+  - ltx23-gemma-adapter
+  - ltx23-text-encoders
+  - shared-moge2
+utility-restoration:
+  - utility-restoration-groups
+utility-void:
+  - utility-void-groups
+utility-void-fp16-fallback:
+  - utility-void-fp16-text-encoder
+utility-frame-interpolation:
+  - utility-film-model
+utility-marigold-depth:
+  - utility-marigold-backbone
+  - utility-marigold-depth-models
+utility-marigold-normals:
+  - utility-marigold-backbone
+  - utility-marigold-normals-models
+utility-marigold-albedo:
+  - utility-marigold-backbone
+  - utility-marigold-albedo-models
+triposplat:
+  - triposplat-diffusion
+  - triposplat-decoder
+  - triposplat-clip-vision
+  - flux2-vae-full
+  - threed-background-removal
+threed:
+  - threed-groups
+flux1:
+  - flux1-image
+flux1-edit:
+  - flux1-edit-groups
+krea2:
+  - krea2-groups
+qwen-gen:
+  - qwen-image-gen
+qwen-gen-2512:
+  - qwen-image-2512-groups
+qwen-image-21:
+  - qwen-image21-groups
+qwen-image21-pe-i2i:
+  - qwen-image21-pe-i2i-text-encoder
+qwen-image21-pe-t2i:
+  - qwen-image21-pe-t2i-text-encoder
+qwen-controlnet:
+  - qwen-control-groups
+qwen-diffsynth:
+  - qwen-image
+  - qwen-image-generation-diffusion
+  - qwen-image-lightning
+  - qwen-image-diffsynth-controls
+qwen-edit-2509:
+  - qwen-edit-2509-groups
+qwen-edit-2511:
+  - qwen-edit-2511-groups
+wan22:
+  - wan22-video
+wan22-conditioned:
+  - wan22-conditioned-groups
+wan21-fun-control-1-3b-bf16:
+  - wan21-fun-control-1-3b-bf16-models
+  - wan-shared-text-encoders
+  - wan-shared-vae
+  - wan-shared-clip-vision
+wan21-fun-inp-1-3b-bf16:
+  - wan21-fun-inp-1-3b-bf16-models
+  - wan-shared-text-encoders
+  - wan-shared-vae
+  - wan-shared-clip-vision
+wan21-fun-camera-v1-1-1-3b-bf16:
+  - wan21-fun-camera-v1-1-1-3b-bf16-models
+  - wan-shared-text-encoders
+  - wan-shared-vae
+  - wan-shared-clip-vision
+wan21-fun-camera-v1-1-14b-bf16:
+  - wan21-fun-camera-v1-1-14b-bf16-models
+  - wan-shared-text-encoders
+  - wan-shared-vae
+  - wan-shared-clip-vision
+wan21-vace-14b-fp16:
+  - wan21-vace-14b-fp16-models
+  - wan-shared-text-encoders-fp16
+  - wan-shared-vae
+wan22-fun-control-5b-bf16:
+  - wan22-fun-control-5b-bf16-models
+  - wan-shared-text-encoders
+  - wan22-vae
+wan22-fun-inp-5b-bf16:
+  - wan22-fun-inp-5b-bf16-models
+  - wan-shared-text-encoders
+  - wan22-vae
+wan22-fun-inp-14b-fp8:
+  - wan22-fun-inp-14b-fp8-models
+  - wan-shared-text-encoders
+  - wan-shared-vae
+  - wan22-i2v-4step-loras
+wan22-fun-control-14b-fp8:
+  - wan22-fun-control
+  - wan-shared-text-encoders
+  - wan-shared-vae
+  - wan22-i2v-4step-loras
+wan22-fun-camera-14b-fp8:
+  - wan22-fun-camera
+  - wan-shared-text-encoders
+  - wan-shared-vae
+  - wan22-i2v-4step-loras
+wan22-5b:
+  - wan22-ti2v-5b
+  - wan-shared-text-encoders
+  - wan22-vae
+wan22-t2v-14b-fp8:
+  - wan22-t2v-14b
+  - wan-shared-text-encoders
+  - wan-shared-vae
+  - wan22-t2v-4step-loras
+wan22-i2v-14b-fp8:
+  - wan22-i2v-14b
+  - wan-shared-text-encoders
+  - wan-shared-vae
+  - wan22-i2v-4step-loras
+wan21-t2v-1-3b-fp16:
+  - wan21-t2v-1-3b-fp16-models
+  - wan-shared-text-encoders
+  - wan-shared-vae
+wan21-t2v-14b-fp8-scaled:
+  - wan21-t2v-14b-fp8-scaled-models
+  - wan-shared-text-encoders
+  - wan-shared-vae
+wan21-i2v-480p-14b-fp16:
+  - wan21-i2v-480p-14b-fp16-models
+  - wan-shared-text-encoders
+  - wan-shared-vae
+  - wan-shared-clip-vision
+wan21-flf2v-720p-14b-fp16:
+  - wan21-flf2v-720p-14b-fp16-models
+  - wan-shared-text-encoders
+  - wan-shared-vae
+  - wan-shared-clip-vision
+qwen:
+  - qwen-image
+wan22-s2v:
+  - wan22-s2v-fp8-models
+  - wan22-s2v-audio-encoder
+wan-animate-2:
+  - wan-animate-2-base-int8-models
+  - wan-animate-2-distill-int8-models
+  - wan-lightx2v-i2v-lora
+  - wan-animate-2-vae
+wan22-s2v-fp8:
+  - wan22-s2v-fp8-models
+  - wan22-s2v-audio-encoder
+  - wan-shared-text-encoders
+  - wan-shared-vae
+wan-animate-2-base-int8:
+  - wan-animate-2-base-int8-models
+  - wan-shared-text-encoders
+  - wan-shared-clip-vision
+  - wan-animate-2-vae
+  - wan-lightx2v-i2v-lora
+wan-animate-2-distill-int8:
+  - wan-animate-2-distill-int8-models
+  - wan-shared-text-encoders
+  - wan-shared-clip-vision
+  - wan-animate-2-vae
+wan-dancer-fp8:
+  - wan-dancer-fp8-models
+  - wan-shared-text-encoders-fp16
+  - wan-shared-clip-vision
+  - wan-animate-2-vae
+  - wan-lightx2v-i2v-lora
+humo-17b-fp8:
+  - humo-17b-fp8-models
+  - humo-whisper-audio
+  - wan-shared-text-encoders
+  - wan-shared-vae
+  - wan-lightx2v-i2v-lora
+infinitetalk-multi-fp16:
+  - infinitetalk-multi-patch
+  - infinitetalk-i2v-base
+  - infinitetalk-chinese-audio
+  - wan-shared-text-encoders
+  - wan-animate-2-vae
+  - wan-lightx2v-i2v-lora
+scail2-fp16:
+  - scail2-fp16-models
+  - scail2-dpo-lora
+  - wan-lightx2v-i2v-lora
+  - wan-shared-text-encoders
+  - wan-shared-clip-vision
+  - wan-animate-2-vae
+  - utility-segmentation
+scail2-int8:
+  - scail2-int8-models
+  - scail2-dpo-lora
+  - wan-lightx2v-i2v-lora
+  - wan-shared-text-encoders
+  - wan-shared-clip-vision
+  - wan-animate-2-vae
+  - utility-segmentation
+minimax-h3-fast-int8:
+  - minimax-h3-fast-int8-model
+  - minimax-h3-text-encoders
+  - minimax-h3-video-vae-int8
+  - minimax-h3-audio-vae

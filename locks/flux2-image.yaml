@@ -1,0 +1,53 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: flux2_dev_fp8mixed.safetensors
+    url: https://huggingface.co/Comfy-Org/flux2-dev/resolve/ab9055628ea245000e610f2aa2c96f4746093546/split_files/diffusion_models/flux2_dev_fp8mixed.safetensors
+    paths:
+      - path: models/diffusion_models/flux2_dev_fp8mixed.safetensors
+    hashes:
+      - hash: 863a82e4ff950a42a6b0e80bea824828f129eb1a8fbbdbd9e8cb29859127b486
+        type: SHA256
+    type: diffusion_models
+  - model: Flux2TurboComfyv2.safetensors
+    url: https://huggingface.co/Comfy-Org/flux2-dev/resolve/ab9055628ea245000e610f2aa2c96f4746093546/split_files/loras/Flux2TurboComfyv2.safetensors
+    paths:
+      - path: models/loras/Flux2TurboComfyv2.safetensors
+    hashes:
+      - hash: dfc97af0180d432269361a7bc36b4a7df6a2a3ffb630763f8c3343d3d1991d87
+        type: SHA256
+    type: loras
+  - model: Flux_2-Turbo-LoRA_comfyui.safetensors
+    url: https://huggingface.co/ByteZSzn/Flux.2-Turbo-ComfyUI/resolve/57231752b9c5632e42911c73ee0ed138d381a6d4/Flux_2-Turbo-LoRA_comfyui.safetensors
+    paths:
+      - path: models/loras/Flux_2-Turbo-LoRA_comfyui.safetensors
+    hashes:
+      - hash: 011487390b8020baf22a9d543930c90d74a4809b7241bee6b0622777b17b413b
+        type: SHA256
+    type: loras
+  - model: mistral_3_small_flux2_fp8.safetensors
+    url: https://huggingface.co/Comfy-Org/flux2-dev/resolve/ab9055628ea245000e610f2aa2c96f4746093546/split_files/text_encoders/mistral_3_small_flux2_fp8.safetensors
+    paths:
+      - path: models/text_encoders/mistral_3_small_flux2_fp8.safetensors
+    hashes:
+      - hash: e3467b7d912a234fb929cdf215dc08efdb011810b44bc21081c4234cc75b370e
+        type: SHA256
+    type: text_encoders
+  - model: flux2-vae.safetensors
+    url: https://huggingface.co/Comfy-Org/flux2-dev/resolve/ab9055628ea245000e610f2aa2c96f4746093546/split_files/vae/flux2-vae.safetensors
+    paths:
+      - path: models/vae/flux2-vae.safetensors
+    hashes:
+      - hash: d64f3a68e1cc4f9f4e29b6e0da38a0204fe9a49f2d4053f0ec1fa1ca02f9c4b5
+        type: SHA256
+    type: vae
+  - model: full_encoder_small_decoder.safetensors
+    url: https://huggingface.co/black-forest-labs/FLUX.2-small-decoder/resolve/a3efc24f613ef42d9428af62fdbd6f5fd8856c4a/full_encoder_small_decoder.safetensors
+    paths:
+      - path: models/vae/full_encoder_small_decoder.safetensors
+    hashes:
+      - hash: ea4273f02d1fafbf8e1d1c2cf6018ed8748652eb0bf34f2dd91171f16f15ab62
+        type: SHA256
+    type: vae

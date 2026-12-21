@@ -1,0 +1,37 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: qwen_image_edit_2509_int8_convrot.safetensors
+    url: https://huggingface.co/Comfy-Org/marigold-v2-0/resolve/c304e4370a1bc677a98c906c3683ace49a6bdadd/diffusion_models/qwen_image_edit_2509_int8_convrot.safetensors
+    paths:
+      - path: models/diffusion_models/qwen_image_edit_2509_int8_convrot.safetensors
+    hashes:
+      - hash: 638402843782296122f42f2ff557a63a9535c4fbc3f6978308042c8d0f4012b4
+        type: SHA256
+    type: diffusion_models
+  - model: marigold_v2_depth_conditioning.safetensors
+    url: https://huggingface.co/Comfy-Org/marigold-v2-0/resolve/c304e4370a1bc677a98c906c3683ace49a6bdadd/embeddings/marigold_v2_depth_conditioning.safetensors
+    paths:
+      - path: models/embeddings/marigold_v2_depth_conditioning.safetensors
+    hashes:
+      - hash: 9f5c00a2df993136c541cdbc37bcfb81ab1ba81adaec25bfb9cbfff81edd7c9c
+        type: SHA256
+    type: embeddings
+  - model: marigold_v2_depth_log_stage2.safetensors
+    url: https://huggingface.co/Comfy-Org/marigold-v2-0/resolve/c304e4370a1bc677a98c906c3683ace49a6bdadd/loras/marigold_v2_depth_log_stage2.safetensors
+    paths:
+      - path: models/loras/marigold_v2_depth_log_stage2.safetensors
+    hashes:
+      - hash: ec1f5649eef5ddb487b4de2222f6b62837f094c02d652843bd4fceb481037ca0
+        type: SHA256
+    type: loras
+  - model: marigold_v2_depth_log_stage2_vae.safetensors
+    url: https://huggingface.co/Comfy-Org/marigold-v2-0/resolve/c304e4370a1bc677a98c906c3683ace49a6bdadd/vae/marigold_v2_depth_log_stage2_vae.safetensors
+    paths:
+      - path: models/vae/marigold_v2_depth_log_stage2_vae.safetensors
+    hashes:
+      - hash: 0c1a95f7410678a93b59ba42b3a069f50b54ff9f6e35525699eb8fcd63ce332c
+        type: SHA256
+    type: vae

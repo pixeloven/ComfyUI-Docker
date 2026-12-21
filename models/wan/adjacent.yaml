@@ -1,0 +1,153 @@
+family: wan
+lineage: adjacent
+summary: |-
+  Wan-adjacent tools Comfy packages for its templates: ByteDance HuMo, MeiGen-AI
+  InfiniteTalk and Z.ai SCAIL-2. Producer provenance is not blanket Wan-AI. The
+  InfiniteTalk I2V base and the Chinese wav2vec encoder come from a community mirror, as
+  the stock template loads them.
+groups:
+  - name: humo-17b-fp8-models
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/HuMo_ComfyUI
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/HuMo_ComfyUI
+        revision: 14c03e404cf05c4b334805f58942b463aeae9a22
+        file: split_files/diffusion_models/humo_17B_fp8_e4m3fn.safetensors
+        type: diffusion_models
+        x-bytes: 17058372152
+        x-variant:
+          of: humo-17b
+          precision: fp8
+        x-origin:
+          kind: native
+          templates:
+            - video_humo
+  - name: humo-whisper-audio
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/HuMo_ComfyUI
+    files:
+      - install: models/audio_encoders/
+        source: hf:Comfy-Org/HuMo_ComfyUI
+        revision: 14c03e404cf05c4b334805f58942b463aeae9a22
+        file: split_files/audio_encoders/whisper_large_v3_fp16.safetensors
+        type: audio_encoders
+        x-bytes: 3087130976
+        x-variant:
+          of: whisper-large-v3
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_humo
+  - name: infinitetalk-multi-patch
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged
+    files:
+      - install: models/model_patches/
+        source: hf:Comfy-Org/Wan_2.1_ComfyUI_repackaged
+        revision: 123acf1cc74bccbb9bfff8ac1ee72edc08c2341d
+        file: split_files/model_patches/wan2.1_infiniteTalk_multi_fp16.safetensors
+        type: model_patches
+        x-bytes: 5124439112
+        x-variant:
+          of: infinitetalk-multi
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_wan2_1_infinitetalk
+  - name: infinitetalk-i2v-base
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Kijai/WanVideo_comfy_fp8_scaled
+    files:
+      - install: models/diffusion_models/
+        source: hf:Kijai/WanVideo_comfy_fp8_scaled
+        revision: 033a4e487f60220b3d6e469599a6aebc46e13cee
+        file: I2V/Wan2_1-I2V-14B-480p_fp8_e4m3fn_scaled_KJ.safetensors
+        type: diffusion_models
+        x-bytes: 16643349018
+        x-variant:
+          of: wan2.1-i2v-480p-kijai
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_wan2_1_infinitetalk
+  - name: infinitetalk-chinese-audio
+    x-license:
+      - id: mit
+        source: https://huggingface.co/Kijai/wav2vec2_safetensors
+    files:
+      - install: models/audio_encoders/
+        source: hf:Kijai/wav2vec2_safetensors
+        revision: 87847d3bc53702afda44078249e7c33e867827c4
+        file: wav2vec2-chinese-base_fp16.safetensors
+        type: audio_encoders
+        x-bytes: 190115368
+        x-variant:
+          of: wav2vec2-chinese-base
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_wan2_1_infinitetalk
+  - name: scail2-fp16-models
+    x-license:
+      - id: mit
+        source: https://huggingface.co/Comfy-Org/SCAIL-2
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/SCAIL-2
+        revision: fe3c728bc793ba21ca674688f822afb709ad44fb
+        file: diffusion_models/wan2.1_14B_SCAIL_2_fp16.safetensors
+        type: diffusion_models
+        x-bytes: 32794040328
+        x-variant:
+          of: scail-2
+          precision: fp16
+        x-origin:
+          kind: native
+          templates:
+            - video_wan21_scail2_character_replacement
+  - name: scail2-int8-models
+    x-license:
+      - id: mit
+        source: https://huggingface.co/Comfy-Org/SCAIL-2
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/SCAIL-2
+        revision: fe3c728bc793ba21ca674688f822afb709ad44fb
+        file: diffusion_models/wan2.1_14B_SCAIL_2_int8_convrot.safetensors
+        type: diffusion_models
+        x-bytes: 16654506256
+        x-variant:
+          of: scail-2
+          precision: int8
+        x-origin:
+          kind: native
+          templates:
+            - video_wan21_scail2_character_replacement_int8
+  - name: scail2-dpo-lora
+    x-license:
+      - id: mit
+        source: https://huggingface.co/Comfy-Org/SCAIL-2
+    files:
+      - install: models/loras/
+        source: hf:Comfy-Org/SCAIL-2
+        revision: fe3c728bc793ba21ca674688f822afb709ad44fb
+        file: loras/wan2.1_SCAIL_2_DPO_lora_bf16.safetensors
+        type: loras
+        x-bytes: 1226936552
+        x-variant:
+          of: scail-2-dpo-lora
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_wan21_scail2_character_replacement
+            - video_wan21_scail2_character_replacement_int8

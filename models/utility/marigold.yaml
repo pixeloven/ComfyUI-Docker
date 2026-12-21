@@ -1,0 +1,160 @@
+family: utility
+lineage: marigold
+summary: |-
+  Comfy's Marigold V2 depth (log stage 2), surface-normal and albedo estimators. Each
+  task needs the shared Qwen-Image-Edit 2509 INT8 ConvRot backbone plus its own LoRA,
+  conditioning embedding and specialised VAE; the backbone is listed once. Albedo alone
+  does not give roughness, metallicity or a complete mesh.
+groups:
+  - name: utility-marigold-backbone
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/marigold-v2-0
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/marigold-v2-0
+        revision: c304e4370a1bc677a98c906c3683ace49a6bdadd
+        file: diffusion_models/qwen_image_edit_2509_int8_convrot.safetensors
+        type: diffusion_models
+        x-bytes: 20499083752
+        x-variant:
+          of: marigold-v2-qwen-edit-2509-convrot
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_marigold_v2_albedo_estimation
+            - image_marigold_v2_depth_estimation
+            - image_marigold_v2_surface_normal_estimation
+  - name: utility-marigold-depth-models
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/marigold-v2-0
+    files:
+      - install: models/loras/
+        source: hf:Comfy-Org/marigold-v2-0
+        revision: c304e4370a1bc677a98c906c3683ace49a6bdadd
+        file: loras/marigold_v2_depth_log_stage2.safetensors
+        type: loras
+        x-bytes: 1703764632
+        x-variant:
+          of: marigold-v2-depth-adapter
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_marigold_v2_depth_estimation
+      - install: models/embeddings/
+        source: hf:Comfy-Org/marigold-v2-0
+        revision: c304e4370a1bc677a98c906c3683ace49a6bdadd
+        file: embeddings/marigold_v2_depth_conditioning.safetensors
+        type: embeddings
+        x-bytes: 2422904
+        x-variant:
+          of: marigold-v2-depth-conditioning
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_marigold_v2_depth_estimation
+      - install: models/vae/
+        source: hf:Comfy-Org/marigold-v2-0
+        revision: c304e4370a1bc677a98c906c3683ace49a6bdadd
+        file: vae/marigold_v2_depth_log_stage2_vae.safetensors
+        type: vae
+        x-bytes: 253806278
+        x-variant:
+          of: marigold-v2-depth-vae
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_marigold_v2_depth_estimation
+  - name: utility-marigold-normals-models
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/marigold-v2-0
+    files:
+      - install: models/loras/
+        source: hf:Comfy-Org/marigold-v2-0
+        revision: c304e4370a1bc677a98c906c3683ace49a6bdadd
+        file: loras/marigold_v2_normals.safetensors
+        type: loras
+        x-bytes: 1703764632
+        x-variant:
+          of: marigold-v2-normals-adapter
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_marigold_v2_surface_normal_estimation
+      - install: models/embeddings/
+        source: hf:Comfy-Org/marigold-v2-0
+        revision: c304e4370a1bc677a98c906c3683ace49a6bdadd
+        file: embeddings/marigold_v2_normals_conditioning.safetensors
+        type: embeddings
+        x-bytes: 2537592
+        x-variant:
+          of: marigold-v2-normals-conditioning
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_marigold_v2_surface_normal_estimation
+      - install: models/vae/
+        source: hf:Comfy-Org/marigold-v2-0
+        revision: c304e4370a1bc677a98c906c3683ace49a6bdadd
+        file: vae/marigold_v2_normals_vae.safetensors
+        type: vae
+        x-bytes: 253806278
+        x-variant:
+          of: marigold-v2-normals-vae
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_marigold_v2_surface_normal_estimation
+  - name: utility-marigold-albedo-models
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/marigold-v2-0
+    files:
+      - install: models/loras/
+        source: hf:Comfy-Org/marigold-v2-0
+        revision: c304e4370a1bc677a98c906c3683ace49a6bdadd
+        file: loras/marigold_v2_albedo.safetensors
+        type: loras
+        x-bytes: 1703764632
+        x-variant:
+          of: marigold-v2-albedo-adapter
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_marigold_v2_albedo_estimation
+      - install: models/embeddings/
+        source: hf:Comfy-Org/marigold-v2-0
+        revision: c304e4370a1bc677a98c906c3683ace49a6bdadd
+        file: embeddings/marigold_v2_albedo_conditioning.safetensors
+        type: embeddings
+        x-bytes: 2573432
+        x-variant:
+          of: marigold-v2-albedo-conditioning
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_marigold_v2_albedo_estimation
+      - install: models/vae/
+        source: hf:Comfy-Org/marigold-v2-0
+        revision: c304e4370a1bc677a98c906c3683ace49a6bdadd
+        file: vae/marigold_v2_albedo_vae.safetensors
+        type: vae
+        x-bytes: 253806278
+        x-variant:
+          of: marigold-v2-albedo-vae
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_marigold_v2_albedo_estimation

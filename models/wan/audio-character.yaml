@@ -1,0 +1,37 @@
+family: wan
+lineage: audio-character
+summary: |-
+  Wan 2.2 Dancer in Comfy's packaging (global and local fp8-scaled): it generates dance
+  from music rather than from a driving video.
+groups:
+  - name: wan-dancer-fp8-models
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Wan-Dancer
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Wan-Dancer
+        revision: 507e392c8e99885c2c387bf2cdef083ec05244b0
+        file: diffusion_models/wan2.2_dancer_14b_global_fp8_scaled.safetensors
+        type: diffusion_models
+        x-bytes: 18342596856
+        x-variant:
+          of: wan2.2-dancer-14b-global
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_wan_dancer
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Wan-Dancer
+        revision: 507e392c8e99885c2c387bf2cdef083ec05244b0
+        file: diffusion_models/wan2.2_dancer_14b_local_fp8_scaled.safetensors
+        type: diffusion_models
+        x-bytes: 18342596856
+        x-variant:
+          of: wan2.2-dancer-14b-local
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_wan_dancer

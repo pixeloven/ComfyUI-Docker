@@ -16,6 +16,7 @@ Essential guides for users:
 - **[Performance Tuning](user-guides/performance.md)** - CLI arguments and resource optimization
 - **[Current Feature Support](user-guides/features.md)** - Ecosystem audit and container support matrix
 - **[Runtime Contract](user-guides/runtime-contract.md)** - Env vars, volumes, port, readiness and startup user that deployments rely on
+- **[Model Catalog](user-guides/model-catalog.md)** - The model references the `comfyctl` image carries: profiles, capabilities, licenses and the publish gate
 
 **[View all User Guides →](user-guides/index.md)**
 

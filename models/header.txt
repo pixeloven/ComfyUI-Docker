@@ -1,0 +1,12 @@
+# comfy.yaml -- the model manifest. GENERATED, DO NOT HAND-EDIT.
+#
+# Edit the source files under models/ (one file per lineage, models/<family>/<lineage>.yaml)
+# and rebuild:   comfyctl fetch build models/ -O comfy.yaml --header models/header.txt
+# CI runs the same command with --check and fails a stale manifest.
+#
+# comfy-lock.yaml records the RESOLUTION: exact commits, URLs and hashes. It is generated
+# by `comfyctl fetch resolve`, and locks/<profile>.yaml is derived from it.
+#
+# Credentials are resolved by the URL's HOST from the `auth` map, so no entry carries an
+# auth field. Values MUST be ${ENV_VAR} references; the schema rejects a literal.
+#

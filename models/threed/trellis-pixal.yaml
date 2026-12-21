@@ -1,0 +1,154 @@
+family: threed
+lineage: trellis-pixal
+summary: |-
+  Image-to-3D: TRELLIS.2 (Microsoft) and Pixal3D (Tencent ARC), both MIT. Each takes a
+  single image and produces a textured mesh. The shape and texture VAEs are shared; the
+  Pixal3D path does not need the TRELLIS.2 diffusion weight. Background removal (BiRefNet)
+  and a MoGe 2 geometry model prepare the input.
+groups:
+  - name: threed-diffusion
+    x-license:
+      - id: mit
+        source: https://huggingface.co/Comfy-Org/TRELLIS.2
+      - id: mit
+        source: https://huggingface.co/Comfy-Org/Pixal3D
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/TRELLIS.2
+        revision: 463441b1c32829ee876e4f297dcfff533cb357a7
+        file: diffusion_models/trellis_2_int8_convrot.safetensors
+        type: diffusion_models
+        x-bytes: 5253048192
+        x-variant:
+          of: trellis-2
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - 3d_pixal3d_trellis2_image_to_model
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Pixal3D
+        revision: b35ffffa61fa02a86c377d94b755d9fe65d185d9
+        file: diffusion_models/pixal3d_int8_convrot.safetensors
+        type: diffusion_models
+        x-bytes: 5584555824
+        x-variant:
+          of: pixal3d
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - 3d_pixal3d_trellis2_image_to_model
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Pixal3D
+        revision: b35ffffa61fa02a86c377d94b755d9fe65d185d9
+        file: diffusion_models/pixal3d_multiview_int8_convrot.safetensors
+        type: diffusion_models
+        x-bytes: 5584555824
+        x-variant:
+          of: pixal3d-multiview
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - 3d_pixal3d_multi_views
+  - name: threed-vae
+    x-license:
+      - id: mit
+        source: https://huggingface.co/Comfy-Org/TRELLIS.2
+    files:
+      - install: models/vae/
+        source: hf:Comfy-Org/TRELLIS.2
+        revision: 463441b1c32829ee876e4f297dcfff533cb357a7
+        file: vae/trellis_2_shape_vae_bf16.safetensors
+        type: vae
+        x-bytes: 1095844024
+        x-variant:
+          of: trellis-2-shape-vae
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - 3d_pixal3d_multi_views
+            - 3d_pixal3d_trellis2_image_to_model
+      - install: models/vae/
+        source: hf:Comfy-Org/TRELLIS.2
+        revision: 463441b1c32829ee876e4f297dcfff533cb357a7
+        file: vae/trellis_2_texture_vae_bf16.safetensors
+        type: vae
+        x-bytes: 948461364
+        x-variant:
+          of: trellis-2-texture-vae
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - 3d_pixal3d_multi_views
+            - 3d_pixal3d_trellis2_image_to_model
+  - name: threed-clip-vision
+    x-license:
+      - id: mit
+        source: https://huggingface.co/Comfy-Org/Pixal3D
+    files:
+      - install: models/clip_vision/
+        source: hf:Comfy-Org/Pixal3D
+        revision: b35ffffa61fa02a86c377d94b755d9fe65d185d9
+        file: clip_vision/dino_v3_L_naf_fp32.safetensors
+        type: clip_vision
+        x-bytes: 1215214176
+        x-variant:
+          of: dino-v3-l-naf
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - 3d_pixal3d_multi_views
+            - 3d_pixal3d_trellis2_image_to_model
+  - name: threed-background-removal
+    x-license:
+      - id: mit
+        source: https://huggingface.co/Comfy-Org/BiRefNet
+    files:
+      - install: models/background_removal/
+        source: hf:Comfy-Org/BiRefNet
+        revision: 5a1bd8ae750548f8cd42e3c8afa854fd3eba0fb1
+        file: background_removal/birefnet.safetensors
+        type: background_removal
+        x-bytes: 444473596
+        x-variant:
+          of: birefnet
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - 3d_pixal3d_multi_views
+            - 3d_pixal3d_trellis2_image_to_model
+            - 3d_triposplat_image_to_gaussian_splat
+            - utility_birefnet_remove_background
+          tutorials:
+            - https://docs.comfy.org/tutorials/utility/remove-background-birefnet
+  - name: shared-moge2
+    x-license:
+      - id: mit
+        source: https://huggingface.co/Comfy-Org/MoGe
+    files:
+      - install: models/geometry_estimation/
+        source: hf:Comfy-Org/MoGe
+        revision: 14cbe5bcaaab2fcabaccac085b24a82af2669b14
+        file: geometry_estimation/moge_2_vitl_normal_fp16.safetensors
+        type: geometry_estimation
+        x-bytes: 661859924
+        x-variant:
+          of: moge-2-vitl-normal
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - 3d_moge_panorama_to_mesh
+            - 3d_moge_perspective_to_mesh
+            - 3d_pixal3d_trellis2_image_to_model
+            - utility_moge_depth_estimation
+            - utility_sam3d_body
+            - video_ltx2_3_ic_lora
+          tutorials:
+            - https://docs.comfy.org/tutorials/utility/moge

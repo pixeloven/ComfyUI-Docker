@@ -1,0 +1,73 @@
+family: qwen
+lineage: image21
+summary: |-
+  Qwen-Image-2.1: text-to-image and editing in one model, with native transparency.
+  It is a different architecture from the Qwen-Image lineage (its own Qwen3-VL 8B text
+  encoder and an RGBA-capable VAE), so nothing is shared with it. INT8 ConvRot diffusion
+  model and encoder. The Qwen Research License applies.
+groups:
+  - name: qwen-image21-diffusion
+    x-license:
+      - id: other
+        name: qwen-research
+        source: https://huggingface.co/Comfy-Org/Qwen-Image-2.1
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Qwen-Image-2.1
+        revision: ace0edeb3791a594ddfa36ed5f41a178a394e921
+        file: diffusion_models/qwen_image_2.1_int8_convrot.safetensors
+        type: diffusion_models
+        x-bytes: 7256783064
+        x-variant:
+          of: qwen-image-2.1
+          precision: int8
+          scheme: convrot
+        x-origin:
+          kind: native
+          templates:
+            - image_qwen_image_2_1_background_removal
+            - image_qwen_image_2_1_image_edit
+            - image_qwen_image_2_1_t2i
+  - name: qwen-image21-text-encoders
+    x-license:
+      - id: other
+        name: qwen-research
+        source: https://huggingface.co/Comfy-Org/Qwen-Image-2.1
+    files:
+      - install: models/text_encoders/
+        source: hf:Comfy-Org/Qwen-Image-2.1
+        revision: ace0edeb3791a594ddfa36ed5f41a178a394e921
+        file: text_encoders/qwen3vl_8b_int8_convrot.safetensors
+        type: text_encoders
+        x-bytes: 9350798360
+        x-variant:
+          of: qwen3vl-8b
+          precision: int8
+          scheme: convrot
+        x-origin:
+          kind: native
+          templates:
+            - image_qwen_image_2_1_background_removal
+            - image_qwen_image_2_1_image_edit
+            - image_qwen_image_2_1_t2i
+  - name: qwen-image21-vae
+    x-license:
+      - id: other
+        name: qwen-research
+        source: https://huggingface.co/Comfy-Org/Qwen-Image-2.1
+    files:
+      - install: models/vae/
+        source: hf:Comfy-Org/Qwen-Image-2.1
+        revision: ace0edeb3791a594ddfa36ed5f41a178a394e921
+        file: vae/qwen_image_2.1_vae_bf16.safetensors
+        type: vae
+        x-bytes: 675509688
+        x-variant:
+          of: qwen-image-2.1-vae
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_qwen_image_2_1_background_removal
+            - image_qwen_image_2_1_image_edit
+            - image_qwen_image_2_1_t2i

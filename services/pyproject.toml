@@ -27,5 +27,5 @@ members = ["comfyctl", "comfyrelay"]
 dev = ["pytest>=8.0", "respx>=0.21"]
 
 [tool.pytest.ini_options]
-testpaths = ["comfyctl/tests", "comfyrelay/tests"]
+testpaths = ["comfyctl/tests", "comfyrelay/tests", "../tests/catalog"]
 markers = ["network: hits real hosts on purpose"]

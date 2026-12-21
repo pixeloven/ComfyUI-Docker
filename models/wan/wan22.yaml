@@ -1,0 +1,206 @@
+family: wan
+lineage: wan22
+summary: |-
+  Native Comfy Wan 2.2 core weights: the 14B text-to-video and image-to-video pairs
+  (high- and low-noise, fp8 scaled), the 5B TI2V model and the Wan 2.2 VAE, plus
+  LightX2V four-step LoRAs. Those LoRAs are community acceleration derivatives mirrored by
+  Comfy, not Wan-AI weights.
+groups:
+  - name: wan22-i2v-14b
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: c4f60d30c55a624e35427060fdd217579a6c1d77
+        file: split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors
+        type: diffusion_models
+        x-bytes: 14294742832
+        x-variant:
+          of: wan2.2-i2v-high-noise-14b
+          precision: fp8
+          scheme: scaled
+        x-origin:
+          kind: native
+          templates:
+            - templates-6-key-frames
+            - templates_mjm_looped_restyler
+            - video_wan2_2_14B_flf2v
+            - video_wan2_2_14B_i2v
+          tutorials:
+            - https://docs.comfy.org/tutorials/video/wan/wan2_2
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: c4f60d30c55a624e35427060fdd217579a6c1d77
+        file: split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors
+        type: diffusion_models
+        x-bytes: 14294742832
+        x-variant:
+          of: wan2.2-i2v-low-noise-14b
+          precision: fp8
+          scheme: scaled
+        x-origin:
+          kind: native
+          templates:
+            - templates-6-key-frames
+            - templates_mjm_looped_restyler
+            - video_wan2_2_14B_flf2v
+            - video_wan2_2_14B_i2v
+          tutorials:
+            - https://docs.comfy.org/tutorials/video/wan/wan2_2
+  - name: wan22-t2v-14b
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: c4f60d30c55a624e35427060fdd217579a6c1d77
+        file: split_files/diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors
+        type: diffusion_models
+        x-bytes: 14293923632
+        x-variant:
+          of: wan2.2-t2v-high-noise-14b
+          precision: fp8
+          scheme: scaled
+        x-origin:
+          kind: native
+          templates:
+            - video_wan2_2_14B_t2v
+          tutorials:
+            - https://docs.comfy.org/tutorials/video/wan/wan2_2
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: c4f60d30c55a624e35427060fdd217579a6c1d77
+        file: split_files/diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors
+        type: diffusion_models
+        x-bytes: 14293923632
+        x-variant:
+          of: wan2.2-t2v-low-noise-14b
+          precision: fp8
+          scheme: scaled
+        x-origin:
+          kind: native
+          templates:
+            - video_wan2_2_14B_t2v
+          tutorials:
+            - https://docs.comfy.org/tutorials/video/wan/wan2_2
+  - name: wan22-ti2v-5b
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: c4f60d30c55a624e35427060fdd217579a6c1d77
+        file: split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors
+        type: diffusion_models
+        x-bytes: 9999658848
+        x-variant:
+          of: wan2.2-ti2v-5b
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_wan2_2_5B_ti2v
+  - name: wan22-vae
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+    files:
+      - install: models/vae/
+        source: hf:Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: c4f60d30c55a624e35427060fdd217579a6c1d77
+        file: split_files/vae/wan2.2_vae.safetensors
+        type: vae
+        x-bytes: 1409400960
+        x-variant:
+          of: wan2.2-vae
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_wan2_2_5B_fun_control
+            - video_wan2_2_5B_fun_inpaint
+            - video_wan2_2_5B_ti2v
+  - name: wan22-t2v-4step-loras
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+    files:
+      - install: models/loras/
+        source: hf:Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: c4f60d30c55a624e35427060fdd217579a6c1d77
+        file: split_files/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors
+        type: loras
+        x-bytes: 1226977424
+        x-variant:
+          of: wan2.2-t2v-lightx2v-4steps-lora-v1.1-high-noise
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_wan2_2_14B_s2v
+            - video_wan2_2_14B_t2v
+          tutorials:
+            - https://docs.comfy.org/tutorials/video/wan/wan2-2-s2v
+            - https://docs.comfy.org/tutorials/video/wan/wan2_2
+      - install: models/loras/
+        source: hf:Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: c4f60d30c55a624e35427060fdd217579a6c1d77
+        file: split_files/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors
+        type: loras
+        x-bytes: 1226977424
+        x-variant:
+          of: wan2.2-t2v-lightx2v-4steps-lora-v1.1-low-noise
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_wan2_2_14B_t2v
+          tutorials:
+            - https://docs.comfy.org/tutorials/video/wan/wan2_2
+  - name: wan22-i2v-4step-loras
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+    files:
+      - install: models/loras/
+        source: hf:Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: c4f60d30c55a624e35427060fdd217579a6c1d77
+        file: split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors
+        type: loras
+        x-bytes: 1226977424
+        x-variant:
+          of: wan2.2-i2v-lightx2v-4steps-lora-v1-high-noise
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - templates-6-key-frames
+            - templates_mjm_looped_restyler
+            - video_wan2_2_14B_fun_inpaint
+            - video_wan2_2_14B_i2v
+          tutorials:
+            - https://docs.comfy.org/tutorials/video/wan/wan2-2-fun-inp
+            - https://docs.comfy.org/tutorials/video/wan/wan2_2
+      - install: models/loras/
+        source: hf:Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: c4f60d30c55a624e35427060fdd217579a6c1d77
+        file: split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors
+        type: loras
+        x-bytes: 1226977424
+        x-variant:
+          of: wan2.2-i2v-lightx2v-4steps-lora-v1-low-noise
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - templates-6-key-frames
+            - templates_mjm_looped_restyler
+            - video_wan2_2_14B_fun_inpaint
+            - video_wan2_2_14B_i2v
+          tutorials:
+            - https://docs.comfy.org/tutorials/video/wan/wan2-2-fun-inp
+            - https://docs.comfy.org/tutorials/video/wan/wan2_2

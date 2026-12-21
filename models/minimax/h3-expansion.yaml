@@ -1,0 +1,53 @@
+family: minimax
+lineage: h3-expansion
+summary: |-
+  The INT8 video VAE for MiniMax H3, which ComfyUI documents as a drop-in replacement,
+  and FastVideo's eight-step distilled FL2VA checkpoint, which needs ComfyUI 0.36 or
+  newer. The shared encoder and audio VAE come from the h3 lineage.
+groups:
+  - name: minimax-h3-video-vae-int8
+    x-license:
+      - id: other
+        name: minimax-h3-community-license-agreement
+        source: https://huggingface.co/Comfy-Org/MiniMax-H3
+    files:
+      - install: models/vae/
+        source: hf:Comfy-Org/MiniMax-H3
+        revision: e5eb578a89295337b8ff433a035929ce0279e0b6
+        file: vae/minimax_h3_video_vae_int8_convrot.safetensors
+        type: vae
+        x-bytes: 2811065184
+        x-variant:
+          of: minimax-h3-video-vae-int8
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_fastvideo_fasth3_i2v
+            - video_fastvideo_fasth3_t2v
+            - video_minimax_h3_fun_controlnet_union
+            - video_minimax_h3_i2v
+            - video_minimax_h3_i2v_continuation
+            - video_minimax_h3_multiframe_reference
+            - video_minimax_h3_r2v
+            - video_minimax_h3_t2v
+  - name: minimax-h3-fast-int8-model
+    x-license:
+      - id: other
+        name: minimax-h3-community-license-agreement
+        source: https://huggingface.co/FastVideo/FastVideo-FastH3-Comfy
+    files:
+      - install: models/diffusion_models/
+        source: hf:FastVideo/FastVideo-FastH3-Comfy
+        revision: ec1e3aa374a91c57b0b94a1623b7e657c0498cf2
+        file: diffusion_models/fastvideo_fasth3_8step_v2_pruned_int8_convrot.safetensors
+        type: diffusion_models
+        x-bytes: 22128378696
+        x-variant:
+          of: minimax-h3-fast-int8-model
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_fastvideo_fasth3_i2v
+            - video_fastvideo_fasth3_t2v

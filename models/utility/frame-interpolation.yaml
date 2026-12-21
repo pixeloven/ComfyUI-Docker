@@ -1,0 +1,28 @@
+family: utility
+lineage: frame-interpolation
+summary: |-
+  FILM fp16, Google's Frame Interpolation for Large Motion, repackaged by Comfy-Org for
+  the native frame interpolation nodes. It inserts intermediate frames for smoother video
+  and slow motion.
+groups:
+  - name: utility-film-model
+    x-license:
+      - id: other
+        name: mit-and-apache-2.0
+        source: https://huggingface.co/Comfy-Org/frame_interpolation
+    files:
+      - install: models/frame_interpolation/
+        source: hf:Comfy-Org/frame_interpolation
+        revision: 219da3c9d8c357ceaf457fc1d5932c6e861b8dee
+        file: frame_interpolation/film_net_fp16.safetensors
+        type: frame_interpolation
+        x-bytes: 68882302
+        x-variant:
+          of: film-interpolation
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - utility_video_frame_interpolation
+          tutorials:
+            - https://docs.comfy.org/tutorials/utility/frame-interpolation

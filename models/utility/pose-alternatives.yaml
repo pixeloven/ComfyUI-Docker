@@ -1,0 +1,24 @@
+family: utility
+lineage: pose-alternatives
+summary: |-
+  The full-precision RT-DETRv4 person detector that Comfy's pose workflows can use in
+  place of the fp16 one.
+groups:
+  - name: utility-pose-alternative-models
+    x-license:
+      - id: mit
+        source: https://huggingface.co/Comfy-Org/SDPose
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/SDPose
+        revision: f122ac7976997885e3bfeab2bb3a537a6bc250bc
+        file: diffusion_models/rt_detr_v4-x-hgnet_fp32.safetensors
+        type: diffusion_models
+        x-bytes: 247790660
+        x-variant:
+          of: rt-detr-v4-x-hgnet
+          precision: fp32
+        x-origin:
+          kind: native
+          templates:
+            - utility_sam3d_body

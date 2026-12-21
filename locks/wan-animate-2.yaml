@@ -1,0 +1,37 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: wan_animate_2_distill_int8_convrot.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan-Animate-2/resolve/ed158470869ff31fa51cf56012dac33fb00f494b/diffusion_models/wan_animate_2_distill_int8_convrot.safetensors
+    paths:
+      - path: models/diffusion_models/wan_animate_2_distill_int8_convrot.safetensors
+    hashes:
+      - hash: d2e566ecac3f164cb1a6b63dc7d868d6678c9affa49fbceb3abe4f9458f89c8a
+        type: SHA256
+    type: diffusion_models
+  - model: wan_animate_2_int8_convrot.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan-Animate-2/resolve/ed158470869ff31fa51cf56012dac33fb00f494b/diffusion_models/wan_animate_2_int8_convrot.safetensors
+    paths:
+      - path: models/diffusion_models/wan_animate_2_int8_convrot.safetensors
+    hashes:
+      - hash: 0580ecdd65e47e97c30df9670d13a6c4a131d26de5a1faf2ccc78392d5167584
+        type: SHA256
+    type: diffusion_models
+  - model: lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan-Animate-2/resolve/ed158470869ff31fa51cf56012dac33fb00f494b/loras/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors
+    paths:
+      - path: models/loras/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors
+    hashes:
+      - hash: 85c4a61c30e0497aa44b91d93a893b624708461a56fe5485183b28fa07e2dfb3
+        type: SHA256
+    type: loras
+  - model: Wan2_1_VAE_bf16.safetensors
+    url: https://huggingface.co/Comfy-Org/Wan-Animate-2/resolve/ed158470869ff31fa51cf56012dac33fb00f494b/vae/Wan2_1_VAE_bf16.safetensors
+    paths:
+      - path: models/vae/Wan2_1_VAE_bf16.safetensors
+    hashes:
+      - hash: 1ab9a32cc2c740f6e39d80d367ce5dcc28db8c71b79b28670546b8973e9d75f9
+        type: SHA256
+    type: vae

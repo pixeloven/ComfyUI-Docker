@@ -1,0 +1,7 @@
+---
+name: pixeloven-comfyui
+description: 'Model catalog for the ComfyUI images: a default set and the official-template models.'
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}

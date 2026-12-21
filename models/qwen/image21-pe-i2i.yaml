@@ -1,0 +1,26 @@
+family: qwen
+lineage: image21-pe-i2i
+summary: |-
+  Qwen-Image-2.1 prompt enhancer for image editing: a fine-tuned Qwen3.5-VL 9B packaged
+  by Comfy-Org as INT8 ConvRot for the native text generation node. It is not a diffusion
+  model and does not replace the Qwen3-VL encoder. The Qwen Research License applies.
+groups:
+  - name: qwen-image21-pe-i2i-text-encoder
+    x-license:
+      - id: other
+        name: qwen-research
+        source: https://huggingface.co/Comfy-Org/Qwen-Image-2.1
+    files:
+      - install: models/text_encoders/
+        source: hf:Comfy-Org/Qwen-Image-2.1
+        revision: cb504a4090723e43f17ad01cec0359490e2de613
+        file: text_encoders/qwen3.5_9b_qwen_image_2.1_pe_i2i.int8_convrot.safetensors
+        type: text_encoders
+        x-bytes: 9471072252
+        x-variant:
+          of: qwen-image21-pe-i2i
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - image_qwen_image_2_1_image_edit

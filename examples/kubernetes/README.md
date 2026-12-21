@@ -108,8 +108,9 @@ container mounts only the models volume.
 
 The patch fetches the `preview` profile, 9.5 MB of preview decoders. To fetch
 another profile, change `/catalog/locks/preview.yaml` in its `args` to
-`/catalog/locks/<profile>.yaml` (`image`, `image-fast` or `everything`), or to
-`/catalog/comfy-lock.yaml` for every model. The catalog is the one in the
+`/catalog/locks/<profile>.yaml` (`image`, `image-fast`, `everything`, or one of the family profiles in
+[the model catalog guide](../../docs/user-guides/model-catalog.md)), or to
+`/catalog/comfy-lock.yaml` for every model, about 1.2 TB. The catalog is the one in the
 `comfyctl` image you pin, so pin it by digest (the patch has the placeholder).
 A new image version can change a profile; `VERSIONING.md` → *The model catalog*
 says when that is a major change.

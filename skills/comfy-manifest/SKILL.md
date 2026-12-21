@@ -32,9 +32,13 @@ In a container, run the `ghcr.io/pixeloven/comfyui/comfyctl` image, whose
 entrypoint is `comfyctl`: `<image> fetch fetch /lock.yaml /app --apply`. It
 replaced the `fetch` image in 6.0.0. The image carries this repository's model
 catalog at `/catalog/` (`comfy.yaml`, `comfy-lock.yaml`, and
-`locks/<profile>.yaml` for `preview`, `image`, `image-fast` and `everything`),
+`locks/<profile>.yaml` for `preview`, `image`, `image-fast`, `everything` and
+the family profiles, such as `flux1-image` or `wan22-5b`),
 so fetching one of those profiles needs no clone and no mounted lock:
-`<image> fetch fetch /catalog/locks/preview.yaml /app --apply`. The image
+`<image> fetch fetch /catalog/locks/preview.yaml /app --apply`. Its groups are references to official ComfyUI template models, each with an
+`x-license` taken from the model card and an `x-origin` naming the templates
+that load it; the catalog is built from `models/<family>/<lineage>.yaml` with
+`comfyctl fetch build`. The image
 version pins the catalog; your own manifest still goes in by a mount.
 
 - **`fetch` is a dry run by default.** `comfyctl fetch fetch <lock> <ComfyUI root>`

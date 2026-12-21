@@ -1,0 +1,45 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: birefnet.safetensors
+    url: https://huggingface.co/Comfy-Org/BiRefNet/resolve/5a1bd8ae750548f8cd42e3c8afa854fd3eba0fb1/background_removal/birefnet.safetensors
+    paths:
+      - path: models/background_removal/birefnet.safetensors
+    hashes:
+      - hash: 9ab37426bf4de0567af6b5d21b16151357149139362e6e8992021b8ce356a154
+        type: SHA256
+    type: background_removal
+  - model: dino_v3_vit_h.safetensors
+    url: https://huggingface.co/VAST-AI/TripoSplat/resolve/56a96e603204ec410c4da60c13ea4fa09a2169a9/clip_vision/dino_v3_vit_h.safetensors
+    paths:
+      - path: models/clip_vision/dino_v3_vit_h.safetensors
+    hashes:
+      - hash: a29ef35101a16966972a0d50732a6f3a608ff7cfffb2afa9bbe9007cb842cc53
+        type: SHA256
+    type: clip_vision
+  - model: triposplat_fp16.safetensors
+    url: https://huggingface.co/VAST-AI/TripoSplat/resolve/56a96e603204ec410c4da60c13ea4fa09a2169a9/diffusion_models/triposplat_fp16.safetensors
+    paths:
+      - path: models/diffusion_models/triposplat_fp16.safetensors
+    hashes:
+      - hash: c870b97ac1d6bc9177608a5ec625e19ef9f3c5019aa68f64b0fb7803abcd6d20
+        type: SHA256
+    type: diffusion_models
+  - model: flux2-vae.safetensors
+    url: https://huggingface.co/Comfy-Org/flux2-dev/resolve/ab9055628ea245000e610f2aa2c96f4746093546/split_files/vae/flux2-vae.safetensors
+    paths:
+      - path: models/vae/flux2-vae.safetensors
+    hashes:
+      - hash: d64f3a68e1cc4f9f4e29b6e0da38a0204fe9a49f2d4053f0ec1fa1ca02f9c4b5
+        type: SHA256
+    type: vae
+  - model: triposplat_vae_decoder_fp16.safetensors
+    url: https://huggingface.co/VAST-AI/TripoSplat/resolve/56a96e603204ec410c4da60c13ea4fa09a2169a9/vae/triposplat_vae_decoder_fp16.safetensors
+    paths:
+      - path: models/vae/triposplat_vae_decoder_fp16.safetensors
+    hashes:
+      - hash: ed0d0c3d43b599e326845d0ec70f3cf77be9a55e2d97627ac3b34d2830763cc8
+        type: SHA256
+    type: vae

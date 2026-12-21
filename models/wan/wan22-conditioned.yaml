@@ -1,0 +1,213 @@
+family: wan
+lineage: wan22-conditioned
+summary: |-
+  Wan 2.2 conditioned workflows: speech-to-video (S2V) with its audio encoder, Fun
+  Control and Fun Camera 14B (high- and low-noise pairs), Animate 2 base and distilled with
+  its VAE, and a LightX2V image-to-video acceleration LoRA. Animate 2 transfers
+  driving-video motion without pose extraction.
+groups:
+  - name: wan22-s2v-fp8-models
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: c4f60d30c55a624e35427060fdd217579a6c1d77
+        file: split_files/diffusion_models/wan2.2_s2v_14B_fp8_scaled.safetensors
+        type: diffusion_models
+        x-bytes: 16394832474
+        x-variant:
+          of: wan2.2-s2v-14b
+          precision: fp8
+          scheme: scaled
+        x-origin:
+          kind: native
+          templates:
+            - video_wan2_2_14B_s2v
+          tutorials:
+            - https://docs.comfy.org/tutorials/video/wan/wan2-2-s2v
+  - name: wan22-s2v-audio-encoder
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+    files:
+      - install: models/audio_encoders/
+        source: hf:Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: c4f60d30c55a624e35427060fdd217579a6c1d77
+        file: split_files/audio_encoders/wav2vec2_large_english_fp16.safetensors
+        type: audio_encoders
+        x-bytes: 630997322
+        x-variant:
+          of: wav2vec2-large-english
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_wan2_2_14B_s2v
+          tutorials:
+            - https://docs.comfy.org/tutorials/video/wan/wan2-2-s2v
+  - name: wan22-fun-control
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: c4f60d30c55a624e35427060fdd217579a6c1d77
+        file: split_files/diffusion_models/wan2.2_fun_control_high_noise_14B_fp8_scaled.safetensors
+        type: diffusion_models
+        x-bytes: 14296064656
+        x-variant:
+          of: wan2.2-fun-control-high-noise-14b
+          precision: fp8
+          scheme: scaled
+        x-origin:
+          kind: native
+          templates:
+            - video_wan2_2_14B_fun_control
+          tutorials:
+            - https://docs.comfy.org/tutorials/video/wan/wan2-2-fun-control
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: c4f60d30c55a624e35427060fdd217579a6c1d77
+        file: split_files/diffusion_models/wan2.2_fun_control_low_noise_14B_fp8_scaled.safetensors
+        type: diffusion_models
+        x-bytes: 14296064656
+        x-variant:
+          of: wan2.2-fun-control-low-noise-14b
+          precision: fp8
+          scheme: scaled
+        x-origin:
+          kind: native
+          templates:
+            - video_wan2_2_14B_fun_control
+          tutorials:
+            - https://docs.comfy.org/tutorials/video/wan/wan2-2-fun-control
+  - name: wan22-fun-camera
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: c4f60d30c55a624e35427060fdd217579a6c1d77
+        file: split_files/diffusion_models/wan2.2_fun_camera_high_noise_14B_fp8_scaled.safetensors
+        type: diffusion_models
+        x-bytes: 15301408048
+        x-variant:
+          of: wan2.2-fun-camera-high-noise-14b
+          precision: fp8
+          scheme: scaled
+        x-origin:
+          kind: native
+          templates:
+            - video_wan2_2_14B_fun_camera
+          tutorials:
+            - https://docs.comfy.org/tutorials/video/wan/wan2-2-fun-camera
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: c4f60d30c55a624e35427060fdd217579a6c1d77
+        file: split_files/diffusion_models/wan2.2_fun_camera_low_noise_14B_fp8_scaled.safetensors
+        type: diffusion_models
+        x-bytes: 15301408048
+        x-variant:
+          of: wan2.2-fun-camera-low-noise-14b
+          precision: fp8
+          scheme: scaled
+        x-origin:
+          kind: native
+          templates:
+            - video_wan2_2_14B_fun_camera
+          tutorials:
+            - https://docs.comfy.org/tutorials/video/wan/wan2-2-fun-camera
+  - name: wan-animate-2-base-int8-models
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Wan-Animate-2
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Wan-Animate-2
+        revision: ed158470869ff31fa51cf56012dac33fb00f494b
+        file: diffusion_models/wan_animate_2_int8_convrot.safetensors
+        type: diffusion_models
+        x-bytes: 16653175528
+        x-variant:
+          of: wan-animate-2
+          precision: int8
+          scheme: convrot
+        x-origin:
+          kind: native
+          templates:
+            - video_wan_animate2
+  - name: wan-animate-2-distill-int8-models
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Wan-Animate-2
+    files:
+      - install: models/diffusion_models/
+        source: hf:Comfy-Org/Wan-Animate-2
+        revision: ed158470869ff31fa51cf56012dac33fb00f494b
+        file: diffusion_models/wan_animate_2_distill_int8_convrot.safetensors
+        type: diffusion_models
+        x-bytes: 16653175528
+        x-variant:
+          of: wan-animate-2-distill
+          precision: int8
+          scheme: convrot
+        x-origin:
+          kind: native
+          templates:
+            - video_wan_animate2_distilled
+  - name: wan-lightx2v-i2v-lora
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Wan-Animate-2
+    files:
+      - install: models/loras/
+        source: hf:Comfy-Org/Wan-Animate-2
+        revision: ed158470869ff31fa51cf56012dac33fb00f494b
+        file: loras/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors
+        type: loras
+        x-bytes: 738005744
+        x-variant:
+          of: lightx2v-i2v-14b-480p-cfg-step-distill-rank64
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_humo
+            - video_wan21_scail2_character_replacement
+            - video_wan21_scail2_character_replacement_int8
+            - video_wan2_1_infinitetalk
+            - video_wan_animate2
+            - video_wan_dancer
+            - video_wan_vace_flf2v
+            - video_wanmove_480p
+          tutorials:
+            - https://docs.comfy.org/tutorials/video/wan/vace
+  - name: wan-animate-2-vae
+    x-license:
+      - id: apache-2.0
+        source: https://huggingface.co/Comfy-Org/Wan-Animate-2
+    files:
+      - install: models/vae/
+        source: hf:Comfy-Org/Wan-Animate-2
+        revision: ed158470869ff31fa51cf56012dac33fb00f494b
+        file: vae/Wan2_1_VAE_bf16.safetensors
+        type: vae
+        x-bytes: 253806278
+        x-variant:
+          of: wan-2.1-vae-kijai
+          precision: single
+        x-origin:
+          kind: native
+          templates:
+            - video_bernini_r_image_editing
+            - video_bernini_r_video_editing
+            - video_wan21_scail2_character_replacement
+            - video_wan21_scail2_character_replacement_int8
+            - video_wan2_1_infinitetalk
+            - video_wan_animate2
+            - video_wan_animate2_distilled
+            - video_wan_dancer

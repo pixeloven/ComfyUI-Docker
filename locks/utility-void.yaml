@@ -1,0 +1,53 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: sam3.1_multiplex_fp16.safetensors
+    url: https://huggingface.co/Comfy-Org/sam3.1/resolve/f38cd62b71494b53ac2b56ca36e24f3c8d565581/checkpoints/sam3.1_multiplex_fp16.safetensors
+    paths:
+      - path: models/checkpoints/sam3.1_multiplex_fp16.safetensors
+    hashes:
+      - hash: 9ba99c92703c2e8b4f47de2d34a539bb8e18923049e238b780d70dbe6368eb03
+        type: SHA256
+    type: checkpoints
+  - model: void_pass1.safetensors
+    url: https://huggingface.co/Comfy-Org/void-model/resolve/04f075155787f4176ae146ad37e92fef317be5cc/diffusion_models/void_pass1.safetensors
+    paths:
+      - path: models/diffusion_models/void_pass1.safetensors
+    hashes:
+      - hash: f3fff936d57008c39054e37ae0db6a3fd3f48ccaf1291a186e28d8760d68e6f3
+        type: SHA256
+    type: diffusion_models
+  - model: void_pass2.safetensors
+    url: https://huggingface.co/Comfy-Org/void-model/resolve/04f075155787f4176ae146ad37e92fef317be5cc/diffusion_models/void_pass2.safetensors
+    paths:
+      - path: models/diffusion_models/void_pass2.safetensors
+    hashes:
+      - hash: 884d96ae3be9e2c899f15446aee69260f56e21496c1005400fc6676701e67704
+        type: SHA256
+    type: diffusion_models
+  - model: raft_large_C_T_SKHT_V2-ff5fadd5.safetensors
+    url: https://huggingface.co/Comfy-Org/void-model/resolve/04f075155787f4176ae146ad37e92fef317be5cc/optical_flow/raft_large_C_T_SKHT_V2-ff5fadd5.safetensors
+    paths:
+      - path: models/optical_flow/raft_large_C_T_SKHT_V2-ff5fadd5.safetensors
+    hashes:
+      - hash: aac3561dbbb49a30853bc7d9bb1bf39ce59cc260f670911d43c900ba27a4a8bb
+        type: SHA256
+    type: optical_flow
+  - model: t5xxl_fp8_e4m3fn_scaled.safetensors
+    url: https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5/t5xxl_fp8_e4m3fn_scaled.safetensors
+    paths:
+      - path: models/text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors
+    hashes:
+      - hash: a498f0485dc9536735258018417c3fd7758dc3bccc0a645feaa472b34955557a
+        type: SHA256
+    type: text_encoders
+  - model: cogvideox_vae.safetensors
+    url: https://huggingface.co/Comfy-Org/void-model/resolve/04f075155787f4176ae146ad37e92fef317be5cc/vae/cogvideox_vae.safetensors
+    paths:
+      - path: models/vae/cogvideox_vae.safetensors
+    hashes:
+      - hash: bd47d57ad948ff80da0af0cb2e4dcdef65073aba59bccfd383ada9a7d1c02024
+        type: SHA256
+    type: vae
