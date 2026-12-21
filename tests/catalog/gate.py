@@ -139,10 +139,18 @@ def lineage_files(root: pathlib.Path) -> list[pathlib.Path]:
     ]
 
 
+def load_yaml(path: pathlib.Path):
+    """The decoded document, or None when it does not parse (reported once, by yaml_problems)."""
+    try:
+        return yaml.safe_load(read(path))
+    except yaml.YAMLError:
+        return None
+
+
 def load_groups(root: pathlib.Path) -> list[tuple[pathlib.Path, dict]]:
     out = []
     for p in lineage_files(root):
-        for g in (yaml.safe_load(p.read_text()) or {}).get("groups") or []:
+        for g in (load_yaml(p) or {}).get("groups") or []:
             out.append((p, g))
     return out
 
@@ -151,7 +159,7 @@ def indexed_groups(root: pathlib.Path) -> list[tuple[pathlib.Path, int, dict]]:
     """Groups with their position in their file: a message names a position, never a catalog value."""
     out = []
     for p in lineage_files(root):
-        for i, g in enumerate((yaml.safe_load(p.read_text()) or {}).get("groups") or []):
+        for i, g in enumerate((load_yaml(p) or {}).get("groups") or []):
             out.append((p, i, g))
     return out
 
@@ -182,11 +190,22 @@ def source_key(value: str) -> str | None:
     return None
 
 
+# The structural keys of the manifest, lock and lineage formats. Any other
+# mapping key (a profile, capability or group name, a file name) is catalog
+# content, so a location names its position instead.
+KNOWN_KEYS = frozenset({
+    "groups", "files", "models", "source", "url", "file", "name", "type", "as", "path", "sha256",
+    "x-license", "x-origin", "kind", "id", "tutorials", "summary", "description", "profiles", "requires",
+    "capabilities", "auth", "version", "revision", "tags", "title", "workflows", "templates", "link",
+})
+
+
 def walk(node, path=""):
     """(location, key, value) for every string under a `source` or `url` key, and every URL used as a key."""
     if isinstance(node, dict):
-        for k, v in node.items():
-            here = f"{path}.{k}" if path else str(k)
+        for i, (k, v) in enumerate(node.items()):
+            label = str(k) if k in KNOWN_KEYS else f"<key #{i}>"
+            here = f"{path}.{label}" if path else label
             if k in ("source", "url") and isinstance(v, str):
                 yield here, k, v
             elif isinstance(k, str) and URL.match(k):
@@ -195,6 +214,48 @@ def walk(node, path=""):
     elif isinstance(node, list):
         for i, v in enumerate(node):
             yield from walk(v, f"{path}[{i}]")
+
+
+def strings(node, path=""):
+    """(location, text) for every decoded string, keys included."""
+    if isinstance(node, dict):
+        for i, (k, v) in enumerate(node.items()):
+            label = str(k) if k in KNOWN_KEYS else f"<key #{i}>"
+            here = f"{path}.{label}" if path else label
+            if isinstance(k, str):
+                yield f"{here} (key)", k
+            yield from strings(v, here)
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from strings(v, f"{path}[{i}]")
+    elif isinstance(node, str):
+        yield path, node
+
+
+def decoded_problems(root: pathlib.Path) -> list[str]:
+    """The text rules again, on what the YAML decodes to, so an escape or a folded line cannot hide a violation."""
+    approved = approved_sources()
+    out = []
+    for p in published_files(root):
+        if p.suffix != ".yaml":
+            continue
+        rel = p.relative_to(root)
+        doc = load_yaml(p)
+        if doc is None and read(p).strip():
+            out.append(f"{rel}: not valid YAML")
+            continue
+        for where, text in strings(doc):
+            if text.startswith(DOC_PREFIXES):
+                continue
+            for what, pattern in FORBIDDEN_TEXT.items():
+                if re.search(pattern, text, re.IGNORECASE):
+                    out.append(f"{rel}: {where}: {what}")
+            if re.search(r"civitai", text, re.IGNORECASE) and "(key)" not in where and not where.startswith("auth"):
+                out.append(f"{rel}: {where}: mentions Civitai")
+            for _, key in repo_keys(text):
+                if key not in approved:
+                    out.append(f"{rel}: {where}: names a repository or host that is not on sources.allowlist")
+    return sorted(set(out))
 
 
 def source_problems(root: pathlib.Path) -> list[str]:
@@ -209,10 +270,8 @@ def source_problems(root: pathlib.Path) -> list[str]:
         if p.suffix != ".yaml":
             continue
         rel = p.relative_to(root)
-        try:
-            doc = yaml.safe_load(read(p))
-        except yaml.YAMLError:
-            out.append(f"{rel}: not valid YAML")
+        doc = load_yaml(p)
+        if doc is None:
             continue
         for where, kind, value in walk(doc):
             if value.startswith(DOC_PREFIXES):
@@ -279,10 +338,14 @@ def allowlist_problems(root: pathlib.Path) -> list[str]:
 
 def lock_pairing_problems(root: pathlib.Path) -> list[str]:
     """One lock per profile and one profile per lock; comfyctl checks their contents."""
-    profiles = set(yaml.safe_load((root / "models" / "profiles.yaml").read_text()) or {})
+    ordered = list(load_yaml(root / "models" / "profiles.yaml") or {})
+    profiles = set(ordered)
     locks = {p.stem for p in (root / "locks").glob("*.yaml")}
-    return ([f"locks/{p}.yaml has no profile of that name" for p in sorted(locks - profiles)]
-            + [f"profile {p!r} has no locks/{p}.yaml" for p in sorted(profiles - locks)])
+    orphans = len(locks - profiles)
+    out = [f"locks/: {orphans} file(s) with no profile of that name"] if orphans else []
+    out += [f"models/profiles.yaml: profile #{i} has no lock of its name under locks/"
+            for i, p in enumerate(ordered) if p not in locks]
+    return out
 
 
 def problems(root: pathlib.Path) -> tuple[list[str], list[str]]:
@@ -290,6 +353,7 @@ def problems(root: pathlib.Path) -> tuple[list[str], list[str]]:
     found = inventory_problems(root)
     found += origin_problems(root)
     found += source_problems(root)
+    found += decoded_problems(root)
     found += text_problems(root)
     lic_errors, unknown = license_problems(root)
     found += lic_errors

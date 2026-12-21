@@ -1,0 +1,13 @@
+auth:
+  civitai.com: ${CIVITAI_TOKEN}
+  huggingface.co: ${HF_TOKEN}
+  github.com: ${GITHUB_TOKEN}
+models:
+  - model: moge_2_vitl_normal_fp16.safetensors
+    url: https://huggingface.co/Comfy-Org/MoGe/resolve/14cbe5bcaaab2fcabaccac085b24a82af2669b14/geometry_estimation/moge_2_vitl_normal_fp16.safetensors
+    paths:
+      - path: models/geometry_estimation/moge_2_vitl_normal_fp16.safetensors
+    hashes:
+      - hash: cb1a692d03235671e959e81360d7b4d9f44aefadb1f852d6ca6aa17799d5e31f
+        type: SHA256
+    type: geometry_estimation

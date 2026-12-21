@@ -73,7 +73,9 @@ def test_starter_profiles_keep_their_names():
 def test_starter_profiles_download_what_they_always_did():
     # Intent: split the shared Qwen files into their own groups "and keep starter
     # profile downloads unchanged". starter_locks.yaml is the 6.2.0 lock content.
-    for profile, want in yml("tests/catalog/starter_locks.yaml").items():
+    pinned = yml("tests/catalog/starter_locks.yaml")
+    assert list(pinned) == STARTER_PROFILES  # a dropped row would otherwise drop its coverage
+    for profile, want in pinned.items():
         got = [{"model": e["model"], "sha256": e["hashes"][0]["hash"], "path": e["paths"][0]["path"],
                 "type": e["type"]} for e in yml(f"locks/{profile}.yaml")["models"]]
         assert got == want, profile
@@ -167,6 +169,62 @@ def test_named_workflows_resolve_to_their_own_capability():
     assert wf["video_minimax_h3_t2v"] == "video-generate-minimax-h3-fl2va-int8"
     assert wf["video_minimax_h3_r2v"] == "video-generate-minimax-h3-ref2va-int8"
     assert wf["utility_sam3d_body"] == "utility-pose-sam3d-body"
+    assert wf["image_qwen_image_instantx_inpainting_controlnet"] == "image-control-qwen"
+    assert wf["utility_image_segment_sam3"] == wf["utility_video_segment_sam3"] == "utility-segment-sam3"
+    assert wf["utility_birefnet_remove_background"] == "utility-segment-birefnet"
+    assert wf["utility_moge_depth_estimation"] == wf["3d_moge_perspective_to_mesh"] == "utility-geometry-moge2"
+    assert wf["llm_qwen3_text_gen"] == "utility-prompt-qwen3"
+    assert wf["llm_qwen3vl_text_gen"] == "utility-prompt-qwen3vl"
+    assert wf["image_flux2_klein_image_edit_4b_base"] == "image-edit-flux2-klein"
+
+
+# HARM-21: capability names are workflow-first. A template id says what the
+# workflow does, so the task word of the capability that installs it must fit.
+# Each row: a pattern in the template id, and the task words a capability named
+# for that workflow may carry.
+TEMPLATE_TASKS = [
+    (r"^llm_", {"prompt"}),
+    (r"segment", {"segment"}),
+    (r"moge", {"geometry"}),
+    (r"sam3d|sdpose", {"pose"}),
+    (r"depth_estimation", {"depth", "geometry"}),
+    (r"marigold_v2_albedo", {"albedo"}),
+    (r"marigold_v2_surface_normal", {"normal"}),
+    (r"upscale", {"upscale"}),
+    (r"frame_interpolation", {"interpolate"}),
+    (r"remove_background", {"segment", "edit"}),
+    (r"flf2v", {"flf2v", "generate", "control"}),
+    (r"image_edit|_edit_", {"edit"}),
+    (r"inpaint", {"inpaint", "flf2v", "control"}),
+    (r"controlnet", {"control"}),
+    (r"fill_", {"inpaint"}),
+    (r"i23d|image_to_model|to_gaussian_splat|multi_views", {"i23d"}),
+]
+
+
+def task_misfits(workflows):
+    out = []
+    for template, cap in workflows.items():
+        task = cap.split("-")[1]
+        for pattern, allowed in TEMPLATE_TASKS:
+            if re.search(pattern, template, re.IGNORECASE) and task not in allowed:
+                out.append((template, cap))
+    return out
+
+
+def test_every_workflow_is_installed_by_a_capability_named_for_what_it_does():
+    assert task_misfits(WORKFLOWS["workflows"]) == []
+
+
+def test_the_task_guard_rejects_the_mappings_the_review_found():
+    # Adverse case: the earlier fixture, where MoGe, LLM and SAM templates were
+    # served by a SAM 3D Body, an image-generation and a VOID capability.
+    earlier = {
+        "utility_moge_depth_estimation": "utility-pose-sam3d-body",
+        "llm_qwen3_text_gen": "image-t2i-flux2-klein",
+        "utility_image_segment_sam3": "utility-inpaint-void",
+    }
+    assert set(task_misfits(earlier)) == set(earlier.items())
 
 
 def test_original_qwen_edit_and_flux_depth_install_what_the_catalog_has_and_disclose_the_rest():
@@ -222,3 +280,18 @@ def test_profile_names_do_not_alias_each_other():
         by_set.setdefault(tuple(expand(n)), []).append(n)
     dups = [v for v in by_set.values() if len(v) > 1]
     assert dups == [["image-fast", "everything"]]
+
+
+def test_flux_fill_and_kontext_do_not_fetch_each_others_checkpoint():
+    fill, kontext = "flux1-fill-dev.safetensors", "split_files/diffusion_models/flux1-dev-kontext_fp8_scaled.safetensors"
+    assert fill in fetched_by("flux1-fill") and kontext not in fetched_by("flux1-fill")
+    assert kontext in fetched_by("flux1-edit") and fill not in fetched_by("flux1-edit")
+
+
+def test_a_file_a_lock_installs_is_not_listed_as_a_prerequisite():
+    # The InstantX control weights are installed by name (a manifest `as`), so a
+    # template that loads them is not waiting on the user for them.
+    installed = {pathlib_name for pathlib_name in
+                 (f.get("as") or f["file"].rsplit("/", 1)[-1] for f in files())}
+    listed = {name for names in WORKFLOWS["outside"].values() for name in names}
+    assert listed & installed == set()

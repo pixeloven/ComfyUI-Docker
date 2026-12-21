@@ -98,7 +98,7 @@ flux1-edit:
   - flux1-shared
   - shared-t5xxl-fp8-text-encoder
   - flux1-checkpoints
-  - flux1-edit-models
+  - flux1-kontext-model
   - flux1-uso
 krea2:
   - krea2-diffusion
@@ -352,9 +352,19 @@ minimax-h3-ref2va-int8:
 flux1-fill:
   - flux1-shared
   - utility-void-fp16-text-encoder
-  - flux1-edit-models
+  - flux1-fill-model
 wan21-vace-flf2v-14b-fp16:
   - wan21-vace-14b-fp16-models
   - wan-shared-text-encoders
   - wan-shared-vae
   - wan-lightx2v-i2v-lora
+utility-sam3:
+  - utility-segmentation
+utility-birefnet:
+  - threed-background-removal
+utility-moge2:
+  - shared-moge2
+utility-prompt-qwen3:
+  - flux2-klein-text-encoders
+utility-prompt-qwen3vl:
+  - krea2-text-encoders

@@ -27,14 +27,6 @@ models:
       - hash: 630ba795ec64283b4230ea23cf79406c2c68b7c578229ed139f30043eadb30a2
         type: SHA256
     type: diffusion_models
-  - model: flux1-fill-dev.safetensors
-    url: https://huggingface.co/black-forest-labs/FLUX.1-Fill-dev/resolve/358293da0354175698b67ec8299acf928313a78a/flux1-fill-dev.safetensors
-    paths:
-      - path: models/diffusion_models/flux1-fill-dev.safetensors
-    hashes:
-      - hash: 03e289f530df51d014f48e675a9ffa2141bc003259bf5f25d75b957e920a41ca
-        type: SHA256
-    type: diffusion_models
   - model: uso-flux1-dit-lora-v1.safetensors
     url: https://huggingface.co/Comfy-Org/USO_1.0_Repackaged/resolve/ecc2f4f664cbbe7cb1b710a4cabac27eb0952204/split_files/loras/uso-flux1-dit-lora-v1.safetensors
     paths:

@@ -3,7 +3,8 @@ anima-lllite-v2-patches
 anima-qwen3-text-encoder
 flux1-checkpoints
 flux1-controlnet-models
-flux1-edit-models
+flux1-fill-model
+flux1-kontext-model
 flux1-shared
 flux1-uso
 flux2-diffusion

@@ -267,14 +267,11 @@ models:
           tutorials:
             - https://docs.comfy.org/tutorials/flux/flux-1-controlnet
             - https://docs.comfy.org/tutorials/flux/flux-1-uso
-  - name: flux1-edit-models
+  - name: flux1-kontext-model
     x-license:
       - id: other
         name: flux-1-dev-non-commercial-license
         source: https://huggingface.co/Comfy-Org/flux1-kontext-dev_ComfyUI
-      - id: other
-        name: flux-1-dev-non-commercial-license
-        source: https://huggingface.co/black-forest-labs/FLUX.1-Fill-dev
     files:
       - install: models/diffusion_models/
         source: hf:Comfy-Org/flux1-kontext-dev_ComfyUI
@@ -291,6 +288,12 @@ models:
             - flux_kontext_dev_basic
           tutorials:
             - https://docs.comfy.org/tutorials/flux/flux-1-kontext-dev
+  - name: flux1-fill-model
+    x-license:
+      - id: other
+        name: flux-1-dev-non-commercial-license
+        source: https://huggingface.co/black-forest-labs/FLUX.1-Fill-dev
+    files:
       - install: models/diffusion_models/
         source: hf:black-forest-labs/FLUX.1-Fill-dev
         revision: 358293da0354175698b67ec8299acf928313a78a
@@ -3520,7 +3523,7 @@ profiles:
     - flux1-shared
     - shared-t5xxl-fp8-text-encoder
     - flux1-checkpoints
-    - flux1-edit-models
+    - flux1-kontext-model
     - flux1-uso
   krea2:
     - krea2-diffusion
@@ -3774,12 +3777,22 @@ profiles:
   flux1-fill:
     - flux1-shared
     - utility-void-fp16-text-encoder
-    - flux1-edit-models
+    - flux1-fill-model
   wan21-vace-flf2v-14b-fp16:
     - wan21-vace-14b-fp16-models
     - wan-shared-text-encoders
     - wan-shared-vae
     - wan-lightx2v-i2v-lora
+  utility-sam3:
+    - utility-segmentation
+  utility-birefnet:
+    - threed-background-removal
+  utility-moge2:
+    - shared-moge2
+  utility-prompt-qwen3:
+    - flux2-klein-text-encoders
+  utility-prompt-qwen3vl:
+    - krea2-text-encoders
 capabilities:
   video-a2v-wan22-s2v-fp8:
     profiles:
@@ -4283,3 +4296,35 @@ capabilities:
       - text_encoders
       - vae
       - loras
+  image-edit-flux2-klein:
+    profiles:
+      - flux2-klein
+    requires:
+      - diffusion_models
+      - text_encoders
+      - vae
+  utility-segment-sam3:
+    profiles:
+      - utility-sam3
+    requires:
+      - checkpoints
+  utility-segment-birefnet:
+    profiles:
+      - utility-birefnet
+    requires:
+      - background_removal
+  utility-geometry-moge2:
+    profiles:
+      - utility-moge2
+    requires:
+      - geometry_estimation
+  utility-prompt-qwen3:
+    profiles:
+      - utility-prompt-qwen3
+    requires:
+      - text_encoders
+  utility-prompt-qwen3vl:
+    profiles:
+      - utility-prompt-qwen3vl
+    requires:
+      - text_encoders

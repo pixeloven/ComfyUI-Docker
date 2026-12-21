@@ -16,9 +16,9 @@ see `VERSIONING.md`.
 
 - **The model catalog now lists the 150 models ComfyUI's official workflow
   templates load.** The `comfyctl` image's `/catalog/` gains references to them
-  (source, pinned revision, file, size, sha256; never the weights): 72 profiles,
-  one per model family set, such as `flux1` or `wan22-5b`, and 67
-  capabilities named `<media>-<task>-<family>[-<variant>]` that say what a workflow
+  (source, pinned revision, file, size, sha256; never the weights): 77 profiles
+  beside the four starter ones, each one install set a workflow needs, such as `flux1` or
+  `wan22-5b`, and 73 capabilities named `<media>-<task>-<family>[-<variant>]` that say what a workflow
   needs. Each file carries the templates that load it, and the tutorial page
   where Comfy publishes one. Each
   group carries an `x-license` copied from its upstream model card, and one
@@ -33,10 +33,11 @@ see `VERSIONING.md`.
   through the full lock. The default set's Qwen files are now three groups
   (`qwen-image`, `qwen-image-text-encoder`, `qwen-image-vae`), so the other Qwen,
   Krea 2 and Anima profiles skip the 20.4 GB checkpoint they do not load; `image`
-  and `image-fast` download exactly what they did. The full lock, `comfy-lock.yaml`, is about 1.2 TB.
+  and `image-fast` download exactly what they did. FLUX.1 Fill and Kontext, and the two
+  MiniMax H3 int8 checkpoints, have their own profiles, so a workflow fetches only its own weights. The full lock, `comfy-lock.yaml`, is about 1.2 TB.
 - **A publish gate for the catalog (`make catalog-gate`, CI's `validate-models`).**
   It fails a change that adds anything but an official-template reference,
-  a Civitai source, a repository not on an approved list (checked on the decoded fields and the text), a group missing
+  a Civitai source, a repository not on an approved list (checked on the decoded YAML as well as the text), a group missing
   from `tests/catalog/groups.allowlist`, a profile that names a group the
   tree does not publish, or a secret (gitleaks), and it runs `fetch check`
   over the published files alone.

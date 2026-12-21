@@ -163,14 +163,11 @@ groups:
           tutorials:
             - https://docs.comfy.org/tutorials/flux/flux-1-controlnet
             - https://docs.comfy.org/tutorials/flux/flux-1-uso
-  - name: flux1-edit-models
+  - name: flux1-kontext-model
     x-license:
       - id: other
         name: flux-1-dev-non-commercial-license
         source: https://huggingface.co/Comfy-Org/flux1-kontext-dev_ComfyUI
-      - id: other
-        name: flux-1-dev-non-commercial-license
-        source: https://huggingface.co/black-forest-labs/FLUX.1-Fill-dev
     files:
       - install: models/diffusion_models/
         source: hf:Comfy-Org/flux1-kontext-dev_ComfyUI
@@ -187,6 +184,12 @@ groups:
             - flux_kontext_dev_basic
           tutorials:
             - https://docs.comfy.org/tutorials/flux/flux-1-kontext-dev
+  - name: flux1-fill-model
+    x-license:
+      - id: other
+        name: flux-1-dev-non-commercial-license
+        source: https://huggingface.co/black-forest-labs/FLUX.1-Fill-dev
+    files:
       - install: models/diffusion_models/
         source: hf:black-forest-labs/FLUX.1-Fill-dev
         revision: 358293da0354175698b67ec8299acf928313a78a

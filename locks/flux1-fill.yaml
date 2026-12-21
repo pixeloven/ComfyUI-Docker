@@ -3,14 +3,6 @@ auth:
   huggingface.co: ${HF_TOKEN}
   github.com: ${GITHUB_TOKEN}
 models:
-  - model: flux1-dev-kontext_fp8_scaled.safetensors
-    url: https://huggingface.co/Comfy-Org/flux1-kontext-dev_ComfyUI/resolve/6799032a16e9c37154e5474d4a308e378e3359a8/split_files/diffusion_models/flux1-dev-kontext_fp8_scaled.safetensors
-    paths:
-      - path: models/diffusion_models/flux1-dev-kontext_fp8_scaled.safetensors
-    hashes:
-      - hash: 630ba795ec64283b4230ea23cf79406c2c68b7c578229ed139f30043eadb30a2
-        type: SHA256
-    type: diffusion_models
   - model: flux1-fill-dev.safetensors
     url: https://huggingface.co/black-forest-labs/FLUX.1-Fill-dev/resolve/358293da0354175698b67ec8299acf928313a78a/flux1-fill-dev.safetensors
     paths:

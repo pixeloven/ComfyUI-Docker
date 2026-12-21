@@ -503,3 +503,35 @@ video-flf2v-wan21-vace-14b-fp16:
     - text_encoders
     - vae
     - loras
+image-edit-flux2-klein:
+  profiles:
+    - flux2-klein
+  requires:
+    - diffusion_models
+    - text_encoders
+    - vae
+utility-segment-sam3:
+  profiles:
+    - utility-sam3
+  requires:
+    - checkpoints
+utility-segment-birefnet:
+  profiles:
+    - utility-birefnet
+  requires:
+    - background_removal
+utility-geometry-moge2:
+  profiles:
+    - utility-moge2
+  requires:
+    - geometry_estimation
+utility-prompt-qwen3:
+  profiles:
+    - utility-prompt-qwen3
+  requires:
+    - text_encoders
+utility-prompt-qwen3vl:
+  profiles:
+    - utility-prompt-qwen3vl
+  requires:
+    - text_encoders

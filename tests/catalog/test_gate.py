@@ -59,19 +59,23 @@ def test_civitai_source_fails(tree):
     assert any("Civitai source" in p for p in run(tree))
 
 
-@pytest.mark.parametrize("text,rule", [
-    ("nsfw", "nsfw"),
-    ("runs on the homelab", "homelab wording"),
-    ("mount /mnt/models", "local path"),
-    ("host nas.lan", "homelab host"),
-    ("10.0.0.5", "private address"),
-    ("keep in the hot cache", "budget or cache wording"),
-    ("a budget tier", "budget or cache wording"),
+def line_of(path, needle):
+    return next(n for n, line in enumerate(path.read_text().splitlines(), 1) if needle in line)
+
+
+@pytest.mark.parametrize("text,rule,needle", [
+    ("nsfw", "nsfw", "nsfw"),
+    ("runs on the homelab", "homelab wording", "homelab"),
+    ("mount /mnt/models", "local path", "/mnt/"),
+    ("host nas.lan", "homelab host", "nas.lan"),
+    ("10.0.0.5", "private address", "10.0.0.5"),
+    ("keep in the hot cache", "budget or cache wording", "hot cache"),
+    ("a budget tier", "budget or cache wording", "budget tier"),
 ])
-def test_forbidden_text_fails_with_its_rule(tree, text, rule):
+def test_forbidden_text_fails_with_its_rule_and_line(tree, text, rule, needle):
     path = edit_lineage(tree, lambda d: d.update(summary=d["summary"] + "\n" + text))
-    found = [p for p in run(tree) if rule in p]
-    assert found and all(str(path.relative_to(tree)) in p for p in found)
+    line = line_of(path, needle)
+    assert f"{path.relative_to(tree)}:{line}: {rule}" in run(tree)
 
 
 def test_forbidden_text_is_never_echoed(tree):
@@ -102,7 +106,9 @@ def assert_safe(found, location):
 ])
 def test_repository_off_the_allowlist_in_prose_fails_with_its_line(tree, prose):
     path = edit_lineage(tree, lambda d: d.update(summary=d["summary"] + "\n" + prose))
-    assert_safe(run(tree), f"{path.relative_to(tree)}:")
+    line = line_of(path, prose.split("@")[0])
+    found = run(tree)
+    assert_safe(found, f"{path.relative_to(tree)}:{line}: names a repository or host that is not on sources.allowlist")
 
 
 def test_source_field_off_the_allowlist_fails_at_its_field_even_when_quoted(tree):
@@ -199,12 +205,14 @@ def test_group_without_licence_fails(tree):
 
 def test_lock_without_profile_fails(tree):
     (tree / "locks" / "orphan.yaml").write_text("files: []\n")
-    assert any("locks/orphan.yaml has no profile" in p for p in run(tree))
+    assert "locks/: 1 file(s) with no profile of that name" in run(tree)
 
 
 def test_profile_without_lock_fails(tree):
     (tree / "locks" / "qwen.yaml").unlink()
-    assert any("profile 'qwen' has no locks/qwen.yaml" in p for p in run(tree))
+    found = run(tree)
+    assert found == ["models/profiles.yaml: profile #%d has no lock of its name under locks/" % list(yaml.safe_load((tree / "models" / "profiles.yaml").read_text())).index("qwen")]
+    assert "qwen" not in found[0].split("profile")[1]
 
 
 # A reference to something the tree does not publish is comfyctl's to refuse
@@ -228,3 +236,70 @@ def test_capability_naming_an_unpublished_profile_fails_comfyctl_check(tree):
     assert comfyctl("build", str(tree / "models"), "-O", str(tree / "comfy.yaml")).exit_code == 0
     out = comfyctl("check", str(tree / "comfy.yaml"), str(tree / "comfy-lock.yaml"))
     assert out.exit_code == 1 and "not-published" in out.output
+
+
+def position(path, key):
+    return list(yaml.safe_load(path.read_text())).index(key)
+
+
+def test_a_violation_hidden_by_a_yaml_escape_is_found_on_the_decoded_text(tree):
+    # "n\u0073fw" decodes to the forbidden word without ever spelling it in the file.
+    path = lineage_path(tree)
+    edit_text(path, "summary:", 'x-note: "n\\u0073fw"\nsummary:')
+    found = run(tree)
+    assert [p for p in found if "nsfw" in p] == [f"{path.relative_to(tree)}: <key #{position(path, 'x-note')}>: nsfw"]
+
+
+def test_a_repository_link_hidden_by_a_yaml_escape_is_found_on_the_decoded_text(tree):
+    path = lineage_path(tree)
+    edit_text(path, "summary:", 'x-note: "https://hugging\\u0066ace.co/acme-private/secret-model"\nsummary:')
+    found = run(tree)
+    where = f"{path.relative_to(tree)}: <key #{position(path, 'x-note')}>"
+    assert f"{where}: names a repository or host that is not on sources.allowlist" in found
+    assert_safe(found, str(path.relative_to(tree)))
+
+
+def test_a_catalog_name_used_as_a_mapping_key_is_reported_by_position(tree):
+    path = lineage_path(tree)
+    edit_text(path, "summary:", "summary-extra:\n  acme-private-key: see https://example.com/x\nsummary:")
+    found = run(tree)
+    assert any(": summary-extra" in p or "<key #" in p for p in found)
+    assert not any("acme-private-key" in p for p in found)
+
+
+def test_a_lineage_file_that_does_not_parse_is_reported_without_the_parser_message(tree):
+    path = lineage_path(tree)
+    path.write_text("groups: [unclosed acme-private-token\n")
+    found = run(tree)
+    assert f"{path.relative_to(tree)}: not valid YAML" in found
+    assert not any("acme" in p or "line" in p.lower() for p in found)
+
+
+def test_a_profile_without_a_lock_is_named_by_position_not_by_name(tree):
+    p = tree / "models" / "profiles.yaml"
+    doc = yaml.safe_load(p.read_text())
+    doc["acme-private-profile"] = list(doc["flux1"])
+    p.write_text(yaml.safe_dump(doc, sort_keys=False))
+    found = run(tree)
+    assert found == [f"models/profiles.yaml: profile #{len(doc) - 1} has no lock of its name under locks/"]
+
+
+def test_the_gate_stops_the_session_before_catalog_tests_that_could_print_a_value(tmp_path):
+    # Seeds a violation into a copy of the tests and tree and runs a catalog test
+    # file through the real conftest: pytest must exit at the gate, naming a position.
+    import shutil
+    import subprocess
+    import sys
+    for d in ("models", "locks", "tests", "docs"):
+        shutil.copytree(REPO / d, tmp_path / d, ignore=shutil.ignore_patterns("__pycache__", ".venv"))
+    for f in ("comfy.yaml", "comfy-lock.yaml"):
+        shutil.copy(REPO / f, tmp_path / f)
+    lineage = next(p for p in sorted((tmp_path / "models" / "qwen").glob("*.yaml")) if p.name not in gate.RESERVED)
+    edit_text(lineage, "summary:", "x-note: see https://example.com/acme-private\nsummary:")
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "tests/catalog/test_catalog.py", "-q", "-p", "no:cacheprovider"],
+        cwd=tmp_path, capture_output=True, text=True,
+    )
+    out = result.stdout + result.stderr
+    assert result.returncode == 1 and "publish gate failed before the catalog tests ran" in out
+    assert "acme-private" not in out and "passed" not in out

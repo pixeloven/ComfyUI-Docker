@@ -93,6 +93,7 @@ whose media or task is not listed, and a listed word nothing uses.
 | `inpaint` | Inpainting | utility |
 | `prompt` | LLM | utility |
 | `depth` | Depth | utility |
+| `segment` | Segmentation | utility |
 | `pose` | Pose Map | utility |
 | `normal` | Normal Estimation | utility |
 | `albedo` | Albedo Estimation | utility |
@@ -122,6 +123,9 @@ things to know about the sets, because a group is the unit a profile can add:
   what they always did.
 - The two MiniMax H3 int8 capabilities have a profile each, sharing the text
   encoder and both VAEs, so each fetches only its own checkpoint and adapter.
+- FLUX.1 Kontext and FLUX.1 Fill are separate groups, `flux1-kontext-model` and
+  `flux1-fill-model`: `flux1-edit` fetches Kontext, `flux1-fill` fetches Fill, and
+  neither needs the other's checkpoint (Fill is a gated 23.8 GB download).
 
 Some official templates also load files that are not in this catalog, because
 they are not official-template models. The catalog installs the files it has and
@@ -131,7 +135,8 @@ does not add the rest, so the workflow needs them from you:
 |---|---|
 | `image-edit-qwen` (template `image_qwen_image_edit`) | `Qwen-Image-Edit-Lightning-4steps-V1.0-bf16.safetensors` |
 | `image-control-flux1` (template `flux_depth_lora_example`) | `lotus-depth-d-v1-1.safetensors`, `vae-ft-mse-840000-ema-pruned.safetensors` |
-| `image-control-qwen` (template `image_qwen_image_instantx_controlnet`) | `Qwen-Image-InstantX-ControlNet-Union.safetensors`, `lotus-depth-d-v1-1.safetensors`, `vae-ft-mse-840000-ema-pruned.safetensors` |
+| `image-control-qwen` (template `image_qwen_image_instantx_controlnet`) | `lotus-depth-d-v1-1.safetensors`, `vae-ft-mse-840000-ema-pruned.safetensors` (both InstantX control weights are installed) |
+| the three templates that load `RealESRGAN_x4plus.safetensors` | the default set installs that upscaler as `RealESRGAN_x4plus.pth`, a different file name |
 
 A published capability describes only published files. A model that is not in
 this catalog is not part of a capability that carries its name, so a profile
@@ -150,26 +155,36 @@ here can be a subset of the same-named profile elsewhere.
    - **A group, profile or capability changed, no file added.** Offline: derive
      each profile's lock from the full one, with
      `comfyctl fetch resolve comfy.yaml --profile <name> --from-lock comfy-lock.yaml -O locks/<name>.yaml`.
-   - **A file added.** Give the file its `revision:` (a commit, so the lock
-     pins the exact revision) and its `x-bytes`, which `resolve` does not report:
-     read the size from the host's file listing. Then update the full lock:
-     `comfyctl fetch resolve comfy.yaml -O comfy-lock.yaml --header models/lock-header.txt`.
-     It re-resolves every file. For a file the host serves through its large-file
-     store that is one `HEAD` request that returns the sha256 and the commit; for
-     any other file, and for a GitHub asset with no `sha256:` in the manifest, it
-     streams the whole body to hash it. It needs `HF_TOKEN` for a gated
-     repository, and it follows only the first hop, so a repository renamed
-     upstream is reported as gated even with the token set. With every revision
-     pinned, the diff of `comfy-lock.yaml` should show only your new entry; any
-     other change is a moved pin to look into. For a renamed repository or a
-     gated file you cannot reach, carry the hash from a lock you already trust
-     and say so in the change: the host's public file listing confirms a gated
-     file's size but masks its hash. Do not guess one. Then derive the lock of
-     every profile that contains the file, as above.
-   - **A pin moved (`revision:` or a hash).** Re-resolve the file, then re-derive
-     the profile locks that contain it from the new full lock. The parent lock is
-     the source of truth: `fetch check --parent` fails a profile lock that differs
-     from it.
+   - **A file added, or a pin moved (`revision:` or a hash).** Give the file its
+     `revision:` (a commit, so the lock pins the exact revision) and its `x-bytes`,
+     which `resolve` does not report: read the size from the host's file listing.
+     `resolve` writes no lock unless every source in the manifest resolves, so do
+     not point it at the whole manifest unless you can reach every file. Instead:
+     1. Build a scratch manifest holding only the changed groups (copy `comfy.yaml`'s
+        `name`, `auth` and those entries of `models:`, with empty `profiles:` and
+        `capabilities:`) and resolve it:
+        `comfyctl fetch resolve scratch.yaml -O scratch-lock.yaml`.
+     2. In `comfy-lock.yaml`, keep every entry whose source and `revision:` did not
+        change, replace the entries of the files whose pin moved with the scratch
+        lock's, and add the new ones, in the manifest's order. The header
+        (`models/lock-header.txt`) stays.
+     3. `comfyctl fetch check comfy.yaml comfy-lock.yaml` must pass: it fails when the
+        lock and the manifest disagree on a file, so a missed or stale entry shows up
+        here. The diff of `comfy-lock.yaml` should show only your files.
+     What `resolve` reads: for a Hugging Face file the host serves through its
+     large-file store, one `HEAD` request that returns the sha256 and the commit;
+     for any other file one streamed download of the whole body to hash it. For a
+     GitHub release asset it reads the release API: an asset that lists a `digest`
+     there needs no download, and one that does not (older uploads) is streamed
+     unless the manifest entry states its `sha256:`. A gated repository needs
+     `HF_TOKEN` for an account that has accepted its terms. `resolve` follows only
+     the first hop, so a repository renamed upstream is reported as gated even with
+     the token set: point the entry at the new name, or keep the trusted entry from
+     the existing lock in step 2 and say so in the change. The host's public file
+     listing confirms a gated file's size but masks its hash, so never guess one.
+   - **After either change,** derive the lock of every profile that contains an
+     affected group from the full lock, as in the first bullet. The full lock is the
+     source of truth: `fetch check --parent` fails a profile lock that differs from it.
 4. Run the gate: `make catalog-gate`, and `cd services && uv run --locked pytest -q`.
 
 CI runs the same checks. A model added to a profile is a minor change, and a
@@ -189,8 +204,13 @@ scope into `models/`, `comfy.yaml`, `comfy-lock.yaml` or `locks/`:
 - a host, path, budget or cache wording; a group missing from the allowlist; a
   group without an `x-license`; a lock without a profile or the reverse.
 
-Its messages name the file, the line and the rule, never the rejected value, so a
-public log does not repeat what the gate exists to keep out. `make catalog-gate`
+It checks the file text and the decoded YAML, so a source, a link or a word
+written with a YAML escape or in a quoted form is found too. Its messages name the
+file and the rule with a line or a position (`group #2`, `<key #5>`), never the
+rejected value, a profile name or a parser message, so a public log does not repeat
+what the gate exists to keep out. The catalog tests run the gate first and stop
+with its messages if it fails, so a test that prints the values it compares cannot
+print a value the gate refused. `make catalog-gate`
 (`tests/catalog/check.sh`, also what CI runs) adds three checks: `comfy.yaml` is
 what `fetch build` makes of `models/`; `comfyctl fetch check` passes over a copy
 holding only the published files, which is also what refuses a profile or

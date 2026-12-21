@@ -1,10 +1,12 @@
 # Which capability installs each official template, for every template that loads
-# a published file. `workflows` are the templates whose every loaded file is in this
-# catalog: the capability's lock must hold every file the template loads from it.
-# `outside` are the templates that also load files that are not official-template
-# models, so the catalog cannot install them whole: it lists what each still needs
-# from you. A template in neither list fails the test, so a new file's templates are
-# classified in the change that adds it.
+# a published file. `workflows` are the templates whose every loaded file is installed
+# by this catalog, by the name the template loads it under (a manifest `as` name
+# counts): the capability's lock must hold every one of them. `outside` are the
+# templates that also load a file the catalog does not install under that name,
+# listed per template. A template in neither list fails the test, so a new file's
+# templates are classified in the change that adds it. Derived from the pinned
+# templates' loader lists; the capability of each is the narrowest one whose lock
+# holds the files, and its task word must fit the template (test_catalog.py).
 outside:
   Image_capybara_v0_1_image_edit:
   - byt5_small_glyphxl_fp16.safetensors
@@ -128,10 +130,6 @@ outside:
   - qwen3vl_8b_joyimage_edit_int8_convrot.safetensors
   image_kandinsky5_t2i:
   - kandinsky5lite_t2i.safetensors
-  image_krea2_turbo_t2i:
-  - krea2_darkbrush.safetensors
-  image_krea2_turbo_t2i_int8:
-  - krea2_darkbrush.safetensors
   image_lens_t2i:
   - gpt_oss_20b_nvfp4.safetensors
   - lens_bf16.safetensors
@@ -166,11 +164,8 @@ outside:
   image_qwen_image_edit_2511_int8:
   - qwen_image_edit_2511_int8_convrot.safetensors
   image_qwen_image_instantx_controlnet:
-  - Qwen-Image-InstantX-ControlNet-Union.safetensors
   - lotus-depth-d-v1-1.safetensors
   - vae-ft-mse-840000-ema-pruned.safetensors
-  image_qwen_image_instantx_inpainting_controlnet:
-  - Qwen-Image-InstantX-ControlNet-Inpainting.safetensors
   image_qwen_image_layered:
   - qwen_image_layered_bf16.safetensors
   - qwen_image_layered_vae.safetensors
@@ -323,8 +318,8 @@ outside:
   video_wanmove_480p:
   - Wan21-WanMove_fp8_scaled_e4m3fn_KJ.safetensors
 workflows:
-  3d_moge_panorama_to_mesh: utility-pose-sam3d-body
-  3d_moge_perspective_to_mesh: utility-pose-sam3d-body
+  3d_moge_panorama_to_mesh: utility-geometry-moge2
+  3d_moge_perspective_to_mesh: utility-geometry-moge2
   3d_pixal3d_multi_views: 3d-i23d-threed
   3d_pixal3d_trellis2_image_to_model: 3d-i23d-threed
   3d_triposplat_image_to_gaussian_splat: 3d-i23d-triposplat
@@ -334,9 +329,11 @@ workflows:
   flux_kontext_dev_basic: image-edit-flux1
   image_flux2_fp8: image-t2i-flux2
   image_flux2_klein_9b_kv_image_edit: image-edit-flux2-klein-kv
-  image_flux2_klein_image_edit_4b_base: image-t2i-flux2-klein
-  image_flux2_klein_image_edit_4b_distilled: image-t2i-flux2-klein
+  image_flux2_klein_image_edit_4b_base: image-edit-flux2-klein
+  image_flux2_klein_image_edit_4b_distilled: image-edit-flux2-klein
   image_krea2_turbo_int8_image_style_reference: image-t2i-krea2
+  image_krea2_turbo_t2i: image-t2i-krea2
+  image_krea2_turbo_t2i_int8: image-t2i-krea2
   image_marigold_v2_albedo_estimation: utility-albedo-marigold
   image_marigold_v2_depth_estimation: utility-depth-marigold
   image_marigold_v2_surface_normal_estimation: utility-normal-marigold
@@ -348,19 +345,20 @@ workflows:
   image_qwen_image_controlnet_patch: image-control-qwen-diffsynth
   image_qwen_image_edit_2509: image-edit-qwen-2509
   image_qwen_image_edit_2511: image-edit-qwen-2511
+  image_qwen_image_instantx_inpainting_controlnet: image-control-qwen
   image_qwen_image_union_control_lora: image-control-qwen-diffsynth
   image_to_video_wan: video-i2v-wan21-480p-14b-fp16
-  llm_qwen3_text_gen: image-t2i-flux2-klein
-  llm_qwen3vl_text_gen: image-t2i-krea2
+  llm_qwen3_text_gen: utility-prompt-qwen3
+  llm_qwen3vl_text_gen: utility-prompt-qwen3vl
   templates-6-key-frames: video-i2v-wan22-14b-fp8
   templates_mjm_looped_restyler: video-i2v-wan22-14b-fp8
   text_to_video_wan: video-t2v-wan21-1-3b-fp16
-  utility_birefnet_remove_background: 3d-i23d-threed
+  utility_birefnet_remove_background: utility-segment-birefnet
   utility_depth_anything3_image_depth_estimation: utility-depth-anything3
   utility_depth_anything3_video_depth_estimation: utility-depth-anything3
-  utility_image_segment_sam3: utility-inpaint-void
+  utility_image_segment_sam3: utility-segment-sam3
   utility_moge3_geometry_estimation: utility-geometry-moge3
-  utility_moge_depth_estimation: utility-pose-sam3d-body
+  utility_moge_depth_estimation: utility-geometry-moge2
   utility_sam3d_body: utility-pose-sam3d-body
   utility_sdpose_multi_person: utility-pose-sdpose
   utility_sdpose_multi_person_video: utility-pose-sdpose
@@ -370,7 +368,7 @@ workflows:
   utility_seedvr2_3b_int8_upscale_video: utility-upscale-seedvr2
   utility_seedvr2_7b_int8_upscale_image: utility-upscale-seedvr2
   utility_video_frame_interpolation: utility-interpolate-film
-  utility_video_segment_sam3: utility-inpaint-void
+  utility_video_segment_sam3: utility-segment-sam3
   utility_void_video_inpainting: utility-inpaint-void
   video_fastvideo_fasth3_i2v: video-generate-minimax-h3-fast-int8
   video_fastvideo_fasth3_t2v: video-generate-minimax-h3-fast-int8
@@ -390,7 +388,7 @@ workflows:
   video_wan21_scail2_character_replacement: video-animate-scail2-fp16
   video_wan21_scail2_character_replacement_int8: video-animate-scail2-int8
   video_wan2_1_infinitetalk: video-lipsync-infinitetalk-multi-fp16
-  video_wan2_2_14B_flf2v: video-i2v-wan22-14b-fp8
+  video_wan2_2_14B_flf2v: video-generate-wan22
   video_wan2_2_14B_fun_camera: video-control-wan22-fun-camera-14b-fp8
   video_wan2_2_14B_fun_control: video-control-wan22-fun-control-14b-fp8
   video_wan2_2_14B_fun_inpaint: video-flf2v-wan22-fun-inp-14b-fp8
