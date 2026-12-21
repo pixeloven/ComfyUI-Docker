@@ -27,8 +27,10 @@ see `VERSIONING.md`.
   starter profiles keep their names and downloads.
   The source is now `models/<family>/<lineage>.yaml`, built into `comfy.yaml` with
   `comfyctl fetch build`, and `docs/user-guides/model-catalog.md` describes it.
-  The default set's locks are unchanged, and its Lightning LoRA is now pinned to
-  the revision that `main` pointed at instead of following `main`. Every one of
+  The starter profiles download the same files as before, except that the
+  default set's Lightning LoRA is now pinned to the revision that `main` pointed
+  at instead of following `main`. The root `comfy.yaml` and `comfy-lock.yaml`
+  gain the 150 references, and each new profile has its own lock under `locks/`. Every one of
   the 150 files is in a profile a capability names, so none is reachable only
   through the full lock. The default set's Qwen files are now three groups
   (`qwen-image`, `qwen-image-text-encoder`, `qwen-image-vae`), so the other Qwen,
@@ -74,7 +76,9 @@ see `VERSIONING.md`.
   into the models volume on every pod start, with `HF_TOKEN` and
   `CIVITAI_TOKEN` from an optional Secret; `make validate` and CI validate the
   Deployment it makes. The root catalog files and the Compose examples'
-  `COMFY_LOCK` default are unchanged. Additive, so a minor change.
+  `COMFY_LOCK` default is unchanged. The root catalog files gain the new
+  references and locks; the starter downloads they pin are preserved. Additive,
+  so a minor change.
 
 - **The image as a runtime for developing a node pack (#180).** The runtime
   contract has a new section, *Developing a Node Pack*: mounting a pack's

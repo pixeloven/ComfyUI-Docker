@@ -85,7 +85,7 @@ Subagents run the tasks against comfyrelay, artokun and comfy-mcp through `exter
 
 ### Before each release
 
-Before each release, the lead session runs T1–T6 against comfyrelay, built from the release commit, with one subagent per task, and posts the scores on the release PR (#135). The subagents are confined by instruction only (above), so the scores are labelled that way.
+Before each release, the lead session runs seven tasks against comfyrelay, built from the release commit, with one subagent per task: T1, T2-refuse, T3, T4, T5, T6 and T6-neutral. It posts all seven scores on the release PR (#135). The subagents are confined by instruction only (above), so the scores are labelled that way.
 
 1. For each task: `./external.sh up <task>`, then dispatch a subagent with the printed brief verbatim and the workspace as its working directory, then `./external.sh check <task> --tokens N --tool-calls N`, with the subagent's token and tool-call counts as the lead's harness reported them (comfyrelay is the default server for both).
 2. `./external.sh down --purge`, and post every `external (not sandboxed)` row the release run appended to `results/scorecard.csv`, retries included, on the release PR.
