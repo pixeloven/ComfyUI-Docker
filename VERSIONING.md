@@ -138,7 +138,7 @@ Anything that breaks a consumer who changes nothing but the version they pull:
 - **A Helm chart value removed or renamed**, or a default changed so that an
   existing release renders a different workload (a claim's name, say). A
   `values.yaml` that worked with chart `1.4` must still work with `1.5`.
-- **A removed image, profile, or example.** Someone's `image:` line points at it.
+- **A removed or renamed image, profile, or example.** Someone's `image:` line or profile name points at it. From 6.3.0 on, removing or renaming a profile is major.
 - **A removed or renamed command, verb or flag.** `comfyfetch` becoming
   `comfyctl fetch` in 4.0.0 is the example: every script that typed the old
   name breaks.
