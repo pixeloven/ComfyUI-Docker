@@ -138,7 +138,7 @@ Anything that breaks a consumer who changes nothing but the version they pull:
 - **A Helm chart value removed or renamed**, or a default changed so that an
   existing release renders a different workload (a claim's name, say). A
   `values.yaml` that worked with chart `1.4` must still work with `1.5`.
-- **A removed image, profile, or example.** Someone's `image:` line points at it.
+- **A removed or renamed image, profile, or example.** Someone's `image:` line or profile name points at it. From 6.3.0 on, removing or renaming a profile is major.
 - **A removed or renamed command, verb or flag.** `comfyfetch` becoming
   `comfyctl fetch` in 4.0.0 is the example: every script that typed the old
   name breaks.
@@ -191,7 +191,7 @@ published files are gated (`make catalog-gate`, see
 
 ## Releasing
 
-Before tagging, the lead session runs agent tasks T1–T6 against comfyrelay and posts the scores on the release PR: see [`tests/agent-tasks/README.md`](tests/agent-tasks/README.md) → *Before each release*.
+Before tagging, the lead session runs the seven agent tasks (T1, T2-refuse, T3, T4, T5, T6 and T6-neutral) against comfyrelay, posts every row on the release PR, and needs a passing row for each task: see [`tests/agent-tasks/README.md`](tests/agent-tasks/README.md) → *Before each release*.
 
 The bump goes through a release PR like any other change; only the tag is
 pushed by hand, and only after that PR merges:
