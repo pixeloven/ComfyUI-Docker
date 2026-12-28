@@ -24,10 +24,10 @@ see `VERSIONING.md`.
   group carries an `x-license` copied from its upstream model card, and one
   group whose card states no licence (`flux2-loras`) is flagged `unknown`, not
   guessed. A minor change: models and profiles added, none removed. The four
-  starter profiles keep their names and downloads.
+  starter profiles keep their names.
   The source is now `models/<family>/<lineage>.yaml`, built into `comfy.yaml` with
   `comfyctl fetch build`, and `docs/user-guides/model-catalog.md` describes it.
-  The starter profiles download the same files as before, except that the
+  The starter profiles download the same files as before, with one change: the
   default set's Lightning LoRA is now pinned to the revision that `main` pointed
   at instead of following `main`. The root `comfy.yaml` and `comfy-lock.yaml`
   gain the 150 references, and each new profile has its own lock under `locks/`. Every one of
