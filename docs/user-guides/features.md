@@ -66,7 +66,9 @@ not virtualize those host driver stacks safely or uniformly.
 ## Partner Nodes and Remote Access
 
 Partner Nodes are present unless `--disable-api-nodes` is set. Browser account
-login works directly on localhost. For LAN or non-whitelisted origins, use a
+login works directly on localhost. The Compose examples are reachable from the
+LAN only after you set [`COMFY_BIND_ADDRESS`](runtime-contract.md#port). For LAN
+or non-whitelisted origins, use a
 Comfy account API key; for public deployments, terminate TLS at a reverse proxy
 or supply `--tls-keyfile` and `--tls-certfile`. Do not publish an unauthenticated
 ComfyUI port directly to the internet.

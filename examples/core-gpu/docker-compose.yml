@@ -41,7 +41,7 @@ services:
       - NVIDIA_VISIBLE_DEVICES=all
       - NVIDIA_DRIVER_CAPABILITIES=compute,utility
     ports:
-      - "${COMFY_PORT:-8188}:${COMFY_PORT:-8188}"
+      - "${COMFY_BIND_ADDRESS:-127.0.0.1}:${COMFY_PORT:-8188}:${COMFY_PORT:-8188}"
     volumes:
       - ${COMFY_CUSTOM_NODE_PATH:-./data/custom_nodes}:/app/custom_nodes
       - ${COMFY_DATASET_PATH:-./data/datasets}:/app/datasets

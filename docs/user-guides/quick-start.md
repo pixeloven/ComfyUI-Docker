@@ -40,6 +40,9 @@ docker compose up -d
 
 Open **http://localhost:8188** in your browser
 
+Only this computer can reach it. ComfyUI has no sign-in; before opening it to
+other devices, read [Port](runtime-contract.md#port).
+
 ## Profile Comparison
 
 | Example | Startup Time | Features | Best For |

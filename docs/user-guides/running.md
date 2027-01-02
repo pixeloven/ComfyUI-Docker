@@ -25,6 +25,11 @@ docker compose up -d
 
 Access ComfyUI at: **http://localhost:8188**
 
+The port is published on `127.0.0.1`, so only this computer can reach it. To open
+it to other devices, set `COMFY_BIND_ADDRESS=0.0.0.0` in `.env` and run
+`docker compose up -d` again. ComfyUI has no sign-in: anyone who can reach the
+port can use it, so open it only on a network you trust.
+
 ### Stopping Services
 
 ```bash
@@ -66,6 +71,7 @@ Create `.env` in your example directory (e.g., `examples/core-gpu/.env`):
 ```bash
 # Server Configuration
 COMFY_PORT=8188
+COMFY_BIND_ADDRESS=127.0.0.1   # 0.0.0.0 opens it to other devices; ComfyUI has no sign-in
 PUID=1000
 PGID=1000
 
@@ -114,6 +120,7 @@ COMFY_PORT=8080 CLI_ARGS="--lowvram" docker compose up -d
 #### Server & Setup
 ```bash
 COMFY_PORT=8188              # Web interface port
+COMFY_BIND_ADDRESS=127.0.0.1 # Host address the port is published on
 PUID=1000                    # User ID for file ownership
 PGID=1000                    # Group ID for file ownership
 ```

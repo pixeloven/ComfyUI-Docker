@@ -10,6 +10,17 @@ This is **our packaging version**, not what is inside the image. `COMFYUI_VERSIO
 is pinned in `docker-bake.hcl`, published alongside, and moves independently —
 see `VERSIONING.md`.
 
+## Unreleased
+
+### Changed
+
+- **The Compose examples now publish ComfyUI on `127.0.0.1` only.** Up to 6.3.0
+  all five published port 8188 on every interface, and ComfyUI has no sign-in.
+  **If you reach an example from another device, set
+  `COMFY_BIND_ADDRESS=0.0.0.0` in its `.env`** and run `docker compose up -d`
+  again. `0.0.0.0` is IPv4 only. `COMFY_PORT` works as before, and the images,
+  the Helm chart and the Kubernetes examples are unchanged.
+
 ## 6.3.0 — 2026-12-21
 
 ### Added
