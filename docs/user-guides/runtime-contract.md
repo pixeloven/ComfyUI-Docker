@@ -23,7 +23,7 @@ page has a bug.
 | Contract | Value |
 |----------|-------|
 | Image | `ghcr.io/pixeloven/comfyui/core` or `.../complete`, tag `<runtime>-<version>` (see [Building Images](building.md)) |
-| Port | `8188`, set by `COMFY_PORT`, listening on all interfaces |
+| Port | `8188`, set by `COMFY_PORT`, listening on all interfaces in the container. The Compose examples publish it on `127.0.0.1` ([Port](#port)) |
 | Readiness | `GET /system_stats` returns `200` |
 | Data | Seven volume roots under `/app` (see [Volumes](#volumes)) |
 | User, started as root | Drops to `PUID:PGID` (default `1000:1000`) through `gosu` |
@@ -94,6 +94,7 @@ nothing. All but one stay outside the container: `core-amd` passes
 | `COMFY_OUTPUT_PATH` | `./data/output` | Host side of `/app/output` | all five |
 | `COMFY_TEMP_PATH` | `./data/temp` | Host side of `/app/temp` | all five |
 | `COMFY_USER_PATH` | `./data/user` | Host side of `/app/user` | all five |
+| `COMFY_BIND_ADDRESS` | `127.0.0.1` | The host address `COMFY_PORT` is published on ([Port](#port)) | all five |
 | `COMFY_IMAGE` | the example's image | The `comfyui` service's image | all five |
 | `COMFYCTL_IMAGE` | `ghcr.io/pixeloven/comfyui/comfyctl:latest` | The opt-in `fetch` service's image ([The `comfyctl` Image](#the-comfyctl-image); the service runs `fetch fetch /comfy-lock.yaml /app --apply`). Up to 5.x this was `COMFY_FETCH_IMAGE`, which the examples no longer read | all five |
 | `COMFY_LOCK` | `../../locks/preview.yaml` | The lock the `fetch` service applies | all five |
@@ -116,6 +117,7 @@ the defaults from the first table. The `fetch` service runs as `${PUID}:${PGID}`
 |----------|:--:|:--:|:--:|:--:|:--:|
 | `PUID`, `PGID`, `COMFY_PORT`, `COMFY_ENABLE_MANAGER`, `COMFY_ENABLE_ASSETS`, `COMFY_ENABLE_NODE_VENV`, `COMFY_MANAGER_SECURITY_LEVEL`, `CLI_ARGS` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | The seven `COMFY_*_PATH` variables | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `COMFY_BIND_ADDRESS` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `COMFY_LOCK`, `HF_TOKEN`, `CIVITAI_TOKEN` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `VIDEO_GID`, `RENDER_GID` | – | – | – | ✓ | ✓ |
 | `HSA_OVERRIDE_GFX_VERSION` | – | – | – | ✓ | – |
@@ -171,10 +173,29 @@ and don't list it in `extra_model_paths.yaml`, which loads every pack twice.
 ## Port
 
 ComfyUI listens on **`8188`** on all interfaces (`--listen` without an address, which
-upstream treats as `0.0.0.0` and `::`).
+upstream treats as `0.0.0.0` and `::`). That is inside the container. Which
+devices can reach it is decided by how the port is published.
+
+**ComfyUI has no sign-in.** Anyone who can reach the port can use it, Manager
+included ([Manager Security](#manager-security)).
+
+The Compose examples publish the port on `127.0.0.1`, so only the computer that
+runs them can reach it. To open it to other devices, set this in the example's
+`.env` and run `docker compose up -d` again:
+
+```bash
+COMFY_BIND_ADDRESS=0.0.0.0
+```
+
+`0.0.0.0` is every IPv4 address of the host. To open only one network, give the
+host's address on that network instead. Open it only on a network you trust, or
+put an authenticating proxy in front. Docker Engine releases before 28.0.0 let
+hosts on the same network segment
+[reach ports published on `127.0.0.1`](https://docs.docker.com/engine/network/port-publishing/),
+so update an older one.
 
 To change the port, set `COMFY_PORT`. In the examples, Compose publishes the same
-number on both sides (`"${COMFY_PORT}:${COMFY_PORT}"`), so one variable moves both:
+number on both sides, so one variable moves both:
 
 ```bash
 COMFY_PORT=8189 docker compose up -d   # from within an examples/ directory

@@ -76,6 +76,11 @@ docker compose up -d
 
 Open your browser to: **http://localhost:8188**
 
+The examples publish the port on `127.0.0.1`, so only this computer can reach it.
+To open it to other devices, set `COMFY_BIND_ADDRESS=0.0.0.0` in the example's
+`.env` and run `docker compose up -d` again. ComfyUI has no sign-in: anyone who
+can reach the port can use it, so open it only on a network you trust.
+
 ### 4. Download Models
 
 Place your Stable Diffusion checkpoints in `./data/models/checkpoints/` or download them through the ComfyUI interface.
@@ -178,6 +183,7 @@ Common configuration options:
 ```bash
 # Server Configuration
 COMFY_PORT=8188                      # Web interface port
+COMFY_BIND_ADDRESS=127.0.0.1         # 0.0.0.0 opens it to other devices; ComfyUI has no sign-in
 PUID=1000                            # User ID for file ownership (default: 1000)
 PGID=1000                            # Group ID for file ownership (default: 1000)
 
